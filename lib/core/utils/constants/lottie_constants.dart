@@ -65,4 +65,8 @@ class LottieConstants {
   /// Assets for assetsLottieSmallCloud
   /// assets/lottie/small_cloud.json
   static const String assetsLottieSmallCloud = 'assets/lottie/small_cloud.json';
+
+  /// Assets for assetsLottieArrow
+  /// assets/lottie/arrow.json
+  static const String assetsLottieArrow = 'assets/lottie/arrow.json';
 }

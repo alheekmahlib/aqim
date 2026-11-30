@@ -25,6 +25,10 @@ const String ADJUSTMENT_SUNRISE = 'ADJUSTMENT_SUNRISE';
 const String ADHAN_PATH = 'ADHAN_PATH';
 const String ADHAN_PATH_FAJIR = 'ADHAN_PATH_FAJIR';
 const String QIBLA_WIDGET_INDEX = 'QIBLA_WIDGET_INDEX';
+
+/// معرّف شكل شاشة القبلة المختار (نص ثابت، انظر QiblaStyle.id).
+/// Persisted id of the selected Qibla style.
+const String QIBLA_STYLE = 'QIBLA_STYLE';
 const String CURRENT_LOCATION = 'CURRENT_LOCATION';
 const String PRAYER_TIME_DATE = 'PRAYER_TIME_DATE';
 const String PRAYER_TIME = 'PRAYER_TIME';

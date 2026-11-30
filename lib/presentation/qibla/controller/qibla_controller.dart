@@ -3,6 +3,16 @@ part of '../qibla.dart';
 class QiblaController extends GetxController {
   static QiblaController get instance =>
       GetInstance().putOrFind(() => QiblaController());
+
+  /// [compassProbe] يسأل الجهاز عن قراءة بوصلة؛ تستبدله الاختبارات لأن مضيف
+  /// الاختبار بلا بوصلة.
+  /// Builds the controller. [compassProbe] asks the device for a compass
+  /// reading; tests substitute it because the test host has no compass.
+  QiblaController({Future<bool> Function(Duration timeout)? compassProbe})
+    : _compassProbe = compassProbe ?? _askDeviceForCompass;
+
+  final Future<bool> Function(Duration timeout) _compassProbe;
+  final RememberedSuccess _compassAvailable = RememberedSuccess();
   // Qibla =================================================================
   RxDouble qiblaDirection = 0.0.obs;
   RxBool locationEnabled = false.obs;
@@ -20,6 +30,92 @@ class QiblaController extends GetxController {
 
   RxInt currentIndex = 0.obs;
 
+  // Style ==================================================================
+  /// الشكل المعروض لشاشة القبلة؛ يُحفظ عبر [QIBLA_STYLE].
+  /// The Qibla style in use, persisted under [QIBLA_STYLE].
+  final Rx<QiblaStyle> style = QiblaStyle.fallback.obs;
+
+  /// هل يواجه الهاتفُ القبلةَ؟ تُحدَّث من [trackedCompassEvents] فقط،
+  /// أما الإبرة الكلاسيكية فتملك مسارها الخاص ([isCorrect]).
+  /// Whether the phone faces the Qibla, tracked by [trackedCompassEvents].
+  /// The classic needle keeps its own path through [isCorrect].
+  final RxBool isAligned = false.obs;
+
+  /// أحداث البوصلة بعد تتبّع المواءمة، للنماذج التي تُرسم من قراءة جاهزة.
+  /// الاشتراك فيه يُلغى تلقائيًا مع الودجت المستمع (StreamBuilder).
+  late final Stream<CompassXEvent> trackedCompassEvents =
+      CompassX.events.map(_trackAlignment);
+
+  CompassXEvent? _lastCompassEvent;
+
+  /// أحدث قراءة بوصلة، ليرسم الشكل الجديد فورًا بدل انتظار حدث جديد لا
+  /// يأتي على iOS إلا بتغيّر الاتجاه.
+  /// The newest compass reading, so a style can draw before the stream's next
+  /// event; iOS only sends one when the heading changes.
+  CompassXEvent? get lastCompassEvent => _lastCompassEvent;
+
+  /// قناة حزمة compassx.
+  static const _compassChannel = 'studio.midoridesign/compassx';
+
+  /// يختار شكلًا ويحفظه.
+  void selectStyle(QiblaStyle next) {
+    // الشكل الجديد يبدأ من آخر قراءة، فعلامة المواءمة في الترويسة توافقها.
+    final last = _lastCompassEvent;
+    final qibla = qiblaDirection.value;
+    if (next != QiblaStyle.classic && last != null && qibla != 0) {
+      isAligned.value = QiblaReading(
+        bearing: qibla,
+        heading: last.heading,
+      ).isAligned;
+    }
+    // الإبرة لا ترسم قبل حدث بوصلة جديد؛ يُعاد دفع آخر قراءة في القناة
+    // بعد تركيبها كي لا تنتظر تحريك الهاتف.
+    if (next == QiblaStyle.classic && style.value != next) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => echoLastCompassReading(),
+      );
+    }
+    style.value = next;
+    box.write(QIBLA_STYLE, next.id);
+  }
+
+  /// يعيد الشكل الافتراضي.
+  void resetStyle() => selectStyle(QiblaStyle.fallback);
+
+  /// يعيد دفع آخر قراءة في قناة البوصلة كحدث جديد يصل إلى مستمعيها.
+  ///
+  /// من ينضم إلى بثٍّ جارٍ (الإبرة الكلاسيكية بعد تبديل الشكل) لا يتلقى
+  /// قراءة أولى على iOS إلا بتغيّر الاتجاه.
+  /// Re-sends the newest reading on the compass channel as if the device had
+  /// just reported it, so a listener that joined a running stream (the
+  /// classic needle after a style switch) gets a first reading at once
+  /// instead of waiting for the phone to move.
+  void echoLastCompassReading() {
+    final last = _lastCompassEvent;
+    if (last == null) return;
+    ServicesBinding.instance.channelBuffers.push(
+      _compassChannel,
+      const StandardMethodCodec().encodeSuccessEnvelope({
+        'heading': last.heading,
+        'accuracy': last.accuracy,
+        'shouldCalibrate': last.shouldCalibrate,
+      }),
+      (_) {},
+    );
+  }
+
+  /// يسجّل المواءمة ويهتز عند بلوغها مرة واحدة فقط.
+  CompassXEvent _trackAlignment(CompassXEvent event) {
+    _lastCompassEvent = event;
+    final qibla = qiblaDirection.value;
+    final aligned =
+        qibla != 0 &&
+        QiblaReading(bearing: qibla, heading: event.heading).isAligned;
+    if (aligned && !isAligned.value) HapticFeedback.mediumImpact();
+    isAligned.value = aligned;
+    return event;
+  }
+
   // التبديل بين الشاشتين
   // Toggle between screens
   void changeTab(int index) {
@@ -30,10 +126,20 @@ class QiblaController extends GetxController {
   RxBool isDirectionCorrect(double direction) =>
       ((qiblaDirection.value - direction).abs() <= 0.3).obs;
 
-  /// التحقق من توفر مستشعر البوصلة على الجهاز
-  /// Check if device has a working compass sensor
-  Future<bool> checkCompassAvailability(
-      {Duration timeout = const Duration(seconds: 2)}) async {
+  /// التحقق من توفر مستشعر البوصلة على الجهاز.
+  ///
+  /// الإجابة الموجبة تُحفظ: الجهاز لا يتغير، وإعادة بناء الواجهة (كتبديل
+  /// الثيم) يجب ألا تحتاج قراءة جديدة؛ فالهاتف الساكن على iOS لا يرسل شيئًا.
+  /// Check if device has a working compass sensor.
+  ///
+  /// A positive answer is kept: the hardware does not change, and a rebuild
+  /// must not need a fresh reading, which a still phone withholds. A negative
+  /// one is not kept, since it may be transient.
+  Future<bool> checkCompassAvailability({
+    Duration timeout = const Duration(seconds: 2),
+  }) => _compassAvailable.run(() => _compassProbe(timeout));
+
+  static Future<bool> _askDeviceForCompass(Duration timeout) async {
     // compassx يدعم Android و iOS فقط — نتجنب استدعاء Platform Channel على macOS أو غيرها
     if (!Platform.isAndroid && !Platform.isIOS) {
       log('Compass not supported on this platform', name: 'QiblaController');
@@ -145,6 +251,17 @@ class QiblaController extends GetxController {
     });
 
     qiblaWidgetIndex.value = box.read(QIBLA_WIDGET_INDEX) ?? 0;
+    style.value = QiblaStyle.fromId(box.read(QIBLA_STYLE));
+    // الإبرة الكلاسيكية والخريطة تكتبان كل حدث في [direction]؛ نعكسه لتبقى
+    // آخر قراءة حاضرة حتى أثناء عرضهما.
+    ever<double>(direction, (heading) {
+      final previous = _lastCompassEvent;
+      _lastCompassEvent = CompassXEvent.fromMap({
+        'heading': heading,
+        'accuracy': previous?.accuracy ?? -1,
+        'shouldCalibrate': previous?.shouldCalibrate ?? false,
+      });
+    });
     super.onInit();
   }
 

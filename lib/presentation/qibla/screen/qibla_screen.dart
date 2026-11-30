@@ -15,7 +15,7 @@ class QiblaScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const AppBarWidget(),
+              const AppBarWidget(trailing: QiblaStyleButton()),
               // const Gap(16),
               Expanded(
                 child: activeLocationWidget(
@@ -35,7 +35,7 @@ class QiblaScreen extends StatelessWidget {
                           builder: (qiblaCtrl) => IndexedStack(
                             index: qiblaCtrl.currentIndex.value,
                             children: [
-                              QiblaCompassWidget(),
+                              const QiblaStyleHost(),
                               QiblaMapWidget(),
                             ],
                           ),
