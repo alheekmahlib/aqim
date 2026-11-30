@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Fadlan fur app-ka si aad u qorsheysato ogeysiisyada salaadda cusub.",
+  "iosBackgroundRefreshHint": "Si ogeysiisyada salaaddaha u sii wadaan: ha xirin Aqim si khasab ah app switcher-ka, oo ha damin Background App Refresh (Settings → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "تکایە بەرنامەکە بکەرەوە بۆ دیاریکردنی ئاگادارییە نوێکان.",
+  "iosBackgroundRefreshHint": "بۆ ئەوەی ئاگادارییەکانی نوێژ بەردەوام بن: Aqim بە زۆر مەخە لە app switcher، و «Background App Refresh» چالاک بهێڵەوە (Settings → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

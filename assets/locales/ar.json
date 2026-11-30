@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "يرجى فتح التطبيق لجدولة إشعارات الصلاة الجديدة.",
+  "iosBackgroundRefreshHint": "لكي تستمر إشعارات الصلاة: لا تُغلق أقم بالقوة من شاشة التطبيقات، وأبقِ «تحديث التطبيق في الخلفية» مفعّلًا (الإعدادات ← عام).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

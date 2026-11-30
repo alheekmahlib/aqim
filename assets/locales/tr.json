@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Yeni namaz bildirimlerini planlamak için lütfen uygulamayı açın.",
+  "iosBackgroundRefreshHint": "Namaz bildirimleri gelmeye devam etsin diye: Aqim'i uygulama değiştiriciden zorla kapatmayın ve Arka Plan Uygulama Yenileme'yi (Ayarlar → Genel) açık tutun.",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

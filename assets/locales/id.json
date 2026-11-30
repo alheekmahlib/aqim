@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Mohon buka aplikasi untuk menjadwalkan notifikasi shalat baru.",
+  "iosBackgroundRefreshHint": "Agar notifikasi sholat terus terkirim: jangan tutup paksa Aqim dari pengalih aplikasi, dan biarkan Background App Refresh tetap aktif (Settings → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

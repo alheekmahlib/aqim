@@ -60,6 +60,19 @@ class LocalPrayerReminderScheduler implements PrayerReminderScheduler {
         },
     ];
 
+    // ميزة مفعّلة ولا وقت متاح أصلًا (مواقيت لم تُحمَّل بعد): خطة فارغة هنا
+    // نقصُ بيانات لا قرارُ مستخدم، فلا تُلغى التذكيرات المؤجَّلة الصالحة.
+    final hasAnyTime = prayerTimesByDay.any(
+      (day) => day.values.any((time) => time != null),
+    );
+    if (preferences.enabled && prayerTimesByDay.isNotEmpty && !hasAnyTime) {
+      log(
+        'Prayer times unavailable — keeping pending reminders',
+        name: 'PrayerReminders',
+      );
+      return;
+    }
+
     final reminders = planner.plan(
       preferences: preferences,
       prayerTimesByDay: prayerTimesByDay,

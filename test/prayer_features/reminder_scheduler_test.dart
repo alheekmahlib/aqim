@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:aqim/presentation/prayers/features/data/local_prayer_reminder_scheduler.dart';
 import 'package:aqim/presentation/prayers/features/domain/prayer_feature_preferences.dart';
 import 'package:aqim/presentation/prayers/features/domain/prayer_id.dart';
+import 'package:aqim/presentation/prayers/features/domain/prayer_override.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
@@ -91,6 +92,40 @@ void main() {
     expect(deps.cancelledIds, isNotEmpty);
   });
 
+  test(
+    'enabled preference with no available time keeps pending reminders',
+    () async {
+      // مواقيت غير محمَّلة بعد (كل الأوقات null): خطة فارغة هنا نقصُ بيانات لا
+      // قرارُ مستخدم، فلا تُلغى التذكيرات المؤجَّلة الصالحة.
+      final deps = _RecordingSchedulerDeps(days: 2, maxDays: 2);
+      await deps.build().synchronize(
+        PrayerFeaturePreferences(enabled: true, minutes: 10),
+      );
+
+      expect(deps.scheduledIds, isEmpty);
+      expect(deps.cancelledIds, isEmpty);
+    },
+  );
+
+  test('enabled preference with every prayer excluded still prunes', () async {
+    // الأوقات متاحة والميزة مفعّلة لكن كل الصلوات مستثناة فرديًا: هذا قرارُ
+    // مستخدم فتُلغى التذكيرات القديمة؛ حارس «لا أوقات» لا يشمله.
+    final deps = _RecordingSchedulerDeps(day0: day0, days: 1, maxDays: 1);
+    await deps.build().synchronize(
+      PrayerFeaturePreferences(
+        enabled: true,
+        minutes: 10,
+        overrides: {
+          for (final prayer in PrayerId.values)
+            prayer: const PrayerOverride(enabled: false),
+        },
+      ),
+    );
+
+    expect(deps.scheduledIds, isEmpty);
+    expect(deps.cancelledIds, isNotEmpty);
+  });
+
   test('prunes ids beyond the scheduling window after building', () async {
     final deps = _RecordingSchedulerDeps(day0: day0, days: 1, maxDays: 2);
     await deps.build().synchronize(
@@ -100,10 +135,13 @@ void main() {
     // يوم واحد مخطط (21100-21104)؛ معرفات اليوم الثاني خارج النافذة
     // تُقلَّم بعد البناء (21110-21114).
     expect(deps.scheduledIds, hasLength(5));
-    expect(
-      deps.cancelledIds.toSet(),
-      const {21110, 21111, 21112, 21113, 21114},
-    );
+    expect(deps.cancelledIds.toSet(), const {
+      21110,
+      21111,
+      21112,
+      21113,
+      21114,
+    });
   });
 
   test('prune cancels only out-of-plan ids actually pending', () async {

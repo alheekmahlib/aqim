@@ -48,6 +48,9 @@ const String IQAMA_OFFSET_ASR = 'IQAMA_OFFSET_ASR';
 const String IQAMA_OFFSET_MAGHRIB = 'IQAMA_OFFSET_MAGHRIB';
 const String IQAMA_OFFSET_ISHA = 'IQAMA_OFFSET_ISHA';
 const String IQAMA_NOTIFICATIONS_ENABLED = 'IQAMA_NOTIFICATIONS_ENABLED';
+
+/// آخر يوم تغطيه نافذة إشعارات الأذان المجدولة مسبقًا (تاريخ ISO-8601).
+const String ADHAN_WINDOW_SCHEDULED_UNTIL = 'ADHAN_WINDOW_SCHEDULED_UNTIL';
 const String SHOW_IQAMA_TIMES = 'SHOW_IQAMA_TIMES';
 
 /// إشعار العدّ التنازلي الدائم لوقت الصلاة القادمة (أندرويد).

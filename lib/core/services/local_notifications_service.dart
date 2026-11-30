@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:developer' show log;
 import 'dart:io' show File, Platform;
@@ -49,6 +50,9 @@ class LocalNotificationsService {
   bool _tzInitialized = false;
   void Function(LocalReceivedNotification notification)? _onTap;
   _AppLifecycleTapBridge? _lifecycleBridge;
+
+  /// يُستدعى عند فتح إشعارٍ والتطبيق في المقدمة (خارج حدث الاستئناف).
+  static Future<void> Function()? onNotificationOpened;
 
   /// مفتاح تخزين نقرة إشعار وصلت والواجهة غير متاحة (خلفية/مقتولة).
   static const String _pendingTapKey = 'pending_notification_tap';
@@ -566,6 +570,7 @@ class LocalNotificationsService {
       name: 'LocalNotifications',
     );
     _onTap?.call(_fromResponse(response));
+    unawaited(onNotificationOpened?.call() ?? Future<void>.value());
   }
 
   /// معالج نقر في خلفية/تطبيق مقتول: يخزّن النقرة وتُستهلك عند استئناف الواجهة.

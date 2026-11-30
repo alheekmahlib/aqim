@@ -68,6 +68,7 @@ import '../controllers/general/general_controller.dart';
 import '../ramadan/events.dart';
 import 'data/model/adhan_data.dart';
 import 'data/model/prayer_details.dart';
+import 'domain/adhan_window_policy.dart';
 import 'domain/dashboard_data.dart';
 import 'domain/dashboard_layout.dart';
 import 'features/data/in_app_adhan_session.dart';

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 
+import 'package:aqim/presentation/prayers/domain/adhan_window_policy.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -13,8 +15,8 @@ import '../data/model/post_model.dart';
 class LocalNotificationsController extends GetxController {
   static LocalNotificationsController get instance =>
       Get.isRegistered<LocalNotificationsController>()
-          ? Get.find<LocalNotificationsController>()
-          : Get.put(LocalNotificationsController(), permanent: true);
+      ? Get.find<LocalNotificationsController>()
+      : Get.put(LocalNotificationsController(), permanent: true);
 
   RxList<PostModel> postsList = <PostModel>[].obs;
   final box = GetStorage();
@@ -43,8 +45,9 @@ class LocalNotificationsController extends GetxController {
       if (response.isRight) {
         // فك ترميز JSON الخام إلى كائن Dart
         List<dynamic> jsonData = jsonDecode(response.right as String);
-        List<PostModel> jsonResponse =
-            jsonData.map((item) => PostModel.fromJson(item)).toList();
+        List<PostModel> jsonResponse = jsonData
+            .map((item) => PostModel.fromJson(item))
+            .toList();
         postsList.value = jsonResponse;
         log('Posts loaded: ${postsList.length}');
 
@@ -53,26 +56,34 @@ class LocalNotificationsController extends GetxController {
 
         int newLastSeenPostId = lastSeenPostId;
         update();
-        for (var post in jsonResponse) {
-          if (post.id > lastSeenPostId && post.appName == 'zad') {
-            String title = post.title;
-            String body = post.body;
-            int id = post.id;
+        final freshPosts = jsonResponse
+            .where((post) => post.id > lastSeenPostId && post.appName == 'zad')
+            .toList();
 
-            await NotifyHelper().scheduledNotification(
-              reminderId: id,
-              title: title,
-              summary: title,
-              body: body,
-              time: DateTime.now().add(const Duration(seconds: 10)),
-              isRepeats: false,
-              payload: {'sound_type': 'bell'},
-            );
+        // iOS: لا يتجاوز مجموع الإشعارات المحجوزة خانات الـ64، وإلا حذف
+        // النظام إشعاراتٍ عشوائيًا. المنشورات تُجدول بعد 10 ثوانٍ فلا تتراكم،
+        // فيكفي قصر كل جلبٍ على الخانات المحجوزة (الأحدث أولًا).
+        final postsToSchedule = Platform.isIOS
+            ? AdhanWindowPolicy.keepLast(
+                freshPosts,
+                AdhanWindowPolicy.reservedPostSlots,
+              )
+            : freshPosts;
 
-            if (id > newLastSeenPostId) {
-              newLastSeenPostId = id;
-            }
-          }
+        for (var post in postsToSchedule) {
+          await NotifyHelper().scheduledNotification(
+            reminderId: post.id,
+            title: post.title,
+            summary: post.title,
+            body: post.body,
+            time: DateTime.now().add(const Duration(seconds: 10)),
+            isRepeats: false,
+            payload: {'sound_type': 'bell'},
+          );
+        }
+
+        for (final post in freshPosts) {
+          if (post.id > newLastSeenPostId) newLastSeenPostId = post.id;
         }
 
         await box.write('lastSeenPostId', newLastSeenPostId);
@@ -88,8 +99,9 @@ class LocalNotificationsController extends GetxController {
   }
 
   void markNotificationAsRead(int postId) {
-    int index =
-        postsList.indexWhere((notification) => notification.id == postId);
+    int index = postsList.indexWhere(
+      (notification) => notification.id == postId,
+    );
     if (index != -1) {
       postsList[index].opened = true;
       postsList.refresh();

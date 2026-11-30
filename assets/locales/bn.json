@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "নতুন নামাজের বিজ্ঞপ্তি সময়সূচী করতে অনুগ্রহ করে অ্যাপটি খুলুন।",
+  "iosBackgroundRefreshHint": "নামাজের বিজ্ঞপ্তি চালু রাখতে: অ্যাপ সুইচার থেকে আকিম জোর করে বন্ধ করবেন না, এবং Background App Refresh চালু রাখুন (Settings → General)।",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

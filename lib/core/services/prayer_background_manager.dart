@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import '/core/services/location/locations.dart';
 import '/core/services/notifications_helper.dart';
 import '/core/services/prayer_countdown_notification_service.dart';
+import '/core/utils/constants/shared_preferences_constants.dart';
 import '/core/widgets/home_widget/home_widget.dart';
 import '../../presentation/prayers/prayers.dart';
 
@@ -22,6 +23,14 @@ class PrayerBackgroundManager {
   static Future<bool> checkAndUpdatePrayerTimes() async {
     try {
       log('Starting prayer times check...', name: _tag);
+
+      // iOS وتحديد الموقع معطّل: لا موقع حي (لا طلب إذن ولا تتبّع). المهمة
+      // الدورية صارت تُسجَّل لهؤلاء أيضاً لأجل الإشعارات، والكاش يكفيها.
+      if (Platform.isIOS &&
+          !(GetStorage().read<bool>(ACTIVE_LOCATION) ?? false)) {
+        log('Auto-location is off — skipping live location check', name: _tag);
+        return false;
+      }
 
       // الحصول على الموقع الحالي
       // Get current location
@@ -252,6 +261,15 @@ class PrayerBackgroundManager {
       // التحقق من أوقات الصلاة
       // Check prayer times
       final updated = await checkAndUpdatePrayerTimes();
+      if (shouldContinue?.call() == false) return;
+
+      // iOS: إعادة ملء نافذة الأذان إن قصرت — من الكاش، بلا موقع ولا إنترنت.
+      // iOS لا ينفّذ كودًا عند ظهور إشعار، فالنافذة لا تتقدم إلا هنا أو بالفتح.
+      try {
+        await PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
+      } catch (e) {
+        log('Adhan window refill failed: $e', name: _tag);
+      }
       if (shouldContinue?.call() == false) return;
 
       // تجديد نافذة إشعارات الإقامة (اليوم+الغد على iOS) حتى مع صلاحية الكاش —

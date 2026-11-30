@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/services/background_services.dart';
+import '../../../core/services/local_notifications_service.dart';
 import '../../../core/services/location/locations.dart';
 import '../../../core/utils/constants/shared_preferences_constants.dart';
 import '../../../core/widgets/home_widget/home_widget.dart';
@@ -37,32 +38,35 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       return;
     }
 
-    if (state.activeLocation.value) {
+    // استيقاظات الخلفية: الموقع المفعّل هو ما يفتحها كما كان. شرطُ إشعارات
+    // الصلاة الإضافي (iOS) مشروط بتفعيل الموقع أيضًا — من أطفاه لا تُحمَّل
+    // مواقيته من الكاش في عملية جديدة — انظر shouldRegisterPrayerBackgroundTasks.
+    final locationActive = state.activeLocation.value;
+    final wantsBackgroundTasks =
+        locationActive || shouldRegisterPrayerBackgroundTasks();
+
+    if (locationActive) {
       // استرداد بيانات الموقع المحفوظة
       // Restore saved location data
       Location.instance.restoreFromStorage();
       await initLocation(isOpenSettings: false, refreshUI: false);
-
-      if (Platform.isIOS || Platform.isAndroid) {
-        await BGServices().registerTask();
-        // await HijriWidgetConfig.initialize();
-        await PrayersWidgetConfig.initialize();
-        await BackgroundTaskHandler.initializeHandler();
-      } else if (Platform.isMacOS) {
-        // على macOS لا نستخدم BGServices، لكن نحتاج دفع بيانات الودجت
-        // إلى App Group حتى لا يظهر fallback (12:00).
-        await PrayersWidgetConfig.initialize();
-        Future.delayed(const Duration(seconds: 2)).then((_) {
-          PrayersWidgetConfig().updatePrayersDate();
-        });
-      }
     }
 
-    // macOS: حتى لو لم يكن الموقع مفعلًا، نهيّئ الودجت ونحاول دفع الكاش (إن وُجد)
-    // لتجنب ظهور قيم fallback مثل 12:00.
-    if (Platform.isMacOS && !state.activeLocation.value) {
+    if (Platform.isIOS || Platform.isAndroid) {
+      if (wantsBackgroundTasks) {
+        await BGServices().registerTask();
+        await PrayersWidgetConfig.initialize();
+        await BackgroundTaskHandler.initializeHandler();
+        if (Platform.isIOS) {
+          LocalNotificationsService.onNotificationOpened = () =>
+              PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
+        }
+      }
+    } else if (Platform.isMacOS) {
+      // على macOS لا نستخدم BGServices، لكن نحتاج دفع بيانات الودجت
+      // إلى App Group حتى لا يظهر fallback (12:00).
       await PrayersWidgetConfig.initialize();
-      Future.delayed(const Duration(seconds: 2)).then((_) {
+      Future.delayed(const Duration(seconds: 2), () {
         PrayersWidgetConfig().updatePrayersDate();
       });
     }
@@ -103,6 +107,13 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     if (appState == AppLifecycleState.resumed) {
       if (_settingsCompleter != null && !_settingsCompleter!.isCompleted) {
         _settingsCompleter!.complete();
+      }
+
+      // iOS: فتح إشعار أو العودة للتطبيق فرصة لملء نافذة الأذان إن قصرت.
+      if (Platform.isIOS) {
+        unawaited(
+          PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded(),
+        );
       }
 
       // إعادة جدولة Timer منتصف الليل عند العودة للتطبيق

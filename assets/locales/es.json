@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Por favor, abra la aplicación para programar nuevas notificaciones de oración.",
+  "iosBackgroundRefreshHint": "Para que las notificaciones de oración sigan llegando: no cierres Aqim a la fuerza desde el selector de apps y mantén activa la actualización en segundo plano (Ajustes → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

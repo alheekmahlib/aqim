@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "براہ کرم نئے نماز کی اطلاعات شیڈول کرنے کے لیے ایپ کھولیں۔",
+  "iosBackgroundRefreshHint": "نماز کی اطلاعات جاری رکھنے کے لیے: ایپ سوئچر سے اَقِم کو زبردستی بند نہ کریں، اور Background App Refresh آن رکھیں (Settings → General)۔",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

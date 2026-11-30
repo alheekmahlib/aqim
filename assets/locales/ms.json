@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Sila buka aplikasi untuk menjadualkan pemberitahuan solat yang baharu.",
+  "iosBackgroundRefreshHint": "Agar notifikasi solat terus dihantar: jangan tutup Aqim secara paksa daripada app switcher, dan pastikan Background App Refresh dihidupkan (Settings → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Please open the app to schedule new prayer notifications.",
+  "iosBackgroundRefreshHint": "To keep prayer notifications coming: don't force-quit Aqim from the app switcher, and keep Background App Refresh turned on (Settings → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}

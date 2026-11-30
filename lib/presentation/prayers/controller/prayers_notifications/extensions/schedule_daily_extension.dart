@@ -164,6 +164,28 @@ bool _prayerRemindersEnabled() {
   }
 }
 
+/// عدد أنواع إشعارات الصلاة المفعلة الآن (يُقرأ من التخزين مباشرة ليصلح
+/// قبل تهيئة المتحكّلات). إشعارات رمضان غير محسوبة: من يفعّلها يفعّل الأذان
+/// عمليًا.
+int enabledPrayerNotificationCount() {
+  var count = _enabledAdhanNotificationCount();
+  if (GetStorage().read<bool>(IQAMA_NOTIFICATIONS_ENABLED) ?? false) count++;
+  if (_prayerRemindersEnabled()) count++;
+  return count;
+}
+
+/// هل تُطلب استيقاظات الخلفية لأجل إشعارات الصلاة؟ iOS فقط، ومع إشعارات
+/// مفعّلة، وحين يكون تحديد الموقع مفعّلًا (يُقرأ من التخزين مباشرة). الملء
+/// يعتمد الكاش فلا يحتاج الموقع الحي؛ ومن اختار مدينة يدويًا علمُ الموقع
+/// عنده مفعّل فيشمله هذا الشرط.
+bool shouldRegisterPrayerBackgroundTasks() {
+  return AdhanWindowPolicy.shouldRunBackgroundTasks(
+    isIOS: Platform.isIOS,
+    enabledNotificationCount: enabledPrayerNotificationCount(),
+    locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
+  );
+}
+
 /// موعد أذان الصلاة بعد dayOffset أيام من اليوم؛ null إن لم تجهز المواقيت.
 DateTime? _reminderPrayerTime(PrayerId prayer, int dayOffset) {
   final athanCtrl = AdhanController.instance;
@@ -569,6 +591,27 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
     }
   }
 
+  /// يملأ نافذة إشعارات الأذان إن قصر المتبقي منها على نصف الأفق. آمن للاستدعاء
+  /// المتكرر: يقرأ سجل الأفق من التخزين ولا يعمل شيئًا ما دامت النافذة كافية.
+  /// iOS فقط؛ يعتمد الكاش (الموقع المخزَّن والكاش الشهري) لا الموقع الحي.
+  Future<void> refillAdhanWindowIfNeeded({DateTime? now}) async {
+    if (!Platform.isIOS) return;
+    // بلا أذان مفعّل لا نافذة أذان تُملأ. سجلها محذوف فيُقرأ «يحتاج ملء»
+    // دائمًا، فبدون هذا الحارس تُعاد الجدولة الكاملة عند كل استيقاظ وعودة؛
+    // ونافذتا الإقامة والتذكير (اليوم+الغد) تتجددهان المسارات الدورية القائمة.
+    if (_enabledAdhanNotificationCount() == 0) return;
+    final needsRefill = AdhanWindowPolicy.needsRefill(
+      now: now ?? DateTime.now(),
+      horizonDays: _daysToSchedule(),
+      scheduledUntil: AdhanWindowPolicy.parseScheduledUntil(
+        GetStorage().read<String?>(ADHAN_WINDOW_SCHEDULED_UNTIL),
+      ),
+    );
+    if (!needsRefill) return;
+    log('Adhan window is short — refilling', name: 'ScheduleDailyExtension');
+    await reschedulePrayers();
+  }
+
   /// ابنِ ثم قلّم: إعادة جدولة نفس المعرف تستبدله، فلا مسح شامل يسبق
   /// البناء — إن قُطعت العملية في أي لحظة تبقى الإشعارات السابقة صالحة.
   Future<void> _reschedulePrayersNow({bool allowHealthRetry = true}) async {
@@ -586,6 +629,7 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
       (index: 5, name: 'Isha'),
     ];
 
+    var anyAdhanEnabled = false;
     for (final prayer in prayers) {
       final prayerName = prayer.name;
       final String? notificationType = adhanStorage.read(
@@ -594,6 +638,7 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
       log('notification: $notificationType', name: 'ScheduleDailyExtension');
 
       if (notificationType != null && notificationType != 'nothing') {
+        anyAdhanEnabled = true;
         await PrayersNotificationsCtrl.instance
             .scheduleDailyNotificationsForPrayer(
               prayer.index,
@@ -604,6 +649,21 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
         // معطلة الآن → قلّم جدولها القديم وحده.
         await cancelPrayerNotificationsForAllDay(prayer.index);
       }
+    }
+
+    // توثيق آخر يوم تغطيه نافذة الأذان؛ يقرؤه refillAdhanWindowIfNeeded
+    // ليعرف متى يقصر المتبقي. يُكتب بعد اكتمال الحلقة لا أثناءها.
+    final storage = GetStorage();
+    if (anyAdhanEnabled) {
+      await storage.write(
+        ADHAN_WINDOW_SCHEDULED_UNTIL,
+        AdhanWindowPolicy.lastCoveredDay(
+          now: DateTime.now(),
+          horizonDays: _daysToSchedule(),
+        ).toIso8601String(),
+      );
+    } else {
+      await storage.remove(ADHAN_WINDOW_SCHEDULED_UNTIL);
     }
 
     // إشعارات الإقامة: تُجدول إن كانت مفعلة (وتُلغى إن كانت معطلة).

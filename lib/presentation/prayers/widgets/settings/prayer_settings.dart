@@ -119,6 +119,24 @@ class PrayerSettings extends StatelessWidget {
                 features: const {PrayerFeature.silence},
               ),
             ),
+          // بنمط وصف البطاقات نفسه: inversePrimary يتباين مع primaryContainer في
+          // الثيمات كلها، بخلاف onSurfaceVariant الذي يبقى فاتحًا في blueTheme.
+          if (Platform.isIOS) ...[
+            const Gap(12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                'iosBackgroundRefreshHint'.tr,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'cairo',
+                  color: context.theme.colorScheme.inversePrimary.withValues(
+                    alpha: .7,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

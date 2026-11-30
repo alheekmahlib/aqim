@@ -311,6 +311,7 @@
     "placeholders": {}
   },
   "openAppReminderBody": "Mangyaring buksan ang app upang mag-schedule ng mga bagong notification para sa panalangin.",
+  "iosBackgroundRefreshHint": "Para patuloy na dumating ang mga abiso ng panalangin: huwag piliting isara ang Aqim sa app switcher, at panatilihing naka-on ang Background App Refresh (Settings → General).",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
