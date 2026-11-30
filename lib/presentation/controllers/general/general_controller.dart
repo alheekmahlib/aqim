@@ -26,6 +26,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
   GeneralState state = GeneralState();
   Completer<void>? _settingsCompleter;
   bool _isActivatingLocation = false;
+  Future<void>? _prayerBackgroundRegistration;
 
   // @override
   @override
@@ -38,12 +39,11 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       return;
     }
 
-    // استيقاظات الخلفية: الموقع المفعّل هو ما يفتحها كما كان. شرطُ إشعارات
-    // الصلاة الإضافي (iOS) مشروط بتفعيل الموقع أيضًا — من أطفاه لا تُحمَّل
-    // مواقيته من الكاش في عملية جديدة — انظر shouldRegisterPrayerBackgroundTasks.
+    // استيقاظات الخلفية: الموقع المفعّل هو ما يفتحها كما كان؛ ويضاف إليه على
+    // iOS أي إشعار صلاة مفعّل مع موقع مخزَّن — لمَن أطفأ الموقع تُملأ مواقيته
+    // من المخزَّن. يُسلَّم القرار إلى syncPrayerBackgroundRegistration: يُقيَّم
+    // هنا وكل تفعيل لاحق. انظر shouldRegisterPrayerBackgroundTasks.
     final locationActive = state.activeLocation.value;
-    final wantsBackgroundTasks =
-        locationActive || shouldRegisterPrayerBackgroundTasks();
 
     if (locationActive) {
       // استرداد بيانات الموقع المحفوظة
@@ -53,15 +53,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     }
 
     if (Platform.isIOS || Platform.isAndroid) {
-      if (wantsBackgroundTasks) {
-        await BGServices().registerTask();
-        await PrayersWidgetConfig.initialize();
-        await BackgroundTaskHandler.initializeHandler();
-        if (Platform.isIOS) {
-          LocalNotificationsService.onNotificationOpened = () =>
-              PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
-        }
-      }
+      await syncPrayerBackgroundRegistration();
     } else if (Platform.isMacOS) {
       // على macOS لا نستخدم BGServices، لكن نحتاج دفع بيانات الودجت
       // إلى App Group حتى لا يظهر fallback (12:00).
@@ -83,6 +75,44 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     BGServices.cancelForegroundMidnightTimer();
     WidgetsBinding.instance.removeObserver(this);
     super.onClose();
+  }
+
+  /// يسجّل استيقاظات الخلفية إن لزم ولم تُسجَّل بعد. يُقيَّم عند الإقلاع وكل
+  /// تفعيل لاحق (الموقع أو إشعارات الصلاة) — لا عند الإقلاع وحده، وإلا بقي
+  /// من فعّلها في الجلسة بلا استيقاظات حتى الإقلاع البارد التالي. مرة واحدة
+  /// لكل عملية، ولا يرمي: فشل التسجيل يُسجَّل في السجل ولا يوقف الإقلاع.
+  Future<void> syncPrayerBackgroundRegistration() {
+    final existing = _prayerBackgroundRegistration;
+    if (existing != null) return existing;
+    final run = _registerPrayerBackgroundTasks();
+    _prayerBackgroundRegistration = run;
+    return run;
+  }
+
+  Future<void> _registerPrayerBackgroundTasks() async {
+    try {
+      if (!(Platform.isIOS || Platform.isAndroid)) return;
+      // العلم في التخزين هو المصدر إلى جانب الذاكرة: مسار التفعيل دون إنترنت
+      // يكتبه في التخزين وحده.
+      final locationActive =
+          state.activeLocation.value ||
+          (state.box.read<bool>(ACTIVE_LOCATION) ?? false);
+      if (!(locationActive || shouldRegisterPrayerBackgroundTasks())) return;
+      await BGServices().registerTask();
+      await PrayersWidgetConfig.initialize();
+      await BackgroundTaskHandler.initializeHandler();
+      if (Platform.isIOS) {
+        LocalNotificationsService.onNotificationOpened = () =>
+            PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
+      }
+    } catch (e, stackTrace) {
+      log(
+        'Prayer background registration failed: $e',
+        error: e,
+        stackTrace: stackTrace,
+        name: 'GeneralController',
+      );
+    }
   }
 
   /// -------- [Methods] ----------
@@ -322,6 +352,10 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       if (refreshUI) {
         Get.forceAppUpdate();
       }
+      // فعّل الموقع في هذه الجلسة: سجّل استيقاظات الخلفية الآن لا عند الإقلاع
+      // البارد التالي. التسليم مرة واحدة لكل عملية، فلا يتعارض مع تسليم onInit
+      // عند الإقلاع (أيهما وصل أولًا نفّذ والآخر أعاد العملية نفسها).
+      await syncPrayerBackgroundRegistration();
     } finally {
       _isActivatingLocation = false;
     }
@@ -346,6 +380,8 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       state.box.write(FIRST_LAUNCH, true);
 
       AdhanController.instance.initializeStoredAdhan();
+      // اختيار مدينة يفعّل الموقع في هذه الجلسة: سجّل استيقاظات الخلفية الآن.
+      await syncPrayerBackgroundRegistration();
       Get.forceAppUpdate();
       await SplashScreenController.instance.isNotificationAllowed();
     } catch (e) {

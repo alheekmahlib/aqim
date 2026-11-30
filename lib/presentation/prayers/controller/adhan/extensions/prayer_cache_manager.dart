@@ -16,7 +16,8 @@ class PrayerCacheManager {
       final storedDate = _storage.read(PRAYER_TIME_DATE);
       final storedPrayerTimes = _storage.read(PRAYER_TIME);
       final locationForPrayer = _storage.read(_prayerLocationKey);
-      final legacyData = locationForPrayer == null && storedPrayerTimes is String
+      final legacyData =
+          locationForPrayer == null && storedPrayerTimes is String
           ? jsonDecode(storedPrayerTimes)
           : null;
       final storedLocation = locationForPrayer ?? legacyData;
@@ -111,7 +112,9 @@ class PrayerCacheManager {
   /// حفظ بيانات الصلاة
   /// Save prayer data to cache
   static void savePrayerData(
-      Map<String, dynamic> prayerData, LatLng? location) {
+    Map<String, dynamic> prayerData,
+    LatLng? location,
+  ) {
     try {
       final now = DateTime.now();
 
@@ -175,6 +178,20 @@ class PrayerCacheManager {
       log('Error getting stored location: $e', name: _tag);
     }
     return null;
+  }
+
+  /// الدولة المخزَّنة مع الموقع (باسمها كما حُفظ) لاختيار طريقة الحساب؛
+  /// '' إن لم توجد. تُقرأ بلا شرط تفعيل الموقع: من أطفأه يحتاجها لملء مواقيته.
+  static String getStoredCountry() {
+    try {
+      final storedLocation = _storage.read(CURRENT_LOCATION);
+      if (storedLocation is Map && storedLocation['country'] != null) {
+        return storedLocation['country'].toString();
+      }
+    } catch (e) {
+      log('Error getting stored country: $e', name: _tag);
+    }
+    return '';
   }
 
   /// إحصائيات التخزين المؤقت

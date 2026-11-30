@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../presentation/prayers/domain/adhan_window_policy.dart';
 import '../../presentation/prayers/prayers.dart';
 import '../utils/constants/extensions/convert_number_extension.dart';
 import '../utils/constants/shared_preferences_constants.dart';
@@ -218,7 +219,7 @@ class PrayerCountdownNotificationService {
       final slots = <CountdownSlot>[];
       final today = DateTime.now();
       for (final offset in _dayOffsets) {
-        final day = today.add(Duration(days: offset));
+        final day = AdhanWindowPolicy.addCalendarDays(today, offset);
         final times = PrayerTimes(
           state.coordinates,
           DateComponents(day.year, day.month, day.day),

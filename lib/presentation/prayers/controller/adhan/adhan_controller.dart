@@ -174,48 +174,52 @@ class AdhanController extends GetxController {
       if (pos == null) return;
       state.coordinates = Coordinates(pos.latitude, pos.longitude);
       state.dateComponents = DateComponents.from(state.now);
-
-      if (!state.autoCalculationMethod.value) {
-        state.params = (await state.selectedCountry.value
-            .getCalculationParameters());
-      } else {
-        final method = await getCalculationParametersFromJson(
-          Location.instance.country,
-        );
-        if (method != null) {
-          state.params = method.getParameters();
-        } else {
-          // Offline/Localization safe: إذا كان اسم الدولة ليس بالإنجليزية
-          // (فتفشل المطابقة في madhabV2.json)، استخدم params المخزنة من الكاش الشهري.
-          state.params =
-              _readMonthlyCachedParams() ??
-              CalculationMethod.other.getParameters();
-        }
-      }
-      state.adjustments = OurPrayerAdjustments.fromGetStorage();
-      state.params.adjustments = state.adjustments;
-
-      // if (state.params.ishaAngle == null && state.params.ishaInterval == null) {
-      //   throw const FormatException(
-      //       "ishaAngle or ishaInterval must be defined for the selected calculation method");
-      // }
-
-      state.params
-        ..madhab = getMadhab(state.isHanafi)
-        ..highLatitudeRule = await getHighLatitudeRule(
-          state.highLatitudeRuleIndex.value,
-        );
-
-      state.prayerTimesNow = PrayerTimes(
-        state.coordinates,
-        state.dateComponents,
-        state.params,
-      );
-      state.sunnahTimes = SunnahTimes(state.prayerTimesNow!);
-      state.prayerTimes = state.prayerTimesNow;
-      // update();
-      return await initTimes();
+      await _buildPrayerState(country: Location.instance.country);
     }
+  }
+
+  /// يبني معاملات الحساب والمواقيت من `state.coordinates` والإعدادات
+  /// المخزَّنة — بلا موقع حي ولا شبكة. تشترك فيه المسار الحي
+  /// (initializeAdhanVariables) ومسار المخزَّن (hydratePrayerStateFromStorage).
+  Future<void> _buildPrayerState({required String country}) async {
+    if (!state.autoCalculationMethod.value) {
+      state.params = (await state.selectedCountry.value
+          .getCalculationParameters());
+    } else {
+      final method = await getCalculationParametersFromJson(country);
+      if (method != null) {
+        state.params = method.getParameters();
+      } else {
+        // Offline/Localization safe: إذا كان اسم الدولة ليس بالإنجليزية
+        // (فتفشل المطابقة في madhabV2.json)، استخدم params المخزنة من الكاش الشهري.
+        state.params =
+            _readMonthlyCachedParams() ??
+            CalculationMethod.other.getParameters();
+      }
+    }
+    state.adjustments = OurPrayerAdjustments.fromGetStorage();
+    state.params.adjustments = state.adjustments;
+
+    // if (state.params.ishaAngle == null && state.params.ishaInterval == null) {
+    //   throw const FormatException(
+    //       "ishaAngle or ishaInterval must be defined for the selected calculation method");
+    // }
+
+    state.params
+      ..madhab = getMadhab(state.isHanafi)
+      ..highLatitudeRule = await getHighLatitudeRule(
+        state.highLatitudeRuleIndex.value,
+      );
+
+    state.prayerTimesNow = PrayerTimes(
+      state.coordinates,
+      state.dateComponents,
+      state.params,
+    );
+    state.sunnahTimes = SunnahTimes(state.prayerTimesNow!);
+    state.prayerTimes = state.prayerTimesNow;
+    // update();
+    await initTimes();
   }
 
   CalculationParameters? _readMonthlyCachedParams() {
@@ -227,6 +231,58 @@ class AdhanController extends GetxController {
     } catch (e) {
       log('Failed to read monthly cached params: $e', name: 'AdhanController');
       return null;
+    }
+  }
+
+  /// هل الحالة جاهزة لليوم الحالي؟ أي أن المواقيت محمّلة ومحسوبة لتاريخ اليوم.
+  bool get isPrayerStateReadyForToday {
+    if (state.prayerTimes == null || state.sunnahTimes == null) return false;
+    final now = state.now;
+    final d = state.dateComponents;
+    return d.year == now.year && d.month == now.month && d.day == now.day;
+  }
+
+  Future<bool>? _hydrateInFlight;
+
+  /// يملأ حالة المواقيت من المخزَّن وحده — الموقع والإعدادات المخزَّنة — بلا موقع
+  /// حي ولا شبكة. لمَن أطفأ «تحديد الموقع تلقائيًا»: كل مسارات التهيئة الأخرى
+  /// مشروطة بموقع مفعّل، فتبقى الحالة فارغة في عملية جديدة ولا تنفعه
+  /// استيقاظات الخلفية. الاستدعاءات المتوازية تتشارك عمليةً واحدة. يعيد false
+  /// إن لم يوجد موقع مخزَّن.
+  Future<bool> hydratePrayerStateFromStorage() {
+    final running = _hydrateInFlight;
+    if (running != null) return running;
+    final run = _hydrateFromStorage().whenComplete(
+      () => _hydrateInFlight = null,
+    );
+    _hydrateInFlight = run;
+    return run;
+  }
+
+  Future<bool> _hydrateFromStorage() async {
+    if (isPrayerStateReadyForToday) return true;
+    final stored = PrayerCacheManager.getStoredLocation();
+    if (stored == null) {
+      log(
+        'No stored location to fill prayer state from',
+        name: 'AdhanController',
+      );
+      return false;
+    }
+    try {
+      getShared;
+      state.coordinates = Coordinates(stored.latitude, stored.longitude);
+      state.dateComponents = DateComponents.from(state.now);
+      await _buildPrayerState(country: PrayerCacheManager.getStoredCountry());
+      await _finalizePrayerTimeInitialization();
+      log('Prayer state filled from stored location', name: 'AdhanController');
+      return true;
+    } catch (e) {
+      log(
+        'Error filling prayer state from storage: $e',
+        name: 'AdhanController',
+      );
+      return false;
     }
   }
 

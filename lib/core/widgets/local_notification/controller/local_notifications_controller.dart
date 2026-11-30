@@ -62,11 +62,13 @@ class LocalNotificationsController extends GetxController {
 
         // iOS: لا يتجاوز مجموع الإشعارات المحجوزة خانات الـ64، وإلا حذف
         // النظام إشعاراتٍ عشوائيًا. المنشورات تُجدول بعد 10 ثوانٍ فلا تتراكم،
-        // فيكفي قصر كل جلبٍ على الخانات المحجوزة (الأحدث أولًا).
+        // فيكفي قصر كل جلبٍ على الخانات المحجوزة. الأحدث تُختار بترتيب
+        // المعرّف صراحةً: لا نفترض أن جواب الخادم مرتّب من الأقدم للأحدث.
         final postsToSchedule = Platform.isIOS
-            ? AdhanWindowPolicy.keepLast(
+            ? AdhanWindowPolicy.keepNewest(
                 freshPosts,
                 AdhanWindowPolicy.reservedPostSlots,
+                (post) => post.id,
               )
             : freshPosts;
 

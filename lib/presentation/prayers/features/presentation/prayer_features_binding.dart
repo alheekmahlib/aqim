@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../core/services/adhan_alarms_scheduler.dart';
 import '../../../../core/services/notification_permission_cache.dart';
 import '../../../../core/services/prayer_silence_access.dart';
+import '../../../controllers/general/general_controller.dart';
 import '../../prayers.dart';
 import '../data/adhan_audio_prober.dart';
 import '../data/custom_adhan_selector.dart';
@@ -166,6 +167,10 @@ Future<void> _applySettingsSideEffects(
   PrayerFeatureSettings previous,
   PrayerFeatureSettings next,
 ) async {
+  // تفعيل تذكير ما قبل الصلاة قد يفتح استيقاظات الخلفية (iOS مع موقع مخزَّن):
+  // يُقيَّم التسجيل فورًا لا عند الإقلاع البارد التالي.
+  unawaited(GeneralController.instance.syncPrayerBackgroundRegistration());
+
   final reminderBefore = previous[PrayerFeature.reminder];
   final reminderAfter = next[PrayerFeature.reminder];
   if (reminderBefore.enabled != reminderAfter.enabled && Platform.isIOS) {

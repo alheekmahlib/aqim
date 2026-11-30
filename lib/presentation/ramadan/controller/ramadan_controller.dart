@@ -310,7 +310,7 @@ class RamadanController extends GetxController {
       final now = DateTime.now();
 
       for (int day = 0; day < _scheduleDaysCount; day++) {
-        final targetDate = now.add(Duration(days: day));
+        final targetDate = AdhanWindowPolicy.addCalendarDays(now, day);
 
         // التحقق من شرط الجدولة (للعشر الأواخر مثلاً)
         if (shouldSchedule != null) {

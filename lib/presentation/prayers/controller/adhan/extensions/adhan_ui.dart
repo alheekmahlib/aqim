@@ -40,6 +40,9 @@ extension AdhanUi on AdhanController {
       prayerNameList[prayerIndex]['title'],
       notificationOptions[i]['title'],
     );
+    // تفعيل إشعار قد يفتح استيقاظات الخلفية (iOS مع موقع مخزَّن): يُقيَّم
+    // التسجيل فورًا لا عند الإقلاع البارد التالي.
+    unawaited(GeneralController.instance.syncPrayerBackgroundRegistration());
     // await NotifyHelper().scheduledNotification(
     //   reminderId: 99999,
     //   title: 'Fajr'.tr,
@@ -76,6 +79,7 @@ extension AdhanUi on AdhanController {
     state.iqamaNotificationsEnabled.value = value;
     state.box.write(IQAMA_NOTIFICATIONS_ENABLED, value);
     await PrayersNotificationsCtrl.instance.reschedulePrayers();
+    unawaited(GeneralController.instance.syncPrayerBackgroundRegistration());
     update(['init_athan']);
   }
 

@@ -175,14 +175,15 @@ int enabledPrayerNotificationCount() {
 }
 
 /// هل تُطلب استيقاظات الخلفية لأجل إشعارات الصلاة؟ iOS فقط، ومع إشعارات
-/// مفعّلة، وحين يكون تحديد الموقع مفعّلًا (يُقرأ من التخزين مباشرة). الملء
-/// يعتمد الكاش فلا يحتاج الموقع الحي؛ ومن اختار مدينة يدويًا علمُ الموقع
-/// عنده مفعّل فيشمله هذا الشرط.
+/// مفعّلة، وحين يفيد الملء صاحبَها (يُقرأ من التخزين مباشرة): تحديد الموقع
+/// مفعّل، أو يوجد موقع مخزَّن تُملأ منه المواقيت لمن أطفأه. ومن اختار مدينة
+/// يدويًا علمُ الموقع عنده مفعّل فيشمله الشرط الأول.
 bool shouldRegisterPrayerBackgroundTasks() {
   return AdhanWindowPolicy.shouldRunBackgroundTasks(
     isIOS: Platform.isIOS,
     enabledNotificationCount: enabledPrayerNotificationCount(),
     locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
+    hasStoredLocation: PrayerCacheManager.getStoredLocation() != null,
   );
 }
 
@@ -191,7 +192,7 @@ DateTime? _reminderPrayerTime(PrayerId prayer, int dayOffset) {
   final athanCtrl = AdhanController.instance;
   if (athanCtrl.state.prayerTimes == null) return null;
   final dateComponents = DateComponents.from(
-    DateTime.now().add(Duration(days: dayOffset)),
+    AdhanWindowPolicy.addCalendarDays(DateTime.now(), dayOffset),
   );
   final prayerTimes = PrayerTimes(
     athanCtrl.state.coordinates,
@@ -318,7 +319,7 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
 
     for (int day = 0; day < daysToSchedule; day++) {
       DateComponents dateComponents = DateComponents.from(
-        DateTime.now().add(Duration(days: day)),
+        AdhanWindowPolicy.addCalendarDays(now, day),
       );
 
       PrayerTimes prayerTimes = PrayerTimes(
@@ -484,7 +485,7 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
 
     for (int day = 0; day < days; day++) {
       final dateComponents = DateComponents.from(
-        DateTime.now().add(Duration(days: day)),
+        AdhanWindowPolicy.addCalendarDays(now, day),
       );
 
       final prayerTimes = PrayerTimes(
@@ -593,23 +594,64 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
 
   /// يملأ نافذة إشعارات الأذان إن قصر المتبقي منها على نصف الأفق. آمن للاستدعاء
   /// المتكرر: يقرأ سجل الأفق من التخزين ولا يعمل شيئًا ما دامت النافذة كافية.
-  /// iOS فقط؛ يعتمد الكاش (الموقع المخزَّن والكاش الشهري) لا الموقع الحي.
-  Future<void> refillAdhanWindowIfNeeded({DateTime? now}) async {
-    if (!Platform.isIOS) return;
-    // بلا أذان مفعّل لا نافذة أذان تُملأ. سجلها محذوف فيُقرأ «يحتاج ملء»
-    // دائمًا، فبدون هذا الحارس تُعاد الجدولة الكاملة عند كل استيقاظ وعودة؛
-    // ونافذتا الإقامة والتذكير (اليوم+الغد) تتجددهان المسارات الدورية القائمة.
-    if (_enabledAdhanNotificationCount() == 0) return;
-    final needsRefill = AdhanWindowPolicy.needsRefill(
-      now: now ?? DateTime.now(),
-      horizonDays: _daysToSchedule(),
-      scheduledUntil: AdhanWindowPolicy.parseScheduledUntil(
-        GetStorage().read<String?>(ADHAN_WINDOW_SCHEDULED_UNTIL),
-      ),
-    );
-    if (!needsRefill) return;
-    log('Adhan window is short — refilling', name: 'ScheduleDailyExtension');
-    await reschedulePrayers();
+  /// iOS فقط؛ يعتمد المخزَّن (الموقع والإعدادات والكاش الشهري) لا الموقع الحي.
+  ///
+  /// يعيد true إن أُعيد الملء فعلًا — وقد جدول حينها الأذان والإقامة والتذكير
+  /// والتصميت والصيام معًا، فلا حاجة لتجديدها بعده.
+  Future<bool> refillAdhanWindowIfNeeded({DateTime? now}) async {
+    if (!Platform.isIOS) return false;
+    // القرار والتنفيذ داخل سلسلة التسلسل معًا: محفّزان متزامنان (استيقاظ خلفي
+    // وعودة للتطبيق مثلًا) لا يقرآن سجلًا قديمًا فيعيدان الملء مرتين.
+    var refilled = false;
+    await _runNotificationsSync(() async {
+      // بلا أذان مفعّل لا نافذة أذان تُملأ. سجلها محذوف فيُقرأ «يحتاج ملء»
+      // دائمًا، فبدون هذا الحارس تُعاد الجدولة الكاملة عند كل استيقاظ وعودة؛
+      // ونافذتا الإقامة والتذكير (اليوم+الغد) تتجددهان المسارات الدورية القائمة.
+      if (_enabledAdhanNotificationCount() == 0) return;
+      final needsRefill = AdhanWindowPolicy.needsRefill(
+        now: now ?? DateTime.now(),
+        horizonDays: _daysToSchedule(),
+        scheduledUntil: AdhanWindowPolicy.parseScheduledUntil(
+          GetStorage().read<String?>(ADHAN_WINDOW_SCHEDULED_UNTIL),
+        ),
+      );
+      if (!needsRefill) return;
+
+      // من أطفأ تحديد الموقع: حالته فارغة في عملية جديدة، فتُملأ من المخزَّن
+      // أولًا؛ بلا موقع مخزَّن لا شيء يُملأ.
+      if (AdhanWindowPolicy.shouldHydrateFromStorage(
+            isIOS: true,
+            locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
+            stateReady: AdhanController.instance.isPrayerStateReadyForToday,
+          ) &&
+          !await AdhanController.instance.hydratePrayerStateFromStorage()) {
+        return;
+      }
+      final athanCtrl = AdhanController.instance;
+      if (athanCtrl.state.prayerTimes == null ||
+          athanCtrl.state.sunnahTimes == null) {
+        log(
+          'Adhan window refill skipped: prayer data not ready yet',
+          name: 'ScheduleDailyExtension',
+        );
+        return;
+      }
+      log('Adhan window is short — refilling', name: 'ScheduleDailyExtension');
+      try {
+        await _reschedulePrayersNow();
+        refilled = true;
+      } catch (e, stackTrace) {
+        // يُبتلع هنا: مستدعيا فتح الإشعار والعودة لا ينتظران النتيجة. الملء لم
+        // يتم، فالمهمة الدورية تكمل تجديد الإقامة والتذكير كلٌّ على حدة.
+        log(
+          'reschedulePrayers failed: $e',
+          error: e,
+          stackTrace: stackTrace,
+          name: 'ScheduleDailyExtension',
+        );
+      }
+    });
+    return refilled;
   }
 
   /// ابنِ ثم قلّم: إعادة جدولة نفس المعرف تستبدله، فلا مسح شامل يسبق

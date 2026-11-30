@@ -62,21 +62,56 @@ class AdhanWindowPolicy {
     return DateTime.tryParse(raw);
   }
 
-  /// هل تُطلب استيقاظات الخلفية لأجل الإشعارات؟ iOS فقط، ومع إشعارات مفعّلة،
-  /// وحين يكون تحديد الموقع مفعّلًا: من أطفأه لا تُحمَّل مواقيته من الكاش في
-  /// عملية جديدة (AdhanController يملأ الحالة للموقع المفعّل فقط)، فلا تنفعه
-  /// الخلفية. يُسقَط شرط الموقع حين يُملأ من الكاش لمن أطفأه.
+  /// هل تُطلب استيقاظات الخلفية لأجل الإشعارات؟ iOS فقط، ومع إشعارات
+  /// مفعّلة، وحين يفيد الملء صاحبَها: إما تحديد الموقع مفعّل، أو يوجد موقع
+  /// مخزَّن تُملأ منه مواقيت من أطفأه (انظر [shouldHydrateFromStorage]). من لا
+  /// موقع له أصلًا لا تُملأ له مواقيت، فلا فائدة من إيقاظه.
   static bool shouldRunBackgroundTasks({
     required bool isIOS,
     required int enabledNotificationCount,
     required bool locationActive,
+    required bool hasStoredLocation,
   }) {
-    return isIOS && enabledNotificationCount > 0 && locationActive;
+    return isIOS &&
+        enabledNotificationCount > 0 &&
+        (locationActive || hasStoredLocation);
   }
 
-  /// أحدث [count] عنصرًا؛ لقصر منشورات الخادم على الخانات المحجوزة.
-  static List<T> keepLast<T>(List<T> items, int count) {
-    if (items.length <= count) return List<T>.of(items);
-    return items.sublist(items.length - count);
+  /// هل تُملأ حالة المواقيت من المخزَّن؟ iOS وتحديد الموقع معطّل والحالة غير
+  /// جاهزة لليومها: كل مسارات التهيئة الأخرى في AdhanController مشروطة بموقع
+  /// مفعّل، فتبقى الحالة فارغة في عملية جديدة ولا تنفعه استيقاظات الخلفية.
+  static bool shouldHydrateFromStorage({
+    required bool isIOS,
+    required bool locationActive,
+    required bool stateReady,
+  }) {
+    return isIOS && !locationActive && !stateReady;
+  }
+
+  /// أحدث [count] عنصرًا بحسب المعرّف — بترتيب صريح لا بترتيب القائمة —
+  /// لقصر منشورات الخادم على الخانات المحجوزة. الناتج تصاعديّ المعرّف
+  /// (الأحدث آخره).
+  static List<T> keepNewest<T>(List<T> items, int count, int Function(T) idOf) {
+    final sorted = [...items]..sort((a, b) => idOf(a).compareTo(idOf(b)));
+    return sorted.length <= count
+        ? sorted
+        : sorted.sublist(sorted.length - count);
+  }
+
+  /// يوم تقويمي بعد [days] من [date] بالساعة نفسها — لا بـ`Duration` كي لا
+  /// يزيحه تغيّر التوقيت (DST) يومًا في ساعات الفجر الأولى من يوم التحويل
+  /// الشتوي: جمع 24 ساعة حينها يبقي التاريخ نفسه.
+  static DateTime addCalendarDays(DateTime date, int days) {
+    final build = date.isUtc ? DateTime.utc : DateTime.new;
+    return build(
+      date.year,
+      date.month,
+      date.day + days,
+      date.hour,
+      date.minute,
+      date.second,
+      date.millisecond,
+      date.microsecond,
+    );
   }
 }

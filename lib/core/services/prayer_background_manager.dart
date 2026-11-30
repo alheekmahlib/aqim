@@ -11,6 +11,7 @@ import '/core/services/notifications_helper.dart';
 import '/core/services/prayer_countdown_notification_service.dart';
 import '/core/utils/constants/shared_preferences_constants.dart';
 import '/core/widgets/home_widget/home_widget.dart';
+import '../../presentation/prayers/domain/adhan_window_policy.dart';
 import '../../presentation/prayers/prayers.dart';
 
 /// مدير العمليات في الخلفية للصلوات
@@ -25,7 +26,8 @@ class PrayerBackgroundManager {
       log('Starting prayer times check...', name: _tag);
 
       // iOS وتحديد الموقع معطّل: لا موقع حي (لا طلب إذن ولا تتبّع). المهمة
-      // الدورية صارت تُسجَّل لهؤلاء أيضاً لأجل الإشعارات، والكاش يكفيها.
+      // الدورية تُسجَّل لهؤلاء أيضاً لأجل الإشعارات، ومواقيتهم تُملأ من
+      // المخزَّن في executePeriodicTasks (انظر AdhanWindowPolicy).
       if (Platform.isIOS &&
           !(GetStorage().read<bool>(ACTIVE_LOCATION) ?? false)) {
         log('Auto-location is off — skipping live location check', name: _tag);
@@ -263,42 +265,63 @@ class PrayerBackgroundManager {
       final updated = await checkAndUpdatePrayerTimes();
       if (shouldContinue?.call() == false) return;
 
-      // iOS: إعادة ملء نافذة الأذان إن قصرت — من الكاش، بلا موقع ولا إنترنت.
+      // iOS وتحديد الموقع معطّل: جهّز المواقيت من المخزَّن (بلا موقع حي) كي تنفع
+      // صاحبَها بقية الخطوات — ملء الأذان وتجديد الإقامة والتذكير.
+      if (AdhanWindowPolicy.shouldHydrateFromStorage(
+        isIOS: Platform.isIOS,
+        locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
+        stateReady: AdhanController.instance.isPrayerStateReadyForToday,
+      )) {
+        try {
+          await AdhanController.instance.hydratePrayerStateFromStorage();
+        } catch (e) {
+          log('Filling prayer state from storage failed: $e', name: _tag);
+        }
+      }
+      if (shouldContinue?.call() == false) return;
+
+      // iOS: إعادة ملء نافذة الأذان إن قصرت — من المخزَّن، بلا موقع ولا إنترنت.
       // iOS لا ينفّذ كودًا عند ظهور إشعار، فالنافذة لا تتقدم إلا هنا أو بالفتح.
+      var refilled = false;
       try {
-        await PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
+        refilled = await PrayersNotificationsCtrl.instance
+            .refillAdhanWindowIfNeeded();
       } catch (e) {
         log('Adhan window refill failed: $e', name: _tag);
       }
       if (shouldContinue?.call() == false) return;
 
-      // تجديد نافذة إشعارات الإقامة (اليوم+الغد على iOS) حتى مع صلاحية الكاش —
-      // iOS لا ينفّذ كودًا عند ظهور إشعار، فالنافذة تتقدم بالتجديد الدوري.
-      // Rolling iqama window refresh even when the cache is still valid.
-      try {
-        if (AdhanController.instance.state.iqamaNotificationsEnabled.value) {
-          await PrayersNotificationsCtrl.instance.scheduleIqamaNotifications();
+      // الملء جدول الإقامة والتذكير والتصميت مع الأذان، فلا تُجدَّد مرتين.
+      if (!refilled) {
+        // تجديد نافذة إشعارات الإقامة (اليوم+الغد على iOS) حتى مع صلاحية الكاش —
+        // iOS لا ينفّذ كودًا عند ظهور إشعار، فالنافذة تتقدم بالتجديد الدوري.
+        // Rolling iqama window refresh even when the cache is still valid.
+        try {
+          if (AdhanController.instance.state.iqamaNotificationsEnabled.value) {
+            await PrayersNotificationsCtrl.instance
+                .scheduleIqamaNotifications();
+          }
+        } catch (e) {
+          log('Iqama notifications refresh failed: $e', name: _tag);
         }
-      } catch (e) {
-        log('Iqama notifications refresh failed: $e', name: _tag);
-      }
-      if (shouldContinue?.call() == false) return;
+        if (shouldContinue?.call() == false) return;
 
-      // تجديد نافذة تذكيرات ما قبل الصلاة بنفس منطق الإقامة أعلاه.
-      try {
-        await PrayersNotificationsCtrl.instance.synchronizePrayerReminders();
-      } catch (e) {
-        log('Prayer reminders refresh failed: $e', name: _tag);
-      }
-      if (shouldContinue?.call() == false) return;
+        // تجديد نافذة تذكيرات ما قبل الصلاة بنفس منطق الإقامة أعلاه.
+        try {
+          await PrayersNotificationsCtrl.instance.synchronizePrayerReminders();
+        } catch (e) {
+          log('Prayer reminders refresh failed: $e', name: _tag);
+        }
+        if (shouldContinue?.call() == false) return;
 
-      // تجديد فترات التصميت (يوسّع تسليح المنبّهات الأصلي ويصحح الانحراف).
-      try {
-        await PrayersNotificationsCtrl.instance.synchronizePrayerSilence();
-      } catch (e) {
-        log('Prayer silence refresh failed: $e', name: _tag);
+        // تجديد فترات التصميت (يوسّع تسليح المنبّهات الأصلي ويصحح الانحراف).
+        try {
+          await PrayersNotificationsCtrl.instance.synchronizePrayerSilence();
+        } catch (e) {
+          log('Prayer silence refresh failed: $e', name: _tag);
+        }
+        if (shouldContinue?.call() == false) return;
       }
-      if (shouldContinue?.call() == false) return;
 
       // تحديث ويدجت الصلوات في كل مرة - Update prayers widget every time
       if (Platform.isIOS || Platform.isAndroid) {

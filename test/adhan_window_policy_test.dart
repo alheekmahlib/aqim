@@ -14,6 +14,39 @@ void main() {
     });
   });
 
+  group('AdhanWindowPolicy.addCalendarDays', () {
+    test('counts calendar days across month and year ends', () {
+      // تواريخ UTC: النتيجة مستقلة عن منطقة الزمن التي يعمل فيها الاختبار.
+      expect(
+        AdhanWindowPolicy.addCalendarDays(DateTime.utc(2026, 12, 31, 5, 6), 1),
+        DateTime.utc(2027, 1, 1, 5, 6),
+      );
+      expect(
+        AdhanWindowPolicy.addCalendarDays(DateTime.utc(2026, 3, 1), -1),
+        DateTime.utc(2026, 2, 28),
+      );
+      expect(
+        AdhanWindowPolicy.addCalendarDays(
+          DateTime.utc(2026, 11, 29, 18, 42),
+          10,
+        ),
+        DateTime.utc(2026, 12, 9, 18, 42),
+      );
+    });
+
+    test('lands on the next calendar day with the same clock time', () {
+      // يوم 25 أكتوبر 2026 هو يوم التحويل الشتوي في مناطق كثيرة: جمع 24 ساعة
+      // في ساعته الأولى يبقي التاريخ نفسه، وجمع أيام التقويم لا يخطئ.
+      final next = AdhanWindowPolicy.addCalendarDays(
+        DateTime(2026, 10, 25, 0, 1, 30),
+        1,
+      );
+
+      expect(next.isUtc, isFalse);
+      expect(next, DateTime(2026, 10, 26, 0, 1, 30));
+    });
+  });
+
   group('AdhanWindowPolicy.needsRefill', () {
     final until = DateTime(2026, 12, 8);
 
@@ -175,6 +208,7 @@ void main() {
           isIOS: true,
           enabledNotificationCount: 1,
           locationActive: true,
+          hasStoredLocation: false,
         ),
         isTrue,
       );
@@ -186,19 +220,35 @@ void main() {
           isIOS: true,
           enabledNotificationCount: 0,
           locationActive: true,
+          hasStoredLocation: true,
         ),
         isFalse,
       );
     });
 
-    test('iOS off while auto-location is switched off', () {
-      // من أطفأ الموقع لا تُحمَّل مواقيته من الكاش في عملية جديدة، فالخلفية
-      // لا تنفعه؛ يبقى غير مسجَّل كما كان قبل هذه الميزة.
+    test('iOS stays on with location off once a location is stored', () {
+      // من أطفأ الموقع بعد أن فعّله: مواقيته تُملأ من المخزَّن في عملية
+      // جديدة، فتنفعه استيقاظات الخلفية.
       expect(
         AdhanWindowPolicy.shouldRunBackgroundTasks(
           isIOS: true,
           enabledNotificationCount: 3,
           locationActive: false,
+          hasStoredLocation: true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('iOS off with location off and no stored location', () {
+      // لم يفعّل الموقع قط: لا موقع مخزَّن تُملأ منه المواقيت، فلا فائدة من
+      // استيقاظات الخلفية.
+      expect(
+        AdhanWindowPolicy.shouldRunBackgroundTasks(
+          isIOS: true,
+          enabledNotificationCount: 3,
+          locationActive: false,
+          hasStoredLocation: false,
         ),
         isFalse,
       );
@@ -210,17 +260,71 @@ void main() {
           isIOS: false,
           enabledNotificationCount: 5,
           locationActive: true,
+          hasStoredLocation: true,
         ),
         isFalse,
       );
     });
   });
 
-  group('AdhanWindowPolicy.keepLast', () {
-    test('keeps the newest items only', () {
-      expect(AdhanWindowPolicy.keepLast([1, 2, 3, 4, 5, 6], 4), [3, 4, 5, 6]);
-      expect(AdhanWindowPolicy.keepLast([1, 2], 4), [1, 2]);
-      expect(AdhanWindowPolicy.keepLast<int>([], 4), isEmpty);
+  group('AdhanWindowPolicy.shouldHydrateFromStorage', () {
+    test('iOS with location off and state not ready', () {
+      expect(
+        AdhanWindowPolicy.shouldHydrateFromStorage(
+          isIOS: true,
+          locationActive: false,
+          stateReady: false,
+        ),
+        isTrue,
+      );
+    });
+
+    test('never overrides a live-location state', () {
+      expect(
+        AdhanWindowPolicy.shouldHydrateFromStorage(
+          isIOS: true,
+          locationActive: true,
+          stateReady: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('skips a state already ready for today', () {
+      expect(
+        AdhanWindowPolicy.shouldHydrateFromStorage(
+          isIOS: true,
+          locationActive: false,
+          stateReady: true,
+        ),
+        isFalse,
+      );
+    });
+
+    test('other platforms never fill from storage', () {
+      expect(
+        AdhanWindowPolicy.shouldHydrateFromStorage(
+          isIOS: false,
+          locationActive: false,
+          stateReady: false,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('AdhanWindowPolicy.keepNewest', () {
+    test('keeps the highest ids whatever the list order', () {
+      // لا نفترض أن جواب الخادم مرتّب: الأحدث وحدها تُشغل الخانات المحجوزة.
+      expect(
+        AdhanWindowPolicy.keepNewest([5, 12, 3, 9, 20, 7], 4, (id) => id),
+        [7, 9, 12, 20],
+      );
+    });
+
+    test('keeps every item when there is room', () {
+      expect(AdhanWindowPolicy.keepNewest([9, 2, 4], 4, (id) => id), [2, 4, 9]);
+      expect(AdhanWindowPolicy.keepNewest<int>([], 4, (id) => id), isEmpty);
     });
   });
 

@@ -1,10 +1,20 @@
 import 'dart:io';
 
 import 'package:aqim/core/utils/constants/shared_preferences_constants.dart';
+import 'package:aqim/presentation/controllers/general/general_controller.dart';
 import 'package:aqim/presentation/prayers/prayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+
+/// نسخة اختبارية تخطّي دورة حياة GeneralController الثقيلة (خدمات خلفية/ودجت).
+class _TestGeneralController extends GeneralController {
+  // التجاوز مقصود: onInit الأصلي يسجّل مهام خلفية ويهيّئ الويدجت.
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +46,25 @@ void main() {
     await GetStorage().erase();
   });
 
+  tearDown(Get.reset);
+
+  group('GeneralController.syncPrayerBackgroundRegistration', () {
+    test('is evaluated once per process', () async {
+      final controller = Get.put<GeneralController>(
+        _TestGeneralController(),
+        permanent: true,
+      );
+
+      final first = controller.syncPrayerBackgroundRegistration();
+      final second = controller.syncPrayerBackgroundRegistration();
+
+      // التقييم الثاني يعيد العملية نفسها لا تسجيلًا جديدًا.
+      expect(identical(first, second), isTrue);
+      // خارج iOS/Android لا تسجيل، ولا رمي.
+      await first;
+    });
+  });
+
   group('enabledPrayerNotificationCount', () {
     test('counts nothing when no prayer notification is enabled', () {
       expect(enabledPrayerNotificationCount(), 0);
@@ -65,5 +94,17 @@ void main() {
         expect(shouldRegisterPrayerBackgroundTasks(), isFalse);
       },
     );
+  });
+
+  group('refillAdhanWindowIfNeeded', () {
+    test('does nothing outside iOS and reports no refill', () async {
+      // بلا سجل أفقٍ كان سيُعيد الملء على iOS؛ خارجها لا يفعل شيئًا.
+      await GetStorage('AdhanSounds').write('scheduledAdhan_Fajr', 'sound');
+
+      final refilled = await PrayersNotificationsCtrl.instance
+          .refillAdhanWindowIfNeeded();
+
+      expect(refilled, isFalse);
+    });
   });
 }
