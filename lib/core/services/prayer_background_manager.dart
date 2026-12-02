@@ -25,10 +25,11 @@ class PrayerBackgroundManager {
     try {
       log('Starting prayer times check...', name: _tag);
 
-      // iOS وتحديد الموقع معطّل: لا موقع حي (لا طلب إذن ولا تتبّع). المهمة
-      // الدورية تُسجَّل لهؤلاء أيضاً لأجل الإشعارات، ومواقيتهم تُملأ من
-      // المخزَّن في executePeriodicTasks (انظر AdhanWindowPolicy).
-      if (Platform.isIOS &&
+      // الجوال وتحديد الموقع معطّل: لا موقع حي (لا طلب إذن ولا تتبّع، ولا
+      // تنتقل مواقيت مَن أطفأه إلى موقعه الحي عند السفر). المهمة الدورية
+      // تُسجَّل لهؤلاء أيضاً لأجل الإشعارات، ومواقيتهم تُملأ من المخزَّن في
+      // executePeriodicTasks (انظر AdhanWindowPolicy).
+      if ((Platform.isIOS || Platform.isAndroid) &&
           !(GetStorage().read<bool>(ACTIVE_LOCATION) ?? false)) {
         log('Auto-location is off — skipping live location check', name: _tag);
         return false;
@@ -268,7 +269,7 @@ class PrayerBackgroundManager {
       // iOS وتحديد الموقع معطّل: جهّز المواقيت من المخزَّن (بلا موقع حي) كي تنفع
       // صاحبَها بقية الخطوات — ملء الأذان وتجديد الإقامة والتذكير.
       if (AdhanWindowPolicy.shouldHydrateFromStorage(
-        isIOS: Platform.isIOS,
+        supported: Platform.isIOS || Platform.isAndroid,
         locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
         stateReady: AdhanController.instance.isPrayerStateReadyForToday,
       )) {

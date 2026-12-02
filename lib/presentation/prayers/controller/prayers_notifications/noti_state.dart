@@ -21,4 +21,8 @@ class NotiState {
   final audioPlayer = AudioPlayer();
   var currentlyPlayingIndex = Rxn<int>();
   AudioPlayer adhanPlayer = AudioPlayer();
+
+  /// آخر يوم تغطيه نافذة إشعارات الصلاة (ISO-8601)، أو '' إن لم تُجدول.
+  /// يُقرأ في سطر التغطية على macOS.
+  RxString scheduledUntilIso = RxString('');
 }

@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 import '/core/widgets/glass/glass_background.dart';
 import '/core/widgets/local_notification/controller/local_notifications_controller.dart';
+import '/presentation/prayers/prayers.dart';
 import 'core/services/languages/app_constants.dart';
 import 'core/services/languages/localization_controller.dart';
 import 'core/services/languages/messages.dart';
@@ -23,6 +24,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     sl<ThemeController>().checkTheme();
+    // يُنشأ المتحكم مع بدء التطبيق: يربط قناة شريط القوائم على macOS قبل أول إطار.
+    sl<MenuBarController>();
     final localizationCtrl = Get.find<LocalizationController>();
     LocalNotificationsController.instance;
     const TextScaler fixedScaler = TextScaler.linear(1.0);

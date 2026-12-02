@@ -62,30 +62,32 @@ class AdhanWindowPolicy {
     return DateTime.tryParse(raw);
   }
 
-  /// هل تُطلب استيقاظات الخلفية لأجل الإشعارات؟ iOS فقط، ومع إشعارات
-  /// مفعّلة، وحين يفيد الملء صاحبَها: إما تحديد الموقع مفعّل، أو يوجد موقع
-  /// مخزَّن تُملأ منه مواقيت من أطفأه (انظر [shouldHydrateFromStorage]). من لا
-  /// موقع له أصلًا لا تُملأ له مواقيت، فلا فائدة من إيقاظه.
+  /// هل تُطلب استيقاظات الخلفية لأجل الإشعارات؟ على المنصّات التي يدعمها
+  /// المستدعي ([supported]: iOS وAndroid)، ومع إشعارات مفعّلة، وحين يفيد الملء
+  /// صاحبَها: إما تحديد الموقع مفعّل، أو يوجد موقع مخزَّن تُملأ منه مواقيت من
+  /// أطفأه (انظر [shouldHydrateFromStorage]). من لا موقع له أصلًا لا تُملأ له
+  /// مواقيت، فلا فائدة من إيقاظه.
   static bool shouldRunBackgroundTasks({
-    required bool isIOS,
+    required bool supported,
     required int enabledNotificationCount,
     required bool locationActive,
     required bool hasStoredLocation,
   }) {
-    return isIOS &&
+    return supported &&
         enabledNotificationCount > 0 &&
         (locationActive || hasStoredLocation);
   }
 
-  /// هل تُملأ حالة المواقيت من المخزَّن؟ iOS وتحديد الموقع معطّل والحالة غير
-  /// جاهزة لليومها: كل مسارات التهيئة الأخرى في AdhanController مشروطة بموقع
-  /// مفعّل، فتبقى الحالة فارغة في عملية جديدة ولا تنفعه استيقاظات الخلفية.
+  /// هل تُملأ حالة المواقيت من المخزَّن؟ حيث يدعم المستدعي الملء
+  /// ([supported]) وتحديد الموقع معطّل والحالة غير جاهزة لليومها: كل مسارات
+  /// التهيئة الأخرى في AdhanController مشروطة بموقع مفعّل، فتبقى الحالة فارغة
+  /// في عملية جديدة ولا تنفعه استيقاظات الخلفية.
   static bool shouldHydrateFromStorage({
-    required bool isIOS,
+    required bool supported,
     required bool locationActive,
     required bool stateReady,
   }) {
-    return isIOS && !locationActive && !stateReady;
+    return supported && !locationActive && !stateReady;
   }
 
   /// أحدث [count] عنصرًا بحسب المعرّف — بترتيب صريح لا بترتيب القائمة —

@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Fadlan fur app-ka si aad u qorsheysato ogeysiisyada salaadda cusub.",
   "iosBackgroundRefreshHint": "Si ogeysiisyada salaaddaha u sii wadaan: ha xirin Aqim si khasab ah app switcher-ka, oo ha damin Background App Refresh (Settings → General).",
+  "notificationsScheduledUntil": "Ogeysiisyada waa la qorsheeyay illaa @date",
+  "notificationsNotScheduled": "Ma jiro ogeysiisyo salaaddah ah oo la qorsheeyay",
+  "menuBarMode": "Ku shaqee menu bar-ka",
+  "menuBarModeHint": "Aqim wuxuu menu bar-ka ku shaqeeyaa si ogeysiisyada salaaddaha u sii wadaan adigo app-ka furin. Waxaad joojin kartaa wakti kasta.",
+  "openAqim": "Fur Aqim",
+  "quitAqim": "Jabi Aqim",
+  "loginItemBlocked": "La furidda marka la galo waa la demiyey Settings-ka Nidaamka",
+  "openSystemSettings": "Fur Settings-ka Nidaamka",
+  "menuBarLocationNeeded": "Fur Aqim si aad u go'aamiso meeshaada",
+  "menuBarToday": "Maanta",
+  "menuBarDayProgress": "Horumarka maanta",
+  "menuBarCoverageUntil": "Ila @date",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Waxaa lagu daray doorashooyin dheeraad ah oo lagu wadaagi karo waqtiga salaadda soo socota.\n۞ Waxaa la hagaajiyay dhibka dib-u-dhigista jadwalka salaadaha.\n۞ Hagaajin waxqabad iyo deganaansho.",
+  "What'sNewDetails10": "۞ Waxaa lagu daray waqtiyada Iqamah iyadoo waqtiga iyo ogeysiisyada lagu habeyn karo.\n۞ Awoodda beddelka muuqaalka shaashadda Qiblada.\n۞ Qaabka bar-ka menu ee macOS wuxuu ilaaliyaa ogeysiisyada salaadda iyadoo aan app-ka la furin.\n۞ Ogeysiis aad u saxsan xataa haddii goobta otomaatigga la damiyo, iyo hagaajinta cusbooneysiinta widget-ka Android.\n۞ Hagaajin waxqabad iyo xasillooni.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

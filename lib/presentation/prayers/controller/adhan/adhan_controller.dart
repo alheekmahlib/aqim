@@ -14,6 +14,17 @@ class AdhanController extends GetxController {
   /// (ما عداها من إعادة تهيئة تستدعيها صراحةً عند تغيير الإعدادات/الموقع).
   bool _prayerNotificationsBootstrapped = false;
 
+  /// macOS: مسح نافذة الإشعارات كل ساعة وإعادة جدولتها عند تغيّر المنطقة
+  /// الزمنية؛ بدءه بعد أول جدولة وإيقافه مع المتحكم.
+  final PrayerRefillTicker? refillTicker = Platform.isMacOS
+      ? PrayerRefillTicker(
+          onTick: () =>
+              PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded(),
+          onTimeZoneChanged: () =>
+              PrayersNotificationsCtrl.instance.reschedulePrayers(),
+        )
+      : null;
+
   @override
   Future<void> onInit() async {
     super.onInit();
@@ -41,11 +52,17 @@ class AdhanController extends GetxController {
   /// (4.3 ثانية + التنقل) قبل بدء العمل الثقيل كي لا يزاحم الرسم.
   Future<void> _bootstrapPrayerNotificationsAfterSplash() async {
     try {
-      await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+      // macOS قد يُطلق بلا نافذة (مع تسجيل الدخول) فلا يُرسم أول إطار: مهلة كي
+      // لا يقف جدول الإشعارات على انتظاره.
+      final firstFrame = WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+      await (Platform.isMacOS
+          ? firstFrame.timeout(const Duration(seconds: 10))
+          : firstFrame);
     } catch (_) {}
     await Future<void>.delayed(const Duration(seconds: 5));
     if (BGServices.isHeadless) return;
     await PrayersNotificationsCtrl.instance.reschedulePrayers();
+    refillTicker?.start();
   }
 
   /// يبدأ المؤقتات الدورية فقط بعد أن تصبح بيانات الصلاة جاهزة.
@@ -90,6 +107,7 @@ class AdhanController extends GetxController {
   void onClose() {
     state.timer?.cancel();
     _currentPrayerTimer?.cancel();
+    refillTicker?.stop();
     super.onClose();
   }
 

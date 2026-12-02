@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Mangyaring buksan ang app upang mag-schedule ng mga bagong notification para sa panalangin.",
   "iosBackgroundRefreshHint": "Para patuloy na dumating ang mga abiso ng panalangin: huwag piliting isara ang Aqim sa app switcher, at panatilihing naka-on ang Background App Refresh (Settings → General).",
+  "notificationsScheduledUntil": "Naka-iskedyul ang mga abiso hanggang @date",
+  "notificationsNotScheduled": "Walang naka-iskedyul na abiso ng panalangin",
+  "menuBarMode": "Patakbuhin sa menu bar",
+  "menuBarModeHint": "Tumatakbo ang Aqim sa menu bar para patuloy na dumating ang mga abiso ng panalangin nang hindi bubuksan ang app. Maaari mo itong patayin anumang oras.",
+  "openAqim": "Buksan ang Aqim",
+  "quitAqim": "Isara ang Aqim",
+  "loginItemBlocked": "Naka-off ang pagbukas sa login sa System Settings",
+  "openSystemSettings": "Buksan ang System Settings",
+  "menuBarLocationNeeded": "Buksan ang Aqim para itakda ang iyong lokasyon",
+  "menuBarToday": "Ngayon",
+  "menuBarDayProgress": "Progreso ng araw",
+  "menuBarCoverageUntil": "Hanggang @date",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Nagdagdag ng mas maraming opsyon para sa pagbabahagi ng oras ng susunod na panalangin.\n۞ Naayos ang isyu sa muling pag-iskedyul ng mga panalangin.\n۞ Mga pagpapabuti sa performance at stability.",
+  "What'sNewDetails10": "۞ Dinagdag ang mga oras ng Iqama na may mako-customize na oras at mga notification.\n۞ Pagkakataong baguhin ang itsura ng screen ng Qibla.\n۞ Pinapanatili ng menu bar mode sa macOS ang mga notification ng panalangin nang hindi binubuksan ang app.\n۞ Mas maaasahang mga notification kahit nakasara ang auto-location, kasama ang pag-aayos ng pag-update ng widget sa Android.\n۞ Mga pagpapabuti sa performance at stability.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

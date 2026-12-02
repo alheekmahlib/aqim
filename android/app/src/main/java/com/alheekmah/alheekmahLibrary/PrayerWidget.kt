@@ -108,13 +108,19 @@ open class PrayerWidget : HomeWidgetProvider() {
         var monthlyNextTime: String? = null
 
         try {
-            val monthlyJson = prefs.getString("monthly_prayer_times", null)
+            val cal = Calendar.getInstance()
+            val curYear = cal.get(Calendar.YEAR)
+            val curMonth = cal.get(Calendar.MONTH) + 1
+            val curDay = cal.get(Calendar.DAY_OF_MONTH)
+
+            // مفتاح الشهر المحدد أولًا (يكتبه Dart للشهر الجاري والتالي)، ثم
+            // المفتاح العام للتوافقية — يُكتب للشهر الجاري وقت آخر كتابة فقط،
+            // فكان أول يوم من شهر جديد يعرض بيانات أمس حتى يُفتح التطبيق.
+            val monthKey = "monthly_prayer_times_${curYear}_$curMonth"
+            val monthlyJson = prefs.getString(monthKey, null)
+                ?: prefs.getString("monthly_prayer_times", null)
             if (monthlyJson != null) {
                 val json = JSONObject(monthlyJson)
-                val cal = Calendar.getInstance()
-                val curYear = cal.get(Calendar.YEAR)
-                val curMonth = cal.get(Calendar.MONTH) + 1
-                val curDay = cal.get(Calendar.DAY_OF_MONTH)
 
                 if (json.getInt("year") == curYear && json.getInt("month") == curMonth) {
                     val days = json.getJSONObject("days")
@@ -457,10 +463,19 @@ open class PrayerWidget : HomeWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
             )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
-            } else {
-                am.setExact(android.app.AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+            // Android 12+: المنبّه الدقيق يحتاج SCHEDULE_EXACT_ALARM (مرفوض
+            // افتراضيًا من Android 14) وبدونه يرمي SecurityException — كان يُبتلع
+            // بصمت فلا يتجدّد الويدجت بين الصلوات. دونه نستخدم منبّهًا غير دقيق
+            // (نمط HomeWidgetScheduler في حزمة home_widget).
+            val canScheduleExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                am.canScheduleExactAlarms()
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && canScheduleExact ->
+                    am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+                else ->
+                    am.setExact(android.app.AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
             }
         } catch (_: Exception) {}
     }

@@ -139,9 +139,45 @@ bool _isRamadanNotificationsActive() {
   }
 }
 
+/// عدد أنواع إشعارات الصيام المفعّلة في رمضان حاليًا (0–3): تدخل في حساب
+/// الأفق الموحّد على macOS.
+int _enabledFastingTypesPerDay() {
+  try {
+    final ramadan = RamadanController.instance;
+    if (ramadan.hijriNow.hMonth != 9) return 0;
+    var count = 0;
+    if (ramadan.suhoorEnabled.value) count++;
+    if (ramadan.iftarEnabled.value) count++;
+    if (ramadan.lastTenNightsEnabled.value) count++;
+    return count;
+  } catch (_) {
+    return 0;
+  }
+}
+
+/// هل توجد إشعارات تُملأ نافذتها؟ iOS: الأذان فقط كما كان (نافذتا الإقامة
+/// والتذكير تتجددان بالمسارات الدورية). macOS: أي إشعار صلاة أو صيام، فالأفق
+/// موحّد ولا مسار دوري سوى الملء — ومَن فعّل التذكير فقط له نافذة تُفرغ أيضًا.
+bool _hasRefillableNotifications() => Platform.isMacOS
+    ? (enabledPrayerNotificationCount() > 0 || _enabledFastingTypesPerDay() > 0)
+    : _enabledAdhanNotificationCount() > 0;
+
+/// أفق إشعارات الصيام على macOS = الأفق الموحّد لكل إشعارات الصلاة (فلا تُحجز
+/// له 15 يومًا ثابتة فوق الميزانية)؛ null على غيره فتبقى نافذة المنصة كما هي.
+int? macOsFastingHorizonDays() => Platform.isMacOS ? _daysToSchedule() : null;
+
 int _daysToSchedule() {
   if (Platform.isAndroid) return 30;
-  if (Platform.isMacOS) return 10;
+  if (Platform.isMacOS) {
+    // أفق موحّد ضمن حدّ الـ100: حدّ macOS يحذف المحجوز عشوائيًا عند تجاوزه.
+    return MacOSSchedulePolicy.horizonDays(
+      enabledAdhanCount: _enabledAdhanNotificationCount(),
+      iqamaEnabled:
+          AdhanController.instance.state.iqamaNotificationsEnabled.value,
+      remindersEnabled: _prayerRemindersEnabled(),
+      fastingTypesPerDay: _enabledFastingTypesPerDay(),
+    );
+  }
   // iOS: أفق ديناميكي ضمن ميزانية الـ 64 إشعارًا.
   return IqamaSchedulePolicy.adhanDaysForIOS(
     enabledAdhanCount: _enabledAdhanNotificationCount(),
@@ -174,13 +210,13 @@ int enabledPrayerNotificationCount() {
   return count;
 }
 
-/// هل تُطلب استيقاظات الخلفية لأجل إشعارات الصلاة؟ iOS فقط، ومع إشعارات
+/// هل تُطلب استيقاظات الخلفية لأجل إشعارات الصلاة؟ iOS وAndroid، ومع إشعارات
 /// مفعّلة، وحين يفيد الملء صاحبَها (يُقرأ من التخزين مباشرة): تحديد الموقع
 /// مفعّل، أو يوجد موقع مخزَّن تُملأ منه المواقيت لمن أطفأه. ومن اختار مدينة
 /// يدويًا علمُ الموقع عنده مفعّل فيشمله الشرط الأول.
 bool shouldRegisterPrayerBackgroundTasks() {
   return AdhanWindowPolicy.shouldRunBackgroundTasks(
-    isIOS: Platform.isIOS,
+    supported: Platform.isIOS || Platform.isAndroid,
     enabledNotificationCount: enabledPrayerNotificationCount(),
     locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
     hasStoredLocation: PrayerCacheManager.getStoredLocation() != null,
@@ -265,9 +301,13 @@ LocalPrayerSilenceScheduler _silenceScheduler() => LocalPrayerSilenceScheduler(
   endAndCancel: () => _silenceChannel.invokeMethod('endAndCancelSilence'),
 );
 
-/// أقصى مدى للإلغاء: الأفق الديناميكي قد يتقلص بعد جدولة أوسع سابقًا،
-/// فيُلغى دائمًا على أقصى مدى ممكن لكل منصة.
-int _maxDaysToCancel() => Platform.isAndroid ? 30 : 10;
+/// أقصى مدى للإلغاء: الأفق قد يتقلص بعد جدولة أوسع سابقًا، فيُلغى دائمًا على
+/// أقصى أفق ممكن لكل منصة (macOS: أقصى أفق موحّد).
+int _maxDaysToCancel() => Platform.isAndroid
+    ? 30
+    : Platform.isMacOS
+    ? MacOSSchedulePolicy.maxHorizonDays
+    : 10;
 
 /// سلسلة تنفيذ متسلسلة لكل عمليات مزامنة إشعارات الصلوات: الاستدعاءات
 /// المتوازية (فتح التطبيق، مهمة الخلفية، تغيير الإعدادات) تنتظر دورها
@@ -594,20 +634,20 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
 
   /// يملأ نافذة إشعارات الأذان إن قصر المتبقي منها على نصف الأفق. آمن للاستدعاء
   /// المتكرر: يقرأ سجل الأفق من التخزين ولا يعمل شيئًا ما دامت النافذة كافية.
-  /// iOS فقط؛ يعتمد المخزَّن (الموقع والإعدادات والكاش الشهري) لا الموقع الحي.
+  /// iOS وmacOS؛ يعتمد المخزَّن (الموقع والإعدادات والكاش الشهري) لا الموقع الحي.
   ///
   /// يعيد true إن أُعيد الملء فعلًا — وقد جدول حينها الأذان والإقامة والتذكير
   /// والتصميت والصيام معًا، فلا حاجة لتجديدها بعده.
   Future<bool> refillAdhanWindowIfNeeded({DateTime? now}) async {
-    if (!Platform.isIOS) return false;
+    if (!Platform.isIOS && !Platform.isMacOS) return false;
     // القرار والتنفيذ داخل سلسلة التسلسل معًا: محفّزان متزامنان (استيقاظ خلفي
     // وعودة للتطبيق مثلًا) لا يقرآن سجلًا قديمًا فيعيدان الملء مرتين.
     var refilled = false;
     await _runNotificationsSync(() async {
-      // بلا أذان مفعّل لا نافذة أذان تُملأ. سجلها محذوف فيُقرأ «يحتاج ملء»
+      // بلا إشعار قابل للملء لا نافذة تُملأ. سجلها محذوف فيُقرأ «يحتاج ملء»
       // دائمًا، فبدون هذا الحارس تُعاد الجدولة الكاملة عند كل استيقاظ وعودة؛
       // ونافذتا الإقامة والتذكير (اليوم+الغد) تتجددهان المسارات الدورية القائمة.
-      if (_enabledAdhanNotificationCount() == 0) return;
+      if (!_hasRefillableNotifications()) return;
       final needsRefill = AdhanWindowPolicy.needsRefill(
         now: now ?? DateTime.now(),
         horizonDays: _daysToSchedule(),
@@ -620,7 +660,7 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
       // من أطفأ تحديد الموقع: حالته فارغة في عملية جديدة، فتُملأ من المخزَّن
       // أولًا؛ بلا موقع مخزَّن لا شيء يُملأ.
       if (AdhanWindowPolicy.shouldHydrateFromStorage(
-            isIOS: true,
+            supported: Platform.isIOS || Platform.isMacOS,
             locationActive: GetStorage().read<bool>(ACTIVE_LOCATION) ?? false,
             stateReady: AdhanController.instance.isPrayerStateReadyForToday,
           ) &&
@@ -693,19 +733,23 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
       }
     }
 
-    // توثيق آخر يوم تغطيه نافذة الأذان؛ يقرؤه refillAdhanWindowIfNeeded
-    // ليعرف متى يقصر المتبقي. يُكتب بعد اكتمال الحلقة لا أثناءها.
+    // توثيق آخر يوم تغطيه النافذة؛ يقرؤه refillAdhanWindowIfNeeded ليعرف متى
+    // يقصر المتبقي. يُكتب بعد اكتمال الحلقة لا أثناءها. macOS: الأفق موحّد
+    // فتُوثَّق النافذة ما دام أي إشعار قابلًا للملء.
+    final windowTracked = Platform.isMacOS
+        ? _hasRefillableNotifications()
+        : anyAdhanEnabled;
     final storage = GetStorage();
-    if (anyAdhanEnabled) {
-      await storage.write(
-        ADHAN_WINDOW_SCHEDULED_UNTIL,
-        AdhanWindowPolicy.lastCoveredDay(
-          now: DateTime.now(),
-          horizonDays: _daysToSchedule(),
-        ).toIso8601String(),
-      );
+    if (windowTracked) {
+      final iso = AdhanWindowPolicy.lastCoveredDay(
+        now: DateTime.now(),
+        horizonDays: _daysToSchedule(),
+      ).toIso8601String();
+      await storage.write(ADHAN_WINDOW_SCHEDULED_UNTIL, iso);
+      state.scheduledUntilIso.value = iso;
     } else {
       await storage.remove(ADHAN_WINDOW_SCHEDULED_UNTIL);
+      state.scheduledUntilIso.value = '';
     }
 
     // إشعارات الإقامة: تُجدول إن كانت مفعلة (وتُلغى إن كانت معطلة).

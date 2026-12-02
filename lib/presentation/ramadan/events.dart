@@ -24,6 +24,7 @@ import '../../core/utils/constants/lottie.dart';
 import '../../core/utils/constants/svg_constants.dart';
 import '../../core/widgets/custom_switch_widget.dart';
 import '../prayers/domain/adhan_window_policy.dart';
+import '../prayers/domain/macos_schedule_policy.dart';
 import '../prayers/prayers.dart';
 
 part 'controller/event_controller.dart';

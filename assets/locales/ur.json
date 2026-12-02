@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "براہ کرم نئے نماز کی اطلاعات شیڈول کرنے کے لیے ایپ کھولیں۔",
   "iosBackgroundRefreshHint": "نماز کی اطلاعات جاری رکھنے کے لیے: ایپ سوئچر سے اَقِم کو زبردستی بند نہ کریں، اور Background App Refresh آن رکھیں (Settings → General)۔",
+  "notificationsScheduledUntil": "اطلاعات @date تک شیڈول ہیں",
+  "notificationsNotScheduled": "کوئی نماز کی اطلاعات شیڈول نہیں ہیں",
+  "menuBarMode": "مینیو بار میں چلائیں",
+  "menuBarModeHint": "أقم مینیو بار میں چلتا ہے تاکہ نماز کی اطلاعات بغیر ایپ کھولے جاری رہیں۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔",
+  "openAqim": "أقم کھولیں",
+  "quitAqim": "أقم بند کریں",
+  "loginItemBlocked": "سسٹم سیٹنگز میں لاگ اِن پر کھلنا بند ہے",
+  "openSystemSettings": "سسٹم سیٹنگز کھولیں",
+  "menuBarLocationNeeded": "اپنا مقام مقرر کرنے کے لیے أقم کھولیں",
+  "menuBarToday": "آج",
+  "menuBarDayProgress": "آج کی پیش رفت",
+  "menuBarCoverageUntil": "@date تک",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ آنے والی نماز کے وقت کو شیئر کرنے کے مزید اختیارات شامل کیے گئے۔\n۞ نمازوں کی دوبارہ شیڈولنگ کے مسئلے کی اصلاح۔\n۞ کارکردگی اور استحکام میں بہتری۔",
+  "What'sNewDetails10": "۞ اقامت کے اوقات شامل کیے گئے جن میں وقت اور اطلاعات کی تخصیص کی سہولت شامل ہے۔\n۞ قبلہ اسکرین کی شکل تبدیل کرنے کی سہولت۔\n۞ macOS پر مینو بار موڈ ایپ کھولے بغیر نماز کی اطلاعات جاری رکھتا ہے۔\n۞ خودکار لوکیشن بند ہونے پر بھی زیادہ قابلِ اعتماد اطلاعات، اور اینڈرائیڈ وڈجٹ اپڈیٹ کی اصلاح۔\n۞ کارکردگی اور استحکام میں بہتری۔",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

@@ -8,6 +8,10 @@ class LocationHelper {
   }
   LocationHelper._();
 
+  /// مهلة انتظار موضع واحد على منصات Apple (الاختبارات تضبط قيمة أقصر).
+  @visibleForTesting
+  static Duration positionTimeout = const Duration(seconds: 30);
+
   bool get locationIsEmpty {
     return Location.instance.position == null;
   }
@@ -198,12 +202,16 @@ class LocationHelper {
   Future<void> _getDesktopPosition() async {
     final Position position;
     try {
-      position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 30),
-        ),
-      );
+      // macOS: getCurrentPosition يفحص الإذن بالوسيط المتزامن المعطوب — التفصيل
+      // في _positionFromUpdates.
+      position = Platform.isMacOS
+          ? await _positionFromUpdates()
+          : await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.high,
+                timeLimit: Duration(seconds: 30),
+              ),
+            );
     } catch (e) {
       log('Failed to fetch desktop position: $e', name: 'LocationHelper');
       return;
@@ -266,6 +274,83 @@ class LocationHelper {
     _currentLocation = value;
   }
 
+  /// موضع أحدث من هذا يُقبل فورًا (نفس حد geolocator للجلب الواحد: ما هو أقدم
+  /// يُعدّ مخزَّنًا لا إصلاحًا).
+  static const _freshPositionAge = Duration(seconds: 5);
+
+  /// يجلب موضعًا واحدًا على منصات Apple من مسار تحديثات الموقع.
+  ///
+  /// `getCurrentPosition` و`checkPermission` في geolocator_apple يفحصان الإذن —
+  /// قبل بدء أي تحديث — بالوسيط الصفي المتزامن `+[CLLocationManager
+  /// authorizationStatus]`، وقد أعاد NotDetermined على macOS 26 لتطبيق إذنه
+  /// AuthorizedAlways (locationd يتحقق من هوية العميل عند تسجيل نسخة
+  /// CLLocationManager لا في المسار المتزامن)، فيفشل كل جلب موقع حي
+  /// بـPERMISSION_DENIED. مسار `getPositionStream` لا يفحص مسبقًا: CoreLocation
+  /// نفسها ترفض بخطأ إن لم يكن التطبيق مُخوَّلًا.
+  ///
+  /// أول حدث قد يكون موضعًا مخزَّنًا قديمًا: يُنتظر إصلاح حديث حتى
+  /// [positionTimeout]، فإن لم يصل أُعيد أحدث ما وصل، وإن لم يصل شيء رُميت
+  /// [TimeoutException]. الاشتراك يُلغى في كل المسارات.
+  Future<Position> _positionFromUpdates() {
+    final result = Completer<Position>();
+    StreamSubscription<Position>? subscription;
+    Timer? timer;
+    Position? newest;
+    void stop() {
+      timer?.cancel();
+      subscription?.cancel();
+    }
+
+    subscription =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 10,
+          ),
+        ).listen(
+          (position) {
+            if (newest == null ||
+                position.timestamp.isAfter(newest!.timestamp)) {
+              newest = position;
+            }
+            if (DateTime.now().difference(position.timestamp) <=
+                _freshPositionAge) {
+              stop();
+              if (!result.isCompleted) result.complete(position);
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            stop();
+            if (!result.isCompleted) result.completeError(error, stackTrace);
+          },
+          onDone: () {
+            stop();
+            if (result.isCompleted) return;
+            final latest = newest;
+            if (latest == null) {
+              result.completeError(
+                StateError('Location updates ended without a position'),
+              );
+            } else {
+              result.complete(latest);
+            }
+          },
+        );
+    timer = Timer(positionTimeout, () {
+      stop();
+      if (result.isCompleted) return;
+      final latest = newest;
+      if (latest == null) {
+        result.completeError(
+          TimeoutException('No position within $positionTimeout'),
+        );
+      } else {
+        result.complete(latest);
+      }
+    });
+    return result.future;
+  }
+
   Future<Position?> get fetchCurrentPosition async {
     log('Starting to fetch location...', name: 'Background service');
 
@@ -274,6 +359,11 @@ class LocationHelper {
       log('Location services are disabled.', name: 'Background service');
       return null; // Return null when location services are disabled
     }
+
+    // منصات Apple: الفحص المتزامن للإذن غير موثوق (يعيد denied لمستخدم مُخوَّل
+    // فيفتح زر التحديث شيت المدينة) وgetCurrentPosition يفشل به قبل البدء —
+    // التفصيل في _positionFromUpdates. الإذن يُترك لـCoreLocation نفسها.
+    if (Platform.isIOS || Platform.isMacOS) return _positionFromUpdates();
 
     LocationPermission permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied ||

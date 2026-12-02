@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_kit/connectivity_kit.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
@@ -77,6 +78,11 @@ class ServicesLocator {
       () => Get.put<RamadanController>(RamadanController(), permanent: true),
     );
 
+    // منطق شريط القوائم على macOS؛ لا يفعل شيئًا على غيره.
+    sl.registerLazySingleton<MenuBarController>(
+      () => Get.put<MenuBarController>(MenuBarController(), permanent: true),
+    );
+
     // بوابة التقييم التلقائية: تعدّ الإطلاق وتخزّن الحالة داخل المنصة.
     RateAppHelper.initReviewGate();
     try {
@@ -90,5 +96,30 @@ class ServicesLocator {
       // tz.local uses platform default when available
       // No explicit setLocalLocation to avoid crashing on unsupported platforms
     }
+  }
+
+  /// يسجّل خدمة الاتصال ومتحكّمها في GetX — مرة واحدة لكل عملية — ويعيد
+  /// الخدمة. مسار مشترك بين [main] والمهمة المستقلة (headless): تلك العملية
+  /// لا تمرّ بـmain()، و`ConnectionController` يرمي بلا `ConnectionService`.
+  static Future<ConnectionService> registerConnectionService({
+    ConnectionService? service,
+  }) async {
+    final registered = Get.isRegistered<ConnectionService>()
+        ? Get.find<ConnectionService>()
+        : Get.put<ConnectionService>(
+            service ??
+                ConnectionService(
+                  options: const ConnectionOptions(enableReachability: true),
+                ),
+            permanent: true,
+          );
+    await registered.init();
+    if (!Get.isRegistered<ConnectionController>()) {
+      Get.put<ConnectionController>(
+        ConnectionController(service: registered),
+        permanent: true,
+      );
+    }
+    return registered;
   }
 }

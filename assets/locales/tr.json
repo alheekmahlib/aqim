@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Yeni namaz bildirimlerini planlamak için lütfen uygulamayı açın.",
   "iosBackgroundRefreshHint": "Namaz bildirimleri gelmeye devam etsin diye: Aqim'i uygulama değiştiriciden zorla kapatmayın ve Arka Plan Uygulama Yenileme'yi (Ayarlar → Genel) açık tutun.",
+  "notificationsScheduledUntil": "Bildirimler @date tarihine kadar planlandı",
+  "notificationsNotScheduled": "Planlanmış namaz bildirimi yok",
+  "menuBarMode": "Menü çubuğunda çalıştır",
+  "menuBarModeHint": "Aqim, namaz bildirimleri uygulamayı açmadan gelmeye devam etsin diye menü çubuğunda çalışır. Dilediğiniz zaman kapatabilirsiniz.",
+  "openAqim": "Aqim'i Aç",
+  "quitAqim": "Aqim'den Çık",
+  "loginItemBlocked": "Giriş sırasında açılma, Sistem Ayarları'nda kapalı",
+  "openSystemSettings": "Sistem Ayarları'nı Aç",
+  "menuBarLocationNeeded": "Konumunuzu belirlemek için Aqim'i açın",
+  "menuBarToday": "Bugün",
+  "menuBarDayProgress": "Gün ilerlemesi",
+  "menuBarCoverageUntil": "@date tarihine kadar",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Yaklaşan namaz vaktini paylaşmak için daha fazla seçenek eklendi.\n۞ Namazların yeniden planlanmasıyla ilgili bir sorun giderildi.\n۞ Performans ve kararlılık iyileştirmeleri.",
+  "What'sNewDetails10": "۞ İkamet vakitleri eklendi; saat ve bildirimler özelleştirilebiliyor.\n۞ Kıble ekranının görünümünü değiştirme imkânı.\n۞ macOS'taki menü çubuğu modu, uygulama açılmadan namaz bildirimlerini kesintisiz tutar.\n۞ Otomatik konum kapalı olsa bile daha güvenilir bildirimler ve Android widget güncelleme düzeltmesi.\n۞ Performans ve kararlılık iyileştirmeleri.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

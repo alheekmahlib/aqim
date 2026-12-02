@@ -30,8 +30,6 @@ import '../../../core/utils/constants/api_constants.dart';
 import '../../../core/utils/constants/lists.dart';
 import '../../../core/utils/constants/shared_preferences_constants.dart';
 import '../../core/services/location/locations.dart';
-// import '/core/services/compass_service.dart' hide CompassEvent;
-import '../../core/utils/constants/extensions/alignment_rotated_extension.dart';
 import '../../core/widgets/app_bar_widget.dart';
 import '../controllers/general/general_controller.dart';
 import 'domain/qibla_reading.dart';

@@ -166,6 +166,16 @@ class EventController extends GetxController {
     events.value = dataModel.data;
   }
 
+  /// مناسبة اليوم أُجِّلت لأن نافذة التطبيق كانت مخفية (وضع شريط القوائم على
+  /// macOS): تُعرض أول ما تظهر النافذة الكاملة.
+  bool _pendingGreeting = false;
+
+  Future<void> showPendingGreeting() async {
+    if (!_pendingGreeting) return;
+    _pendingGreeting = false;
+    await ramadhanOrEidGreeting();
+  }
+
   Future<void> ramadhanOrEidGreeting() async {
     for (Event event in events) {
       // box.write(event.title, true);
@@ -173,6 +183,13 @@ class EventController extends GetxController {
       if (event.month == hijriNow.hMonth &&
           event.day.contains(hijriNow.hDay) &&
           isTrue) {
+        // نافذة التطبيق مخفية (وضع شريط القوائم على macOS): الشيت لا يُرى،
+        // فيُؤجَّل إلى أول إظهار للنافذة الكاملة دون تمييز المناسبة بأنها عُرضت.
+        if (Get.isRegistered<MenuBarController>() &&
+            !MenuBarController.instance.isMainWindowShown) {
+          _pendingGreeting = true;
+          continue;
+        }
         String hadithText = event.hadith.map((h) => h.hadith).join('\n\n');
         String bookInfo = event.hadith.map((h) => h.bookInfo).join('\n\n');
 

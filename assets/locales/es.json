@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Por favor, abra la aplicación para programar nuevas notificaciones de oración.",
   "iosBackgroundRefreshHint": "Para que las notificaciones de oración sigan llegando: no cierres Aqim a la fuerza desde el selector de apps y mantén activa la actualización en segundo plano (Ajustes → General).",
+  "notificationsScheduledUntil": "Las notificaciones están programadas hasta el @date",
+  "notificationsNotScheduled": "No hay notificaciones de oración programadas",
+  "menuBarMode": "Ejecutar en la barra de menú",
+  "menuBarModeHint": "Aqim se ejecuta en la barra de menú para que las notificaciones de oración sigan llegando sin abrir la app. Puedes desactivarlo cuando quieras.",
+  "openAqim": "Abrir Aqim",
+  "quitAqim": "Salir de Aqim",
+  "loginItemBlocked": "Abrir al iniciar sesión está desactivado en Ajustes del Sistema",
+  "openSystemSettings": "Abrir Ajustes del Sistema",
+  "menuBarLocationNeeded": "Abre Aqim para establecer tu ubicación",
+  "menuBarToday": "Hoy",
+  "menuBarDayProgress": "Avance del día",
+  "menuBarCoverageUntil": "Hasta @date",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Se añadieron más opciones para compartir la hora de la próxima oración.\n۞ Se corrigió un problema al reprogramar las oraciones.\n۞ Mejoras de rendimiento y estabilidad.",
+  "What'sNewDetails10": "۞ Se añadieron los horarios de Iqama con posibilidad de personalizar la hora y las notificaciones.\n۞ Posibilidad de cambiar el estilo de la pantalla de la Qibla.\n۞ El modo barra de menús en macOS mantiene las notificaciones de oración sin necesidad de abrir la app.\n۞ Notificaciones más fiables incluso con la ubicación automática desactivada, y corrección del widget en Android.\n۞ Mejoras de rendimiento y estabilidad.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

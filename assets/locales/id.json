@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Mohon buka aplikasi untuk menjadwalkan notifikasi shalat baru.",
   "iosBackgroundRefreshHint": "Agar notifikasi sholat terus terkirim: jangan tutup paksa Aqim dari pengalih aplikasi, dan biarkan Background App Refresh tetap aktif (Settings → General).",
+  "notificationsScheduledUntil": "Notifikasi dijadwalkan sampai @date",
+  "notificationsNotScheduled": "Tidak ada notifikasi sholat yang dijadwalkan",
+  "menuBarMode": "Jalankan di bar menu",
+  "menuBarModeHint": "Aqim berjalan di bar menu agar notifikasi sholat tetap terkirim tanpa membuka aplikasi. Anda dapat mematikannya kapan saja.",
+  "openAqim": "Buka Aqim",
+  "quitAqim": "Keluar dari Aqim",
+  "loginItemBlocked": "Berjalan saat login dinonaktifkan di Pengaturan Sistem",
+  "openSystemSettings": "Buka Pengaturan Sistem",
+  "menuBarLocationNeeded": "Buka Aqim untuk mengatur lokasi Anda",
+  "menuBarToday": "Hari ini",
+  "menuBarDayProgress": "Progres hari ini",
+  "menuBarCoverageUntil": "Sampai @date",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Ditambahkan lebih banyak opsi untuk membagikan waktu salat berikutnya.\n۞ Diperbaiki masalah penjadwalan ulang salat.\n۞ Peningkatan kinerja dan stabilitas.",
+  "What'sNewDetails10": "۞ Ditambahkan waktu Iqamah dengan kemampuan menyesuaikan waktu dan notifikasi.\n۞ Kemampuan mengubah tampilan layar kiblat.\n۞ Mode bilah menu di macOS menjaga notifikasi sholat tetap berjalan tanpa membuka aplikasi.\n۞ Notifikasi lebih andal meski lokasi otomatis dimatikan, serta perbaikan pembaruan widget Android.\n۞ Peningkatan kinerja dan stabilitas.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

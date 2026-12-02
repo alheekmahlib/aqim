@@ -137,11 +137,90 @@ class PrayerSettings extends StatelessWidget {
               ),
             ),
           ],
+          // macOS: سطر تغطية الإشعارات — آخر يوم مُجدول؛ يطمئن المستخدم ويشخّص
+          // الانقطاع. بالسمت والمقاسات نفسها.
+          if (Platform.isMacOS) ...[
+            const Gap(12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Obx(() {
+                const presenter = DashboardPresenter();
+                return Text(
+                  presenter.coverageLine(
+                    PrayersNotificationsCtrl
+                        .instance
+                        .state
+                        .scheduledUntilIso
+                        .value,
+                  ),
+                  style: _explanatoryStyle(context),
+                );
+              }),
+            ),
+          ],
+          // macOS 13+: «التشغيل في شريط القوائم» — مفعّل افتراضيًا، وسطر يبيّن
+          // أثره وكيف يُعطَّل، وحالة التشغيل مع تسجيل الدخول إن عطّلها النظام.
+          if (Platform.isMacOS)
+            Obx(() {
+              final menuBar = MenuBarController.instance;
+              if (!menuBar.supported.value) return const SizedBox.shrink();
+              final blocked =
+                  menuBar.enabled.value &&
+                  menuBar.loginItemStatus.value != 'enabled';
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Gap(12),
+                  CustomSwitchWidget<MenuBarController>(
+                    controller: menuBar,
+                    title: 'menuBarMode',
+                    value: menuBar.enabled.value,
+                    startPadding: 0,
+                    endPadding: 0,
+                    onChanged: menuBar.setEnabled,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      'menuBarModeHint'.tr,
+                      style: _explanatoryStyle(context),
+                    ),
+                  ),
+                  if (blocked) ...[
+                    const Gap(4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'loginItemBlocked'.tr,
+                            style: _explanatoryStyle(context),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: MacOSMenuBarService
+                              .instance
+                              .openLoginItemSettings,
+                          child: Text('openSystemSettings'.tr),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              );
+            }),
         ],
       ),
     );
   }
 }
+
+/// سمات سطر الشرح أسفل المفاتيح: inversePrimary يتباين مع primaryContainer في
+/// الثيمات كلها.
+TextStyle _explanatoryStyle(BuildContext context) => TextStyle(
+  fontSize: 14,
+  fontFamily: 'cairo',
+  color: context.theme.colorScheme.inversePrimary.withValues(alpha: .7),
+);
 
 class _PrayerSettingsEntry extends StatelessWidget {
   const _PrayerSettingsEntry({

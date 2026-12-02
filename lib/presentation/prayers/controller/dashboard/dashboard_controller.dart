@@ -148,6 +148,24 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  /// يحمّل بيانات اليوم الآن ويعيدها دون المرور بمؤقّت الشاشة — للوحة شريط
+  /// القوائم وتلميح الأيقونة على macOS: مؤقّت الشاشة يتوقف حين لا تكون النافذة
+  /// `resumed` أو حين تكون لوحة أخرى ظاهرة. null إن لم تتوفر بيانات (بلا موقع
+  /// أو فشل التحميل). لا يمسّ حالة الشاشة.
+  Future<DashboardData?> loadToday() async {
+    if (prepare.repository.availability != DashboardAvailability.ready) {
+      return null;
+    }
+    try {
+      return await prepare.load(
+        PreparePrayerDashboard.day(clock.now()),
+        clock.now(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   void _updateCountdown([DateTime? time]) {
     countdown.value = data.value == null
         ? null

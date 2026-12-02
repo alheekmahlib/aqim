@@ -16,6 +16,14 @@ class _TestGeneralController extends GeneralController {
   void onInit() {}
 }
 
+/// نسخة اختبارية تخطّي دورة حياة AdhanController الثقيلة (مؤقتات/موقع): مسار
+/// الملء على macOS يقرأ جهوزية الحالة منها.
+class _TestAdhanController extends AdhanController {
+  @override
+  // ignore: must_call_super
+  Future<void> onInit() async {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tempDir;
@@ -44,6 +52,7 @@ void main() {
   setUp(() async {
     await GetStorage('AdhanSounds').erase();
     await GetStorage().erase();
+    Get.put<AdhanController>(_TestAdhanController(), permanent: true);
   });
 
   tearDown(Get.reset);
@@ -97,8 +106,15 @@ void main() {
   });
 
   group('refillAdhanWindowIfNeeded', () {
-    test('does nothing outside iOS and reports no refill', () async {
-      // بلا سجل أفقٍ كان سيُعيد الملء على iOS؛ خارجها لا يفعل شيئًا.
+    test('reports no refill when nothing is enabled', () async {
+      final refilled = await PrayersNotificationsCtrl.instance
+          .refillAdhanWindowIfNeeded();
+
+      expect(refilled, isFalse);
+    });
+
+    test('reports no refill without a stored location', () async {
+      // بلا سجل أفقٍ كان سيُعيد الملء؛ بلا موقع مخزَّن لا تُملأ الحالة فيتوقف.
       await GetStorage('AdhanSounds').write('scheduledAdhan_Fajr', 'sound');
 
       final refilled = await PrayersNotificationsCtrl.instance

@@ -13,6 +13,7 @@ import '../utils/constants/shared_preferences_constants.dart';
 import '../widgets/local_notification/controller/local_notifications_controller.dart';
 import 'adhan_alarms_scheduler.dart';
 import 'local_notifications_service.dart';
+import 'macos_menu_bar_service.dart';
 import 'notification_permission_cache.dart';
 
 export 'local_notifications_service.dart' show LocalReceivedNotification;
@@ -60,6 +61,11 @@ class NotifyHelper {
       'Received Action ID: ${notification.id}',
       name: 'NotifyHelper',
     );
+    // macOS في وضع شريط القوائم قد يكون التطبيق يعمل والنافذة مخفية: كشفها كي
+    // يُرى ما يفتحه الضغط (شيت الصلاة أو الملاحظات) كما لو أُطلق من الإشعار.
+    if (Platform.isMacOS) {
+      unawaited(MacOSMenuBarService.instance.showMainWindow());
+    }
     // إشعار رد مشرف على ملاحظة → افتح المحادثة مباشرة.
     if (notification.payload['type'] == 'feedback_reply') {
       final token = notification.payload['feedback_token'];

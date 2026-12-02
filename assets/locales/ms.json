@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Sila buka aplikasi untuk menjadualkan pemberitahuan solat yang baharu.",
   "iosBackgroundRefreshHint": "Agar notifikasi solat terus dihantar: jangan tutup Aqim secara paksa daripada app switcher, dan pastikan Background App Refresh dihidupkan (Settings → General).",
+  "notificationsScheduledUntil": "Notifikasi dijadualkan sehingga @date",
+  "notificationsNotScheduled": "Tiada notifikasi solat yang dijadualkan",
+  "menuBarMode": "Berjalan dalam bar menu",
+  "menuBarModeHint": "Aqim berjalan dalam bar menu supaya notifikasi solat terus dihantar tanpa membuka aplikasi. Anda boleh mematikannya bila-bila masa.",
+  "openAqim": "Buka Aqim",
+  "quitAqim": "Keluar dari Aqim",
+  "loginItemBlocked": "Buka semasa log masuk telah dimatikan dalam Tetapan Sistem",
+  "openSystemSettings": "Buka Tetapan Sistem",
+  "menuBarLocationNeeded": "Buka Aqim untuk menetapkan lokasi anda",
+  "menuBarToday": "Hari ini",
+  "menuBarDayProgress": "Kemajuan hari ini",
+  "menuBarCoverageUntil": "Sehingga @date",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Ditambah lebih banyak pilihan untuk berkongsi waktu solat yang akan datang.\n۞ Dibetulkan isu penjadualan semula solat.\n۞ Penambahbaikan prestasi dan kestabilan.",
+  "What'sNewDetails10": "۞ Ditambah waktu Iqama dengan masa dan notifikasi yang boleh disesuaikan.\n۞ Keupayaan menukar gaya skrin kiblat.\n۞ Mod bar menu di macOS mengekalkan notifikasi solat tanpa perlu membuka aplikasi.\n۞ Notifikasi lebih dipercayai walaupun lokasi automatik dimatikan, bersama pembaikan kemas kini widget Android.\n۞ Penambahbaikan prestasi dan kestabilan.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

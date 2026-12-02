@@ -312,6 +312,18 @@
   },
   "openAppReminderBody": "Please open the app to schedule new prayer notifications.",
   "iosBackgroundRefreshHint": "To keep prayer notifications coming: don't force-quit Aqim from the app switcher, and keep Background App Refresh turned on (Settings → General).",
+  "notificationsScheduledUntil": "Notifications are scheduled until @date",
+  "notificationsNotScheduled": "No prayer notifications are scheduled",
+  "menuBarMode": "Run in menu bar",
+  "menuBarModeHint": "Aqim runs in the menu bar so prayer notifications keep coming without opening the app. You can turn it off any time.",
+  "openAqim": "Open Aqim",
+  "quitAqim": "Quit Aqim",
+  "loginItemBlocked": "Open at login is turned off in System Settings",
+  "openSystemSettings": "Open System Settings",
+  "menuBarLocationNeeded": "Open Aqim to set your location",
+  "menuBarToday": "Today",
+  "menuBarDayProgress": "Day progress",
+  "menuBarCoverageUntil": "Until @date",
   "@openAppReminderBody": {
     "type": "text",
     "placeholders": {}
@@ -502,7 +514,7 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Added more options for sharing the upcoming prayer time.\n۞ Fixed an issue with rescheduling prayers.\n۞ Performance and stability improvements.",
+  "What'sNewDetails10": "۞ Added Iqama times with customizable timing and notifications.\n۞ Ability to change the Qibla screen style.\n۞ Menu bar mode on macOS keeps prayer notifications coming without opening the app.\n۞ More reliable notifications even with auto-location turned off, plus a fix for the Android widget.\n۞ Performance and stability improvements.",
   "@What'sNewDetails10": {
     "type": "text",
     "placeholders": {}

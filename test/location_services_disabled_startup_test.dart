@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:adhan/adhan.dart';
 import 'package:aqim/core/services/location/locations.dart';
+import 'package:aqim/core/services/services_locator.dart';
 import 'package:aqim/core/utils/constants/shared_preferences_constants.dart';
 import 'package:aqim/presentation/controllers/general/general_controller.dart';
 import 'package:aqim/presentation/prayers/prayers.dart';
@@ -52,6 +53,38 @@ class _FailingFetchGeolocator extends GeolocatorPlatform {
   }
 }
 
+/// geolocator كما يتصرف على macOS 26 لتطبيق إذنه ممنوح: الفحص المتزامن
+/// `authorizationStatus` يعيد NotDetermined (← ‏checkPermission ‏denied) و
+/// getCurrentPosition يفحص به قبل بدء التحديث فيرمي PERMISSION_DENIED، بينما
+/// مسار getPositionStream (الذي يبلغ الموضع عند الاشتراك) يعمل.
+class _SyncPermissionStaleGeolocator extends GeolocatorPlatform {
+  _SyncPermissionStaleGeolocator(this.position);
+
+  final Position position;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async => true;
+
+  @override
+  Future<LocationPermission> checkPermission() async =>
+      LocationPermission.denied;
+
+  @override
+  Future<LocationPermission> requestPermission() async =>
+      LocationPermission.always;
+
+  @override
+  Future<Position> getCurrentPosition({LocationSettings? locationSettings}) {
+    throw const PermissionDeniedException(
+      'User denied permissions to access the device\'s location.',
+    );
+  }
+
+  @override
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) =>
+      Stream<Position>.value(position);
+}
+
 /// نسخة اختبارية تخطي دورة حياة التطبيق الثقيلة (خدمات خلفية/ودجت/مراقب).
 class _TestGeneralController extends GeneralController {
   @override
@@ -74,7 +107,10 @@ void main() {
   late GeolocatorPlatform originalGeolocator;
 
   /// تهيئة التخزين والاتصال (متصل — وهو مسار الخطأ الأصلي) وتسجيل الكونترولرات.
-  Future<GeneralController> seedAndRegister() async {
+  /// [reverseCache]: مدخل كاش ترميز عكسي إضافي (الموضع الحي في الاختبار).
+  Future<GeneralController> seedAndRegister({
+    Map<String, Object?> reverseCache = const {},
+  }) async {
     final box = GetStorage();
 
     // بيانات موقع مخزنة كما لو أن المستخدم فعّل الموقع سابقًا
@@ -91,6 +127,7 @@ void main() {
     await box.write('NOMINATIM_REVERSE_CACHE_V1', {
       '21.4225,39.8262:en': geo,
       '21.4225,39.8262:ar': geo,
+      ...reverseCache,
     });
     Location.instance.restoreFromStorage();
 
@@ -113,15 +150,26 @@ void main() {
     return generalCtrl;
   }
 
-  setUp(() async {
-    final dir = await Directory.systemTemp.createTemp('almasjid_loc_disabled');
-    addTearDown(() async => dir.delete(recursive: true));
+  // مجلد واحد للملف كله: GetStorage يكتب بـflush مؤجَّل قد يقع بعد نهاية
+  // الاختبار، وحذف مجلد كل اختبار في tearDown كان يرمي PathNotFoundException
+  // (GetStorage.bak) في الاختبار التالي.
+  late Directory tempDir;
 
+  setUpAll(() async {
+    tempDir = await Directory.systemTemp.createTemp('almasjid_loc_disabled');
+  });
+
+  tearDownAll(() async {
+    await GetStorage().save();
+    await tempDir.delete(recursive: true);
+  });
+
+  setUp(() async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) async => dir.path,
+      (call) async => tempDir.path,
     );
     // إنترنت متصل + بلا أحداث اتصال لاحقة — السيناريو الذي كان ينفجر
     messenger.setMockMethodCallHandler(
@@ -137,8 +185,14 @@ void main() {
 
     originalGeolocator = GeolocatorPlatform.instance;
 
-    // نفس ترتيب ServicesLocator في التطبيق
-    Get.put(ConnectionController(), permanent: true);
+    // نفس ترتيب ServicesLocator في التطبيق: الخدمة أولًا ثم المتحكم — منذ
+    // connectivity_kit 0.4.1 يرمي ConnectionController() بلا خدمة مسجَّلة. المصدر
+    // الافتراضي يقرأ قناتي connectivity_plus المُحاكاتين أعلاه (متصل).
+    await ServicesLocator.registerConnectionService(
+      service: ConnectionService(
+        options: const ConnectionOptions(enableReachability: false),
+      ),
+    );
     // تصريف المهام الدقيقة حتى تُحسم حالة الاتصال إلى "متصل"
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
@@ -146,6 +200,7 @@ void main() {
 
   tearDown(() async {
     GeolocatorPlatform.instance = originalGeolocator;
+    await Get.find<ConnectionService>().dispose();
     await GetStorage().save(); // تصريف أي كتابات معلقة قبل إعادة التهيئة
     Get.reset();
   });
@@ -197,4 +252,43 @@ void main() {
 
     await expectLater(LocationHelper.instance.getPositionDetails(), completes);
   });
+
+  // انحدار 1/12/2026: على macOS لم يكن التطبيق يجلب موضعًا حيًا أبدًا (الفحص
+  // المتزامن يعيد denied لمستخدم مُخوَّل فيسقط كل جلب) ويكتفي بالموقع المخزَّن.
+  test(
+    'تفعيل الموقع على macOS يعتمد الموضع الحي من مسار التحديثات رغم الفحص المتزامن',
+    () async {
+      GeolocatorPlatform.instance = _SyncPermissionStaleGeolocator(
+        Position(
+          longitude: 39.2,
+          latitude: 24.5,
+          timestamp: DateTime.now(),
+          accuracy: 5,
+          altitude: 0,
+          altitudeAccuracy: 0,
+          heading: 0,
+          headingAccuracy: 0,
+          speed: 0,
+          speedAccuracy: 0,
+        ),
+      );
+      final generalCtrl = await seedAndRegister(
+        reverseCache: {
+          '24.5,39.2:en': {'city': 'Madinah', 'country': 'Saudi Arabia'},
+          '24.5,39.2:ar': {'city': 'المدينة', 'country': 'السعودية'},
+        },
+      );
+
+      await generalCtrl.initLocation(isOpenSettings: false, refreshUI: false);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+
+      expect(
+        Location.instance.position?.latitude,
+        24.5,
+        reason: 'الموضع الحي يُعتمد لا المخزَّن (مكة 21.4225)',
+      );
+      expect(Location.instance.city, 'Madinah');
+    },
+    skip: !Platform.isMacOS ? 'مسار macOS' : false,
+  );
 }

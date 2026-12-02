@@ -124,12 +124,16 @@ class PreparePrayerDashboard {
         : normalized;
   }
 
+  /// صلوات القائمة مرتبة بالوقت (دون الشروق وأوقات الليل).
+  static List<PrayerTimeEntry> _prayers(List<PrayerTimeEntry> entries) =>
+      entries.where((p) => p.isPrayer).toList()
+        ..sort((a, b) => a.at.compareTo(b.at));
+
   static PrayerCountdown? countdown(
     List<PrayerTimeEntry> entries,
     DateTime now,
   ) {
-    final prayers = entries.where((p) => p.isPrayer).toList()
-      ..sort((a, b) => a.at.compareTo(b.at));
+    final prayers = _prayers(entries);
     PrayerTimeEntry? previous;
     for (final prayer in prayers) {
       if (!prayer.at.isAfter(now)) {
@@ -150,5 +154,27 @@ class PreparePrayerDashboard {
       }
     }
     return null;
+  }
+
+  /// أول صلاة لم يحن وقتها في [entries]، أو null بعدها جميعًا. الشروق وقتٌ لا صلاة.
+  static PrayerTimeEntry? nextPrayer(
+    List<PrayerTimeEntry> entries,
+    DateTime now,
+  ) {
+    for (final prayer in _prayers(entries)) {
+      if (prayer.at.isAfter(now)) return prayer;
+    }
+    return null;
+  }
+
+  /// نسبة ما مضى من صلوات [entries] (٠–١): الصلوات المنقضية وتقدّم الفترة الجارية
+  /// معًا، فلا تقفز النسبة بين صلاة وأخرى. تُعطى مواقيت يوم واحد.
+  static double dayProgress(List<PrayerTimeEntry> entries, DateTime now) {
+    final prayers = _prayers(entries);
+    if (prayers.isEmpty) return 0;
+    final passed = prayers.where((p) => !p.at.isAfter(now)).length;
+    if (passed == 0) return 0;
+    if (passed == prayers.length) return 1;
+    return (passed + (countdown(entries, now)?.progress ?? 0)) / prayers.length;
   }
 }

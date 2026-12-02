@@ -57,6 +57,9 @@ const String SHOW_IQAMA_TIMES = 'SHOW_IQAMA_TIMES';
 const String PRAYER_COUNTDOWN_NOTIFICATION_ENABLED =
     'PRAYER_COUNTDOWN_NOTIFICATION_ENABLED';
 
+/// «التشغيل في شريط القوائم» على macOS (13+): اختيار المستخدم؛ مفعّل افتراضيًا.
+const String MACOS_MENU_BAR_ENABLED = 'MACOS_MENU_BAR_ENABLED';
+
 const String FIRST_LAUNCH = 'FIRST_LAUNCH';
 
 // Cities feature

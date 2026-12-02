@@ -9,6 +9,8 @@ class PrayersNotificationsCtrl extends GetxController {
   @override
   Future<void> onInit() async {
     getSharedVariables;
+    state.scheduledUntilIso.value =
+        GetStorage().read<String?>(ADHAN_WINDOW_SCHEDULED_UNTIL) ?? '';
     state.adhanData = loadAdhanData();
     log('downloadedAdhanData.value: ${state.downloadedAdhanData.length}');
     super.onInit();

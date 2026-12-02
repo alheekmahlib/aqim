@@ -12,4 +12,14 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
   }
+
+  /// زر الإغلاق (و⌘W): في الوضع المقيم يخفي النافذة إلى شريط القوائم بدل إنهاء
+  /// التطبيق؛ خارج الوضع سلوك النظام كما كان.
+  override func performClose(_ sender: Any?) {
+    if MenuBarController.shared.resident {
+      MenuBarController.shared.hideToMenuBar()
+    } else {
+      super.performClose(sender)
+    }
+  }
 }

@@ -9,7 +9,6 @@ import 'package:connectivity_kit/connectivity_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -21,6 +20,7 @@ import '../../presentation/prayers/prayers.dart';
 import '../widgets/home_widget/home_widget.dart';
 import '../widgets/local_notification/controller/local_notifications_controller.dart';
 import 'location/locations.dart';
+import 'services_locator.dart';
 
 /// مُعالج المهام في الخلفية (headless)
 @pragma('vm:entry-point')
@@ -40,9 +40,9 @@ void backgroundFetchHeadlessTask(HeadlessEvent task) async {
     await GetStorage.init('AdhanSounds');
     if (_timedOutTasks.contains(taskId)) return;
     Location.instance.restoreFromStorage();
-    if (!Get.isRegistered<ConnectionController>()) {
-      Get.put(ConnectionController(), permanent: true);
-    }
+    // هذه العملية لا تمرّ بـmain(): الاتصال يُسجَّل هنا وإلا رمى
+    // ConnectionController() قبل حساب المواقيت أو تحديث الويدجت.
+    await ServicesLocator.registerConnectionService();
     PrayerFeaturesBinding().dependencies();
     tz.initializeTimeZones();
     try {
@@ -168,8 +168,22 @@ class BackgroundTaskHandler {
 bool _backgroundTaskRunning = false;
 final Set<String> _timedOutTasks = <String>{};
 
+/// متحكّم الاتصال إن كان مسجَّلًا؛ null حين يتعذّر — غيابه لا يوقف مهمة
+/// الخلفية (تُعامل الحالة كـ«غير متصل»).
+ConnectionController? connectionControllerOrNull() {
+  try {
+    return ConnectionController.instance;
+  } catch (e) {
+    log(
+      'Connectivity unavailable, treated as offline: $e',
+      name: 'Background service',
+    );
+    return null;
+  }
+}
+
 Future<void> _executeBackgroundTask(String taskId) async {
-  final controller = ConnectionController.instance;
+  final controller = connectionControllerOrNull();
   if (_backgroundTaskRunning) {
     log('Skipping overlapping task: $taskId', name: 'Background service');
     return;
@@ -189,7 +203,7 @@ Future<void> _executeBackgroundTask(String taskId) async {
 
     // فحص ردود المشرف على ملاحظات المستخدم (مثل تطبيق القرآن).
     try {
-      if (controller.isOnline) {
+      if (controller?.isOnline == true) {
         await FeedbackController.checkNewRepliesBackground();
         final today = DateTime.now().toIso8601String().substring(0, 10);
         if (storage.read('last_background_posts_date') != today &&

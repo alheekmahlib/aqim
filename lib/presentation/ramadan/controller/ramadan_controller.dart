@@ -61,8 +61,13 @@ class RamadanController extends GetxController {
   final suhoorMinutes = 60.obs;
   final iftarMinutes = 30.obs;
 
-  /// عدد أيام الجدولة حسب المنصة
+  /// عدد أيام الجدولة حسب المنصة (macOS: الأفق الموحّد، انظر [macOsFastingHorizonDays]).
   int get _scheduleDaysCount => Platform.isIOS ? 5 : 15;
+
+  /// مدى إلغاء إشعارات الصيام: يغطي أوسع أفق ممكن كي تُزال بقايا أفق سابق أطول.
+  int get _cancelDaysCount => Platform.isMacOS
+      ? MacOSSchedulePolicy.maxHorizonDays
+      : _scheduleDaysCount;
 
   @override
   void onInit() {
@@ -291,7 +296,7 @@ class RamadanController extends GetxController {
 
   /// إلغاء إشعارات نوع معين
   Future<void> _cancelNotifications(_FastingNotificationType type) async {
-    for (int i = 0; i < _scheduleDaysCount; i++) {
+    for (int i = 0; i < _cancelDaysCount; i++) {
       await NotifyHelper().cancelNotification(type.baseId + i);
     }
     log('${type.name} notifications cancelled');
@@ -308,8 +313,10 @@ class RamadanController extends GetxController {
       if (adhanCtrl.state.prayerTimes == null) return;
 
       final now = DateTime.now();
+      // macOS: الأفق الموحّد ضمن ميزانية الـ100 بدل 15 يومًا ثابتة.
+      final days = macOsFastingHorizonDays() ?? _scheduleDaysCount;
 
-      for (int day = 0; day < _scheduleDaysCount; day++) {
+      for (int day = 0; day < days; day++) {
         final targetDate = AdhanWindowPolicy.addCalendarDays(now, day);
 
         // التحقق من شرط الجدولة (للعشر الأواخر مثلاً)

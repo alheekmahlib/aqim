@@ -5,6 +5,8 @@ import WidgetKit
 @main
 class AppDelegate: FlutterAppDelegate {
   private let channelName = "com.alheekmah.aqimApp.prayer-widget"
+  /// قناة «التشغيل في شريط القوائم» (macOS 13+) — المنطق في MenuBarController.swift.
+  private let menuBarChannelName = "com.alheekmah.aqimApp.menu_bar"
   private let appGroupId = "group.alheekmah.aqimApp.prayerWidget"
 
   private let sharedPayloadFileName = "widget_payload.json"
@@ -120,10 +122,47 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
 
-    super.applicationDidFinishLaunching(notification)
+    // قناة شريط القوائم بنمط قناة الودجت أعلاه.
+    if let controller = mainFlutterWindow?.contentViewController as? FlutterViewController,
+      let window = mainFlutterWindow
+    {
+      MenuBarController.shared.attach(
+        channel: FlutterMethodChannel(
+          name: menuBarChannelName,
+          binaryMessenger: controller.engine.binaryMessenger
+        ),
+        mainWindow: window
+      )
+    }
+    // النافذة لم تعد تُعرض من xib: القرار هنا (يدويًا = النافذة الكاملة، ومع
+    // تسجيل الدخول في الوضع المقيم = أيقونة الشريط فقط).
+    MenuBarController.shared.applicationDidFinishLaunching()
+
+    // Flutter يشغّل المحرك الرئيسي في viewWillAppear فقط (FlutterViewController
+    // في 3.47). مع تسجيل الدخول لا تُعرض النافذة، فلا ينهض المحرك ولا يعمل
+    // main() — لا لوحة فوق الأيقونة ولا جدولة إشعارات — حتى تُفتح النافذة
+    // يدويًا. نشغّله صراحةً حين تبقى مخفية: run(withEntrypoint:) يعيد false بلا
+    // أثر إن كان يعمل، ويتخطى viewWillAppear تشغيله لاحقًا لهذا السبب. الإطارات
+    // تُرسم والنافذة مخفية (تحقّق بتجربة معزولة على SDK نفسه).
+    if !MenuBarController.shared.isMainWindowVisible,
+       let controller = mainFlutterWindow?.contentViewController as? FlutterViewController {
+      _ = controller.engine.run(withEntrypoint: nil)
+    }
+    // لا يُستدعى super.applicationDidFinishLaunching(_:): FlutterAppDelegate لا
+    // يعرّفه (FlutterAppDelegate.mm) فيرمي NSInvalidArgumentException عند كل إقلاع.
   }
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+    // مقيم في شريط القوائم: إغلاق النافذة إخفاء، والتطبيق يبقى يحمي الإشعارات.
+    return !MenuBarController.shared.resident
+  }
+
+  /// نقرة أيقونة التطبيق في Dock أو Finder وهو يعمل بلا نافذة ظاهرة.
+  override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    if MenuBarController.shared.resident && !flag {
+      MenuBarController.shared.showMainWindow()
+      return false
+    }
     return true
   }
 

@@ -202,10 +202,10 @@ void main() {
   });
 
   group('AdhanWindowPolicy.shouldRunBackgroundTasks', () {
-    test('iOS on when any prayer notification is enabled', () {
+    test('supported platform: on when any prayer notification is enabled', () {
       expect(
         AdhanWindowPolicy.shouldRunBackgroundTasks(
-          isIOS: true,
+          supported: true,
           enabledNotificationCount: 1,
           locationActive: true,
           hasStoredLocation: false,
@@ -214,10 +214,10 @@ void main() {
       );
     });
 
-    test('iOS off when nothing is enabled', () {
+    test('supported platform: off when nothing is enabled', () {
       expect(
         AdhanWindowPolicy.shouldRunBackgroundTasks(
-          isIOS: true,
+          supported: true,
           enabledNotificationCount: 0,
           locationActive: true,
           hasStoredLocation: true,
@@ -226,38 +226,44 @@ void main() {
       );
     });
 
-    test('iOS stays on with location off once a location is stored', () {
-      // من أطفأ الموقع بعد أن فعّله: مواقيته تُملأ من المخزَّن في عملية
-      // جديدة، فتنفعه استيقاظات الخلفية.
-      expect(
-        AdhanWindowPolicy.shouldRunBackgroundTasks(
-          isIOS: true,
-          enabledNotificationCount: 3,
-          locationActive: false,
-          hasStoredLocation: true,
-        ),
-        isTrue,
-      );
-    });
+    test(
+      'supported platform: stays on with location off once a location is stored',
+      () {
+        // من أطفأ الموقع بعد أن فعّله: مواقيته تُملأ من المخزَّن في عملية
+        // جديدة، فتنفعه استيقاظات الخلفية.
+        expect(
+          AdhanWindowPolicy.shouldRunBackgroundTasks(
+            supported: true,
+            enabledNotificationCount: 3,
+            locationActive: false,
+            hasStoredLocation: true,
+          ),
+          isTrue,
+        );
+      },
+    );
 
-    test('iOS off with location off and no stored location', () {
-      // لم يفعّل الموقع قط: لا موقع مخزَّن تُملأ منه المواقيت، فلا فائدة من
-      // استيقاظات الخلفية.
-      expect(
-        AdhanWindowPolicy.shouldRunBackgroundTasks(
-          isIOS: true,
-          enabledNotificationCount: 3,
-          locationActive: false,
-          hasStoredLocation: false,
-        ),
-        isFalse,
-      );
-    });
+    test(
+      'supported platform: off with location off and no stored location',
+      () {
+        // لم يفعّل الموقع قط: لا موقع مخزَّن تُملأ منه المواقيت، فلا فائدة من
+        // استيقاظات الخلفية.
+        expect(
+          AdhanWindowPolicy.shouldRunBackgroundTasks(
+            supported: true,
+            enabledNotificationCount: 3,
+            locationActive: false,
+            hasStoredLocation: false,
+          ),
+          isFalse,
+        );
+      },
+    );
 
     test('other platforms never ask', () {
       expect(
         AdhanWindowPolicy.shouldRunBackgroundTasks(
-          isIOS: false,
+          supported: false,
           enabledNotificationCount: 5,
           locationActive: true,
           hasStoredLocation: true,
@@ -268,10 +274,10 @@ void main() {
   });
 
   group('AdhanWindowPolicy.shouldHydrateFromStorage', () {
-    test('iOS with location off and state not ready', () {
+    test('supported platform with location off and state not ready', () {
       expect(
         AdhanWindowPolicy.shouldHydrateFromStorage(
-          isIOS: true,
+          supported: true,
           locationActive: false,
           stateReady: false,
         ),
@@ -282,7 +288,7 @@ void main() {
     test('never overrides a live-location state', () {
       expect(
         AdhanWindowPolicy.shouldHydrateFromStorage(
-          isIOS: true,
+          supported: true,
           locationActive: true,
           stateReady: false,
         ),
@@ -293,7 +299,7 @@ void main() {
     test('skips a state already ready for today', () {
       expect(
         AdhanWindowPolicy.shouldHydrateFromStorage(
-          isIOS: true,
+          supported: true,
           locationActive: false,
           stateReady: true,
         ),
@@ -304,7 +310,7 @@ void main() {
     test('other platforms never fill from storage', () {
       expect(
         AdhanWindowPolicy.shouldHydrateFromStorage(
-          isIOS: false,
+          supported: false,
           locationActive: false,
           stateReady: false,
         ),

@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:connectivity_kit/connectivity_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app_info/flutter_app_info.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:nominatim_geocoding/nominatim_geocoding.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -15,6 +13,12 @@ import 'core/services/notifications_helper.dart';
 import 'core/services/services_locator.dart';
 import 'my_app.dart';
 import 'presentation/feedback/data/feedback_queue.dart';
+import 'presentation/prayers/widgets/menu_bar/menu_bar_panel_app.dart';
+
+/// نقطة دخول محرك لوحة شريط القوائم على macOS (يستدعيها Swift بالاسم من هذا
+/// الملف: الجذر الذي يبحث فيه المحرك عن نقطة الدخول).
+@pragma('vm:entry-point')
+void menuBarMain() => runMenuBarPanel();
 
 Future<void> main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -31,16 +35,11 @@ Future<void> main() async {
 
 Future<void> initializeApp() async {
   Future.delayed(const Duration(seconds: 0));
-  final service = ConnectionService(
-    options: const ConnectionOptions(enableReachability: true),
-  );
   await GetStorage.init();
 
-  Get.put(service, permanent: true);
-  await service.init();
-  Get.put(ConnectionController(), permanent: true);
   // خدمة الاتصال + طابور الملاحظات: إرسال مؤجَّل يستأنف تلقائيًا عند
-  // عودة الاتصال.
+  // عودة الاتصال. التسجيل مشترك مع مهمة الخلفية المستقلة.
+  final service = await ServicesLocator.registerConnectionService();
   await FeedbackQueue.init(service);
   // Always initialize services (register controllers, timezone, etc.)
   await ServicesLocator().init();

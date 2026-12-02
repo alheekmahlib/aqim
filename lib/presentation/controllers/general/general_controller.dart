@@ -13,6 +13,7 @@ import '../../../core/services/local_notifications_service.dart';
 import '../../../core/services/location/locations.dart';
 import '../../../core/utils/constants/shared_preferences_constants.dart';
 import '../../../core/widgets/home_widget/home_widget.dart';
+import '../../prayers/domain/background_registration_gate.dart';
 import '../../prayers/prayers.dart';
 import '../../qibla/qibla.dart';
 import '../../splash/splash.dart';
@@ -26,7 +27,8 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
   GeneralState state = GeneralState();
   Completer<void>? _settingsCompleter;
   bool _isActivatingLocation = false;
-  Future<void>? _prayerBackgroundRegistration;
+  late final BackgroundRegistrationGate _prayerBackgroundGate =
+      BackgroundRegistrationGate(register: _registerPrayerBackgroundTasks);
 
   // @override
   @override
@@ -61,6 +63,9 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       Future.delayed(const Duration(seconds: 2), () {
         PrayersWidgetConfig().updatePrayersDate();
       });
+      // فتح إشعار والتطبيق يعمل فرصة لملء النافذة إن قصرت (كما iOS).
+      LocalNotificationsService.onNotificationOpened = () =>
+          PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
     }
     WidgetsBinding.instance.addObserver(this);
     // HijriWidgetConfig().updateHijriDate();
@@ -77,27 +82,26 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     super.onClose();
   }
 
-  /// يسجّل استيقاظات الخلفية إن لزم ولم تُسجَّل بعد. يُقيَّم عند الإقلاع وكل
-  /// تفعيل لاحق (الموقع أو إشعارات الصلاة) — لا عند الإقلاع وحده، وإلا بقي
-  /// من فعّلها في الجلسة بلا استيقاظات حتى الإقلاع البارد التالي. مرة واحدة
-  /// لكل عملية، ولا يرمي: فشل التسجيل يُسجَّل في السجل ولا يوقف الإقلاع.
-  Future<void> syncPrayerBackgroundRegistration() {
-    final existing = _prayerBackgroundRegistration;
-    if (existing != null) return existing;
-    final run = _registerPrayerBackgroundTasks();
-    _prayerBackgroundRegistration = run;
-    return run;
-  }
+  /// يقيّم تسجيل استيقاظات الخلفية: عند الإقلاع وكل تفعيل لاحق (الموقع أو
+  /// إشعارات الصلاة). يتذكّر التسجيل الناجح فقط — مرة لكل عملية — أما تقييم
+  /// انتهى بلا تسجيل فيُعاد عند التفعيل التالي، وإلا بقي من فعّلها في الجلسة
+  /// بلا استيقاظات حتى الإقلاع البارد التالي. ولا يرمي: فشل التسجيل يُسجَّل
+  /// في السجل ولا يوقف الإقلاع.
+  Future<void> syncPrayerBackgroundRegistration() =>
+      _prayerBackgroundGate.sync();
 
-  Future<void> _registerPrayerBackgroundTasks() async {
+  /// يعيد true إن سُجِّلت استيقاظات الخلفية في هذه العملية.
+  Future<bool> _registerPrayerBackgroundTasks() async {
     try {
-      if (!(Platform.isIOS || Platform.isAndroid)) return;
+      if (!(Platform.isIOS || Platform.isAndroid)) return false;
       // العلم في التخزين هو المصدر إلى جانب الذاكرة: مسار التفعيل دون إنترنت
       // يكتبه في التخزين وحده.
       final locationActive =
           state.activeLocation.value ||
           (state.box.read<bool>(ACTIVE_LOCATION) ?? false);
-      if (!(locationActive || shouldRegisterPrayerBackgroundTasks())) return;
+      if (!(locationActive || shouldRegisterPrayerBackgroundTasks())) {
+        return false;
+      }
       await BGServices().registerTask();
       await PrayersWidgetConfig.initialize();
       await BackgroundTaskHandler.initializeHandler();
@@ -105,6 +109,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
         LocalNotificationsService.onNotificationOpened = () =>
             PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
       }
+      return true;
     } catch (e, stackTrace) {
       log(
         'Prayer background registration failed: $e',
@@ -112,6 +117,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
         stackTrace: stackTrace,
         name: 'GeneralController',
       );
+      return false;
     }
   }
 
@@ -139,8 +145,8 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
         _settingsCompleter!.complete();
       }
 
-      // iOS: فتح إشعار أو العودة للتطبيق فرصة لملء نافذة الأذان إن قصرت.
-      if (Platform.isIOS) {
+      // iOS/macOS: فتح إشعار أو العودة للتطبيق فرصة لملء نافذة الإشعارات إن قصرت.
+      if (Platform.isIOS || Platform.isMacOS) {
         unawaited(
           PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded(),
         );

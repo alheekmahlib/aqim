@@ -1,5 +1,11 @@
 part of '../home_widget.dart';
 
+/// مفتاح تخزين الويدجت لشهر كامل — عقد مشترك مع الويدجت الأصلي: يقرأه
+/// PrayerWidget.kt (أندرويد) وProvider.swift (iOS/macOS) بالصيغة نفسها،
+/// والشهر بلا حشو صفر.
+String monthlyWidgetStorageKey(int year, int month) =>
+    'monthly_prayer_times_${year}_$month';
+
 class PrayersWidgetConfig {
   final adhanCtrl = AdhanController.instance;
 
@@ -697,8 +703,10 @@ class PrayersWidgetConfig {
         final encoded = jsonEncode(data);
 
         // مفتاح خاص بكل شهر + المفتاح العام للتوافقية
-        final monthKey =
-            'monthly_prayer_times_${monthStart.year}_${monthStart.month}';
+        final monthKey = monthlyWidgetStorageKey(
+          monthStart.year,
+          monthStart.month,
+        );
 
         if (isMacOS) {
           macMonthlyPayloads[monthKey] = encoded;

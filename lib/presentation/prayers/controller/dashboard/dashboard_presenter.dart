@@ -71,16 +71,7 @@ class WeekCalendarViewData {
 /// Formatting and adaptation for views only; no storage or prayer calculations.
 class DashboardPresenter {
   const DashboardPresenter();
-  static const icons = [
-    SolarIconsBold.moonFog,
-    SolarIconsBold.sunrise,
-    SolarIconsBold.sun,
-    SolarIconsBold.sun2,
-    SolarIconsBold.sunset,
-    SolarIconsBold.moon,
-    SolarIconsBold.moonStars,
-    SolarIconsBold.moonStars,
-  ];
+  static const icons = kPrayerIcons;
   String number(Object value) => '$value'.convertNumbersToCurrentLang();
   String get _locale => Get.locale?.languageCode == 'ph'
       ? 'fil'
@@ -94,6 +85,40 @@ class DashboardPresenter {
   }
 
   String time(DateTime date) => formatDate(date, 'h:mm a');
+
+  /// سطر تغطية الإشعارات على macOS: آخر يوم تغطيه النافذة المجدولة، أو نص
+  /// «لا شيء مجدول» حين يكون [scheduledUntilIso] فارغًا أو فاسدًا.
+  String coverageLine(String scheduledUntilIso) {
+    final until = AdhanWindowPolicy.parseScheduledUntil(
+      scheduledUntilIso.isEmpty ? null : scheduledUntilIso,
+    );
+    if (until == null) return 'notificationsNotScheduled'.tr;
+    return 'notificationsScheduledUntil'.trParams({
+      'date': formatDate(until, 'd MMM yyyy'),
+    });
+  }
+
+  /// عنوان بطاقة التغطية في لوحة شريط القوائم: «حتى @date» باليوم والشهر فقط
+  /// لأن البطاقة ضيقة، أو نص «لا شيء مجدول». السطر الكامل في [coverageLine].
+  String coverageUntilLabel(String scheduledUntilIso) {
+    final until = AdhanWindowPolicy.parseScheduledUntil(
+      scheduledUntilIso.isEmpty ? null : scheduledUntilIso,
+    );
+    if (until == null) return 'notificationsNotScheduled'.tr;
+    return 'menuBarCoverageUntil'.trParams({
+      'date': formatDate(until, 'd MMM'),
+    });
+  }
+
+  /// المتبقي من [remaining] بالساعات والدقائق والثواني (٠٠:٠٠:٠٠) بأرقام اللغة.
+  String countdownClock(Duration remaining) {
+    final seconds = remaining.inSeconds.clamp(0, 99 * 3600 * 24);
+    final value =
+        '${(seconds ~/ 3600).toString().padLeft(2, '0')}:'
+        '${(seconds ~/ 60 % 60).toString().padLeft(2, '0')}:'
+        '${(seconds % 60).toString().padLeft(2, '0')}';
+    return number(value);
+  }
 
   WeekCalendarViewData week(DashboardData data, DateTime now) {
     final h = data.calendar;
@@ -179,14 +204,9 @@ class DashboardPresenter {
 
   CountdownViewData? presentCountdown(PrayerCountdown? countdown) {
     if (countdown == null) return null;
-    final seconds = countdown.remaining.inSeconds;
-    final value =
-        '${(seconds ~/ 3600).toString().padLeft(2, '0')}:'
-        '${(seconds ~/ 60 % 60).toString().padLeft(2, '0')}:'
-        '${(seconds % 60).toString().padLeft(2, '0')}';
     return CountdownViewData(
       'dashboardTimeUntil'.trParams({'prayer': countdown.next.name.tr}),
-      number(value),
+      countdownClock(countdown.remaining),
       '${countdown.previous.name.tr} ${time(countdown.previous.at)}',
       '${countdown.next.name.tr} ${time(countdown.next.at)}',
       countdown.progress,
