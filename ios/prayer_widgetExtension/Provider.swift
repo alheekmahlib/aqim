@@ -91,7 +91,7 @@ struct Provider: AppIntentTimelineProvider {
         // استخدام UserDefaults للوصول إلى بيانات التطبيق - Use UserDefaults to access app data
         let userDefaults = UserDefaults(suiteName: "group.alheekmah.aqimApp.prayerWidget")
         #if DEBUG
-        debugDumpPrayerWidgetKeys(userDefaults) // تفريغ مفاتيح المجموعة للتشخيص
+//        debugDumpPrayerWidgetKeys(userDefaults) // تفريغ مفاتيح المجموعة للتشخيص
         #endif
 
         // الحصول على التاريخ الحالي لاستخدامه مع الأوقات - Get current date to use with times

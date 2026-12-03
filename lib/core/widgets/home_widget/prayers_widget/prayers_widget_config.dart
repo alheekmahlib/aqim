@@ -181,6 +181,8 @@ class PrayersWidgetConfig {
           'appLanguage',
           Get.locale?.languageCode ?? 'ar',
         );
+        final verify = await HomeWidget.getWidgetData<String>('fajrTime');
+        debugPrint('WIDGET-VERIFY fajrTime=$verify');
       } else if (Platform.isAndroid) {
         // حفظ طوابع زمنية لدعم عدّاد الوديجت (Chronometer)
         final currentPrayer = adhanCtrl.getPrayerDetails(isNextPrayer: false);

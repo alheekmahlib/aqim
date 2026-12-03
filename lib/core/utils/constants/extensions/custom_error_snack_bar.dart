@@ -1,14 +1,16 @@
-import '/core/utils/constants/svg_constants.dart';
 import 'package:bot_toast/bot_toast.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
+import 'package:flutter/material.dart';
+
+import '/core/utils/constants/svg_constants.dart';
 
 extension CustomErrorSnackBarExtension on BuildContext {
   void showCustomErrorSnackBar(String text, {bool? isDone = false}) {
     final backgroundColor = Theme.of(this).colorScheme.primaryContainer;
-    final borderColor =
-        Theme.of(this).colorScheme.primary.withValues(alpha: .3);
+    final borderColor = Theme.of(
+      this,
+    ).colorScheme.primary.withValues(alpha: .3);
     final hintColor = Theme.of(this).hintColor;
     BotToast.showCustomNotification(
       enableSlideOff: true,
@@ -17,14 +19,10 @@ extension CustomErrorSnackBarExtension on BuildContext {
         return Container(
           height: 50,
           decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: const BorderRadius.all(
-                Radius.circular(8),
-              ),
-              border: Border.all(
-                color: borderColor,
-                width: 2,
-              )),
+            color: backgroundColor,
+            borderRadius: const BorderRadius.all(Radius.circular(8)),
+            border: Border.all(color: borderColor, width: 2),
+          ),
           margin: const EdgeInsets.symmetric(horizontal: 16.0),
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Row(
@@ -53,7 +51,10 @@ extension CustomErrorSnackBarExtension on BuildContext {
                     child: Text(
                       text,
                       style: TextStyle(
-                          color: hintColor, fontFamily: 'naskh', fontSize: 20),
+                        color: hintColor,
+                        fontFamily: 'naskh',
+                        fontSize: 20,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),

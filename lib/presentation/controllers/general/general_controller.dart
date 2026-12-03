@@ -3,10 +3,10 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:connectivity_kit/connectivity_kit.dart';
-import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/services/background_services.dart';
 import '../../../core/services/local_notifications_service.dart';
@@ -465,7 +465,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     }
     if (position == null) {
       final context = Get.context;
-      if (context!.mounted) {
+      if (context != null && context.mounted) {
         context.showSearchBottomSheet(context);
       }
       return false;
@@ -517,6 +517,8 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       'Location has not changed, no update needed',
       name: 'GeneralController',
     );
-    return false;
+    // الموقع لم يتغير: هذا ليس فشلاً. الأوقات الحالية صحيحة أصلاً.
+    // Unchanged location is a successful refresh, not a failure.
+    return true;
   }
 }

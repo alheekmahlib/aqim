@@ -3,7 +3,7 @@ description: "A Prayer and qibla application."
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.5.0+39
+version: 1.5.0+42
 
 environment:
   sdk: '>=3.12.2 <4.0.0'
@@ -94,7 +94,6 @@ dependencies:
   flutter_staggered_grid_view: ^0.7.0
   family_bottom_sheet: ^0.1.0
   flutter_reorderable_grid_view: ^5.10.0
-
 dev_dependencies:
   flutter_lints: ^5.0.0
   flutter_test:
@@ -107,6 +106,8 @@ dev_dependencies:
       path: multi_store_review_platform_interface
       ref: multi_store_review_platform_interface-v2.2.0
 
+  geolocator_platform_interface: any
+  path_provider_platform_interface: any
 flutter_native_splash:
   color: "#001A23"
   color_dark: "#001A23"

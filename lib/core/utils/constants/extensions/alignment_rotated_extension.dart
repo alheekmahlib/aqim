@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/material.dart';
 
 const rtlLang = ['العربية', 'עברית', 'فارسی', 'اردو', 'کوردیی سۆرانی'];
 const rtlLangCodes = {'ar', 'he', 'fa', 'ur', 'ku'};

@@ -9,8 +9,6 @@
 		<string>com.alheekmah.alheekmahLibrary.dailyTask</string>
 		<string>com.alheekmah.midnightWidgetUpdate</string>
 	</array>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -54,6 +52,8 @@
 	<string>This app uses your location to calculate accurate prayer times based on your current position and to determine the correct Qibla direction for prayer. For example, when you're in New York, the app will show prayer times specific to that location and point towards Mecca.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>لإرفاق صور أو مقاطع فيديو بملاحظاتك عند التواصل معنا.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
