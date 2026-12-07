@@ -40,6 +40,12 @@ void main() {
       ),
     );
 
+    // connectivity_kit 0.4.1 يرمي ConnectionController() بلا خدمة مسجّلة.
+    await ServicesLocator.registerConnectionService(
+      service: ConnectionService(
+        options: const ConnectionOptions(enableReachability: false),
+      ),
+    );
     ConnectionController.instance;
     sl.registerLazySingleton<OurAppsController>(
       () => Get.put<OurAppsController>(OurAppsController(), permanent: true),

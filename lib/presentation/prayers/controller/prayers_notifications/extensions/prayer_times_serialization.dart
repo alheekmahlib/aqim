@@ -32,7 +32,6 @@ extension PrayerTimesSerialization on AdhanState {
       'longitude': coordinates.longitude,
 
       // إعدادات الحساب / Calculation settings
-      'calculationMethod': calculationMethodString.value,
       'fajrAngle': params.fajrAngle,
       'ishaAngle': params.ishaAngle,
       'ishaInterval': params.ishaInterval,
@@ -63,14 +62,17 @@ extension PrayerTimesSerialization on AdhanState {
         return false;
       }
 
+      // تُبنى القيم المستعادة على متغيرات محلية ولا تُمسّ حقول الحالة إلا بعد
+      // اجتياز فحص المذهب أدناه: كاشٌ مرفوض يترك الحالة كما كانت قبل النداء.
+
       // استرداد الإحداثيات / Restore coordinates
-      coordinates = Coordinates(
+      final restoredCoordinates = Coordinates(
         json['latitude']?.toDouble() ?? 0.0,
         json['longitude']?.toDouble() ?? 0.0,
       );
 
       // استرداد تاريخ الحساب / Restore calculation date
-      dateComponents = DateComponents.from(DateTime.now());
+      final restoredDateComponents = DateComponents.from(DateTime.now());
 
       // استرداد معاملات الحساب / Restore calculation parameters
       final method = CalculationMethod.values.firstWhere(
@@ -78,7 +80,7 @@ extension PrayerTimesSerialization on AdhanState {
         orElse: () => CalculationMethod.other,
       );
       final defaults = method.getParameters();
-      params = CalculationParameters(
+      final restoredParams = CalculationParameters(
         method: method,
         fajrAngle: json['fajrAngle']?.toDouble() ?? 18.0,
         ishaAngle: json['ishaAngle']?.toDouble(),
@@ -88,13 +90,60 @@ extension PrayerTimesSerialization on AdhanState {
       );
 
       // استرداد المذهب / Restore madhab
-      params.madhab = json['madhab'] == 'hanafi' ? Madhab.hanafi : Madhab.shafi;
-      isHanafi = json['isHanafi'] ?? true;
+      restoredParams.madhab = json['madhab'] == 'hanafi'
+          ? Madhab.hanafi
+          : Madhab.shafi;
+      // كاشٌ كُتب ببناء قديم قد يحمل مذهبًا يخالف المذهب المتوقع الآن (اختيار
+      // المستخدم، وإلا افتراض دولته): اعتبره غير صالح ليُعاد الحساب بدل إبقاء
+      // العصر خطأً.
+      final expectedMadhab = MonthlyPrayerCache.expectedMadhabNow();
+      if (restoredParams.madhab != expectedMadhab) {
+        log('Cached madhab mismatch', name: 'PrayerTimesSerialization');
+        return false;
+      }
 
-      // استرداد قاعدة خطوط العرض العليا / Restore high latitude rule
-      params.highLatitudeRule = HighLatitudeRule.values.firstWhere(
+      // كاشٌ كُتب ببناء قديم بطريقة other (الفجر وقت الشروق) كان يُعدّ صالحًا:
+      // اعتبره غير صالح ليُعاد حسابه بطريقة الدولة المتوقعة (بلا أساس للحكم
+      // إن لم يكن المستودع محمَّلًا).
+      if (!MonthlyPrayerCache.matchesCurrentCalculation(restoredParams)) {
+        log('Cached calculation method mismatch',
+            name: 'PrayerTimesSerialization');
+        return false;
+      }
+
+      // كاشٌ كُتب بقاعدة خطوط عرض تخالف قاعدة الفهرس المخزَّن (اختيار
+      // المستخدم، والافتراضي 0): اعتبره غير صالح ليُعاد الحساب، وإلا بقي
+      // فجر اليوم وعشاؤه بالقاعدة القديمة — والفرع غير المتصل يقبل هذا
+      // الكاش بلا فحص آخر له.
+      final restoredRule = HighLatitudeRule.values.firstWhere(
         (rule) => rule.toString() == json['highLatitudeRule'],
         orElse: () => HighLatitudeRule.middle_of_the_night,
+      );
+      // المتوقع بالحارس على معاملات الكاش نفسه: الفهرس 2 مع عشاءٍ مدة يُكتب
+      // فعليًّا بوسط الليل فلا يُرفض كاشُه.
+      final expectedRule = applicableHighLatitudeRule(
+        MonthlyPrayerCache.expectedHighLatitudeRuleNow(),
+        restoredParams,
+      );
+      if (restoredRule != expectedRule) {
+        log('Cached high latitude rule mismatch',
+            name: 'PrayerTimesSerialization');
+        return false;
+      }
+
+      // اجتياز الفحص: الآن تُسند القيم المستعادة إلى الحالة
+      coordinates = restoredCoordinates;
+      dateComponents = restoredDateComponents;
+      params = restoredParams;
+      // العلم من المذهب المتوقع (المصدر الموثوق) لا من علم الكاش: كاشُ البناء
+      // القديم لمن لم يختر مذهبًا يحمل isHanafi=true مع مذهب شافعي (الافتراضي
+      // القديم).
+      isHanafi = expectedMadhab == Madhab.hanafi;
+
+      // استرداد قاعدة خطوط العرض العليا / Restore high latitude rule
+      params.highLatitudeRule = applicableHighLatitudeRule(
+        restoredRule,
+        restoredParams,
       );
 
       adjustments = OurPrayerAdjustments.fromJson(json['adjustments'] ?? {});
@@ -103,7 +152,6 @@ extension PrayerTimesSerialization on AdhanState {
       // استرداد الإعدادات / Restore settings
       autoCalculationMethod.value = json['autoCalculationMethod'] ?? true;
       selectedCountry.value = json['selectedCountry'] ?? 'Saudi Arabia';
-      calculationMethodString.value = json['calculationMethod'] ?? 'أم القرى';
 
       // إنشاء أوقات الصلاة / Create prayer times
       prayerTimes = PrayerTimes(coordinates, dateComponents, params);

@@ -5,9 +5,17 @@ class CountryPickerSheetController extends GetxController {
   final TextEditingController searchController = TextEditingController();
   final RxString query = ''.obs;
 
+  /// صفوف المنتقي من المستودع المحمَّل: صفٌّ لكل رمز (أول مدخل في الملف يفوز)
+  /// والمداخل بلا رمز، مرتبة بالاسم المعروض — فيبقى ترتيبها في نتائج البحث.
+  List<CountryDefaults> entries = const <CountryDefaults>[];
+
   @override
   void onInit() {
     super.onInit();
+    entries = pickerEntries(
+      all: CountryDefaultsRepository.all,
+      displayName: countryDisplayName,
+    );
     searchController.addListener(() {
       query.value = searchController.text;
     });
@@ -19,12 +27,17 @@ class CountryPickerSheetController extends GetxController {
     super.onClose();
   }
 
-  List<String> get filteredCountries {
-    final countries = adhanCtrl.state.countries;
+  /// الصفوف المطابقة للبحث: الاسم الإنجليزي الصغير أو الاسم المعروض الصغير.
+  List<CountryDefaults> get filteredCountries {
     final q = query.value.trim().toLowerCase();
-    if (q.isEmpty) return countries;
-    return countries.where((c) => c.toLowerCase().contains(q)).toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    if (q.isEmpty) return entries;
+    return entries
+        .where(
+          (entry) =>
+              entry.name.toLowerCase().contains(q) ||
+              countryDisplayName(entry).toLowerCase().contains(q),
+        )
+        .toList();
   }
 
   void clearSearch() => searchController.clear();
@@ -109,8 +122,11 @@ class CountryPickerBottomSheet extends StatelessWidget {
             const Gap(12),
             Expanded(
               child: Obx(() {
-                final selected =
-                    controller.adhanCtrl.state.selectedCountry.value;
+                // القيمة المخزَّنة رمز أو اسم قديم: تُحلّ إلى مدخلها، فالتمييز
+                // بالرمز (وبالاسم للمدخل بلا رمز) يصيب صفَّها أيًّا كان شكلها.
+                final selected = CountryDefaultsRepository.resolveSelected(
+                  controller.adhanCtrl.state.selectedCountry.value,
+                );
                 final filtered = controller.filteredCountries;
 
                 if (filtered.isEmpty) {
@@ -132,8 +148,8 @@ class CountryPickerBottomSheet extends StatelessWidget {
                   itemCount: filtered.length,
                   separatorBuilder: (_, __) => const Gap(4),
                   itemBuilder: (context, index) {
-                    final country = filtered[index];
-                    final isSelected = country == selected;
+                    final entry = filtered[index];
+                    final isSelected = pickerEntryIsSelected(entry, selected);
 
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0),
@@ -158,7 +174,7 @@ class CountryPickerBottomSheet extends StatelessWidget {
                           contentPadding:
                               const EdgeInsets.symmetric(horizontal: 12),
                           title: Text(
-                            country,
+                            countryDisplayName(entry),
                             style: TextStyle(
                               fontFamily: 'cairo',
                               fontWeight: isSelected
@@ -180,11 +196,16 @@ class CountryPickerBottomSheet extends StatelessWidget {
                                       .withValues(alpha: 0.25),
                                 ),
                           onTap: () {
+                            // القرار 3: الحفظ بالرمز؛ والمدخل بلا رمز باسمه
+                            // الإنجليزي كما اليوم.
+                            final value = entry.code.isNotEmpty
+                                ? entry.code
+                                : entry.name;
                             controller.adhanCtrl.state.selectedCountry.value =
-                                country;
+                                value;
                             controller.adhanCtrl.state.box.write(
                               PRAYER_CALCULATION_COUNTRY,
-                              country,
+                              value,
                             );
                             unawaited(() async {
                               await controller.adhanCtrl.initializeStoredAdhan(

@@ -1,1110 +1,1288 @@
 [
   {
     "country": "Afghanistan",
+    "code": "AF",
     "cals": "University of Islamic Sciences",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Albania",
+    "code": "AL",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Algeria",
+    "code": "DZ",
     "cals": "Algerian Ministry of Religious Affairs and Wakfs",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Angola",
+    "code": "AO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Anguilla",
+    "code": "AI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Antigua and Barbuda",
+    "code": "AG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Argentina",
+    "code": "AR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Armenia",
+    "code": "AM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Aruba",
+    "code": "AW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Australia",
+    "code": "AU",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Austria",
+    "code": "AT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Azerbaijan",
+    "code": "AZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Bahamas",
+    "code": "BS",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Bahrain",
+    "code": "BH",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Bangladesh",
+    "code": "BD",
     "cals": "University of Islamic Sciences",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Barbados",
+    "code": "BB",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Belarus",
+    "code": "BY",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Belgiums",
+    "code": "BE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Belize",
+    "code": "BZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Benin",
+    "code": "BJ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Bhutan",
+    "code": "BT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Bolivia",
+    "code": "BO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Bosnia-Herzegovina",
+    "code": "BA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Botswana",
+    "code": "BW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Brazil",
+    "code": "BR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "British Virgin Islands",
+    "code": "VG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Bulgaria",
+    "code": "BG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Burkina Faso",
+    "code": "BF",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Burundi",
+    "code": "BI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Cambodia",
+    "code": "KH",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Cameroon",
+    "code": "CM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Canada",
+    "code": "CA",
     "cals": "Islamic Society of North America",
     "params": "north_america",
     "madhab": "Hanafi"
   },
   {
     "country": "Cayman Islands",
+    "code": "KY",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Central African Republic",
+    "code": "CF",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Chad",
+    "code": "TD",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Chile",
+    "code": "CL",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "China",
+    "code": "CN",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Colombia",
+    "code": "CO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Congo",
+    "code": "CG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Costa Rica",
+    "code": "CR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Croatia",
+    "code": "HR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Cuba",
+    "code": "CU",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Cyprus",
+    "code": "CY",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Czech Republic",
+    "code": "CZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Democratic Republic Congo",
+    "code": "CD",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Denmark",
+    "code": "DK",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Djibouti",
+    "code": "DJ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Dominica",
+    "code": "DM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Dominican Republic",
+    "code": "DO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Ecuador",
+    "code": "EC",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Egypt",
+    "code": "EG",
     "cals": "Egyptian General Authority of Survey",
     "params": "egyptian",
     "madhab": "Shafi"
   },
   {
     "country": "El Salvador",
+    "code": "SV",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Equatorial Guinea",
+    "code": "GQ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Eritrea",
+    "code": "ER",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Estonia",
+    "code": "EE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Ethiopia",
+    "code": "ET",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Falkland Islands",
+    "code": "FK",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Fiji",
+    "code": "FJ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Finland",
+    "code": "FI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "France",
+    "code": "FR",
     "cals": "Islamic Organisations Union of France",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "French Guiana",
+    "code": "GF",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Gabon",
+    "code": "GA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Gambia",
+    "code": "GM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Georgia",
+    "code": "GE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Germany",
+    "code": "DE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Ghana",
+    "code": "GH",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Gibraltar",
+    "code": "GI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Greece",
+    "code": "GR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Grenada",
+    "code": "GD",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Guatemala",
+    "code": "GT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Guinea",
+    "code": "GN",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Guinea Bissau",
+    "code": "GW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Guyana",
+    "code": "GY",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Haiti",
+    "code": "HT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Honduras",
+    "code": "HN",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Hong Kong",
+    "code": "HK",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Hungary",
+    "code": "HU",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "India",
+    "code": "IN",
     "cals": "University of Islamic Sciences",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Indonesia",
+    "code": "ID",
     "cals": "Sihat/Kemenag",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Iran",
+    "code": "IR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Iraq",
+    "code": "IQ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Ireland",
+    "code": "IE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Isle Of Man",
+    "code": "IM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Italy",
+    "code": "IT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Jamaica",
+    "code": "JM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Japan",
+    "code": "JP",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Jordan",
+    "code": "JO",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Kazakhstan",
+    "code": "KZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Kenya",
+    "code": "KE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Kosovo",
+    "code": "XK",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Kuwait",
+    "code": "KW",
     "cals": "Umm al-Qura, Makkah",
     "params": "kuwait",
     "madhab": "Shafi"
   },
   {
     "country": "Kyrgyzstan",
+    "code": "KG",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Latvia",
+    "code": "LV",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Lebanon",
+    "code": "LB",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Liberia",
+    "code": "LR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Libya",
+    "code": "LY",
     "cals": "Egyptian General Authority of Survey",
     "params": "egyptian",
     "madhab": "Shafi"
   },
   {
     "country": "Lithuania",
+    "code": "LT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Luxembourg",
+    "code": "LU",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Madagascar",
+    "code": "MG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Malawi",
+    "code": "MW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Malaysia",
+    "code": "MY",
     "cals": "JAKIM",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Maldives",
+    "code": "MV",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Malta",
+    "code": "MT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Martinique",
+    "code": "MQ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Mauritania",
+    "code": "MR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Mauritius",
+    "code": "MU",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Mexico",
+    "code": "MX",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Moldova",
+    "code": "MD",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Monaco",
+    "code": "MC",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Montserrat",
+    "code": "MS",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Morocco",
+    "code": "MA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Mozambique",
+    "code": "MZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Myanmar",
+    "code": "MM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Namibia",
+    "code": "NA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Nepal",
+    "code": "NP",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Netherlands",
+    "code": "NL",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "New Zealand",
+    "code": "NZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Nicaragua",
+    "code": "NI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Niger",
+    "code": "NE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Nigeria",
+    "code": "NG",
     "cals": "Egyptian General Authority of Survey",
     "params": "egyptian",
     "madhab": "Shafi"
   },
   {
     "country": "North Korea",
+    "code": "KP",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Norway",
+    "code": "NO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Oman",
+    "code": "OM",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Pakistan",
+    "code": "PK",
     "cals": "University of Islamic Sciences",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Panama",
+    "code": "PA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Papua New Guinea",
+    "code": "PG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Paraguay",
+    "code": "PY",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Peru",
+    "code": "PE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Philippines",
+    "code": "PH",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Poland",
+    "code": "PL",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Portugal",
+    "code": "PT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Puerto Rico",
+    "code": "PR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Qatar",
+    "code": "QA",
     "cals": "Umm al-Qura, Makkah",
     "params": "qatar",
     "madhab": "Shafi"
   },
   {
     "country": "Romania",
+    "code": "RO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Russia",
+    "code": "RU",
     "cals": "Spiritual Administration of Muslims of Russia",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Rwanda",
+    "code": "RW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Saint Lucia",
+    "code": "LC",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Saint Vincent and the Grenadines",
+    "code": "VC",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Saudi Arabia",
+    "code": "SA",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Senegal",
+    "code": "SN",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Seychelles",
+    "code": "SC",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Sierra Leone",
+    "code": "SL",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Singapore",
+    "code": "SG",
     "cals": "Majlis Ugama Islam Singapura",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Slovakia",
+    "code": "SK",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Slovenia",
+    "code": "SI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Solomon Islands",
+    "code": "SB",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Somalia",
+    "code": "SO",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "South Africa",
+    "code": "ZA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "South Korea",
+    "code": "KR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "South Sudan",
+    "code": "SS",
     "cals": "Egyptian General Authority of Survey",
     "params": "egyptian",
     "madhab": "Shafi"
   },
   {
     "country": "Spain",
+    "code": "ES",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Sri Lanka",
+    "code": "LK",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Sudan",
+    "code": "SD",
     "cals": "Egyptian General Authority of Survey",
     "params": "egyptian",
     "madhab": "Shafi"
   },
   {
     "country": "Suriname",
+    "code": "SR",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Swaziland",
+    "code": "SZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Sweden",
+    "code": "SE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Switzerland",
+    "code": "CH",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Hanafi"
   },
   {
     "country": "Syria",
+    "code": "SY",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Taiwan",
+    "code": "TW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Tajikistan",
+    "code": "TJ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Tanzania",
+    "code": "TZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Thailand",
+    "code": "TH",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Togo",
+    "code": "TG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Trinidad And Tobago",
+    "code": "TT",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Tunisia",
+    "code": "TN",
     "cals": "Tunisian Ministry of Religious Affairs",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Turkey",
+    "code": "TR",
     "cals": "Diyanet Isleri Baskanligi Turkey",
     "params": "turkey",
     "madhab": "Shafi"
   },
   {
     "country": "Turkmenistan",
+    "code": "TM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Turks Caicos Islands",
+    "code": "TC",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Uganda",
+    "code": "UG",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "United Kingdom",
+    "code": "GB",
     "cals": "Islamic Society of North America",
     "params": "north_america",
     "madhab": "Hanafi"
   },
   {
     "country": "Ukraine",
+    "code": "UA",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "United Arab Emirates",
+    "code": "AE",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "United States Virgin Islands",
+    "code": "VI",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Uruguay",
+    "code": "UY",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "USA",
+    "code": "US",
     "cals": "Islamic Society of North America",
     "params": "north_america",
     "madhab": "Shafi"
   },
   {
     "country": "Uzbekistan",
+    "code": "UZ",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Venezuela",
+    "code": "VE",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Vietnam",
+    "code": "VN",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Yemen",
+    "code": "YE",
     "cals": "Umm al-Qura, Makkah",
     "params": "umm_al_qura",
     "madhab": "Shafi"
   },
   {
     "country": "Zambia",
+    "code": "ZM",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
     "country": "Zimbabwe",
+    "code": "ZW",
     "cals": "Muslim World League",
     "params": "muslim_world_league",
     "madhab": "Shafi"
   },
   {
-    "country": "Saudi Arabia",
-    "cals": "umm al qura",
-    "params": "umm_al_qura",
-    "madhab": "Shafi"
-  },
-  {
     "country": "United States",
+    "code": "US",
     "cals": "north america",
     "params": "north_america",
     "madhab": "Shafi"
   },
   {
     "country": "United Arab Emirates",
+    "code": "AE",
     "cals": "dubai",
     "params": "dubai",
     "madhab": "Shafi"
   },
   {
     "country": "Karachi",
+    "code": "",
     "cals": "karachi",
     "params": "karachi",
     "madhab": "Shafi"

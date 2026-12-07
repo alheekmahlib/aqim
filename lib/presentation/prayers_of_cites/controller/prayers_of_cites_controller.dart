@@ -25,6 +25,12 @@ class PrayersOfCitesController extends GetxController {
 
     cities = _storage.readAll();
 
+    // ترحيل بالقراءة (بلا شبكة): المدن القديمة بلا رمز تنال رمزها من اسم دولتها
+    // — بعد تحميل المستودع، فـbyName متزامنة ولا تحمّل: بلا هذا الانتظار لا
+    // يُرحَّل شيء في الإقلاع البارد. والمستدعي الوحيد (onInit) لا ينتظرها أصلًا.
+    await CountryDefaultsRepository.load();
+    cities = await _migrateCountryCodes(cities);
+
     isLoading = false;
     update(['cities']);
 
@@ -32,6 +38,27 @@ class PrayersOfCitesController extends GetxController {
     for (final city in cities) {
       _prefetch(city);
     }
+  }
+
+  /// كل مدينة قديمة بلا رمز يُعرف اسم دولتها (countryRaw) في المستودع تُنسخ
+  /// برمزها؛ وتُكتب القائمة مرة واحدة إن تغيّر شيء.
+  Future<List<SavedCity>> _migrateCountryCodes(List<SavedCity> cities) async {
+    final migrated = <SavedCity>[];
+    var changed = false;
+    for (final city in cities) {
+      final defaults = city.countryCode.isEmpty
+          ? CountryDefaultsRepository.byName(city.countryRaw)
+          : null;
+      final code = defaults?.code ?? '';
+      if (code.isEmpty) {
+        migrated.add(city);
+        continue;
+      }
+      migrated.add(city.copyWith(countryCode: code));
+      changed = true;
+    }
+    if (changed) await _storage.writeAll(migrated);
+    return migrated;
   }
 
   Future<void> addFromSearchResult(Map<String, dynamic> city) async {
@@ -42,18 +69,33 @@ class PrayersOfCitesController extends GetxController {
     final String countryDisplay = (city['country'] as String?)?.trim() ?? '';
     final String? fullAddress = (city['fullAddress'] as String?)?.trim();
 
+    // الرمز يوجد اليوم في نتائج Nominatim وحدها؛ ونتائج HMS والمدن الاحتياطية
+    // بلا رمز فتُرحَّل بالاسم في load().
+    var countryCode =
+        ((city['countryCode'] as String?) ?? '').trim().toUpperCase();
     String countryRaw = (city['countryRaw'] as String?)?.trim() ?? '';
     if (countryRaw.isEmpty) {
-      try {
-        final data = await HuaweiLocationHelper.instance.getAddressFromLatLng(
-          lat,
-          lon,
-          languageCode: 'en',
-        );
-        final address = (data?['address'] as Map?) ?? const {};
-        countryRaw = (address['country'] as String?)?.trim() ?? '';
-      } catch (_) {
-        countryRaw = '';
+      // رمز معروف في المستودع: الاسم الإنجليزي منه بلا طلب شبكي.
+      final known = CountryDefaultsRepository.byCode(countryCode);
+      if (known != null) {
+        countryRaw = known.name;
+      } else {
+        try {
+          final data =
+              await HuaweiLocationHelper.instance.getAddressFromLatLng(
+                lat,
+                lon,
+                languageCode: 'en',
+              );
+          final address = (data?['address'] as Map?) ?? const {};
+          countryRaw = (address['country'] as String?)?.trim() ?? '';
+          // ويُؤخذ رمز الدولة من الطلب نفسه إن أعاده.
+          final resolvedCode =
+              ((address['country_code'] as String?) ?? '').trim().toUpperCase();
+          if (resolvedCode.isNotEmpty) countryCode = resolvedCode;
+        } catch (_) {
+          countryRaw = '';
+        }
       }
     }
 
@@ -62,6 +104,7 @@ class PrayersOfCitesController extends GetxController {
       name: name,
       countryDisplay: countryDisplay,
       countryRaw: countryRaw.isNotEmpty ? countryRaw : countryDisplay,
+      countryCode: countryCode,
       latitude: lat,
       longitude: lon,
       sortOrder: cities.length,

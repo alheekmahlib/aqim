@@ -15,14 +15,22 @@ class MonthlyPrayerCache {
   static const String MONTHLY_CACHE_LOCATION = 'MONTHLY_CACHE_LOCATION';
   static const String _monthlyDataByMonth = 'MONTHLY_PRAYER_DATA_BY_MONTH_V2';
 
+  /// «أي دولة الآن» خامًا كما خُزِّن — القارئ الواحد للسياسة، تستعمله لقطة
+  /// الإعدادات وcurrentCalculationDefaults معًا: الوضع التلقائي دولة الموقع
+  /// المخزَّن (بالقارئ القائم PrayerCacheManager.getStoredCountry)، وإلا الدولة
+  /// المختارة. والافتراض 'Saudi Arabia' يتبع getShared: المفتاح لا يُكتب إلا
+  /// عند انتقاء دولة، والتطبيق يحسب بهذا الافتراض.
+  static String _currentCountryName() {
+    final auto = _storage.read<bool>(AUTO_CALCULATION) ?? true;
+    if (auto) return PrayerCacheManager.getStoredCountry();
+    return _storage.read<String>(PRAYER_CALCULATION_COUNTRY) ?? 'Saudi Arabia';
+  }
+
   static Map<String, dynamic> _settingsSnapshot() {
     final auto = _storage.read(AUTO_CALCULATION) ?? true;
-    final location = _storage.read(CURRENT_LOCATION);
     return {
       'auto': auto,
-      'country': auto
-          ? (location is Map ? location['country'] ?? '' : '')
-          : _storage.read(PRAYER_CALCULATION_COUNTRY) ?? 'Saudi Arabia',
+      'country': _currentCountryName(),
       for (final key in [
         ADJUSTMENT_FAJR, ADJUSTMENT_SUNRISE, ADJUSTMENT_DHUHR,
         ADJUSTMENT_ASR, ADJUSTMENT_MAGHRIB, ADJUSTMENT_ISHA,
@@ -129,7 +137,7 @@ class MonthlyPrayerCache {
         return false;
       }
 
-      // التحقق من تطابق معاملات الحساب (المذهب وقاعدة خطوط العرض)
+      // التحقق من تطابق معاملات الحساب (المذهب وقاعدة خطوط العرض وطريقة الحساب)
       if (!_areParamsValid(monthlyData.params)) {
         log('Monthly cache params mismatch', name: _tag);
         return false;
@@ -142,22 +150,109 @@ class MonthlyPrayerCache {
     }
   }
 
-  /// التحقق من تطابق معاملات الحساب المخزنة مع التفضيلات الحالية
+  /// افتراضات طريقة الحساب المتوقعة الآن — أساس فحص مطابقة الكاش: الوضع
+  /// التلقائي يتبع دولة الموقع المخزَّن برمزها أولًا ثم باسمها كما خُزِّن
+  /// (الرمز مصدر الحساب: الاسم قد يكون بلغة التطبيق أو 'غير معروف')، واليدوي
+  /// يتبع الدولة المختارة برمزها أولًا ثم باسمها كما خُزِّنت (ترحيل بالقراءة:
+  /// القيم القديمة المحفوظة بالاسم الإنجليزي تبقى تعمل)، وإلا الاحتياطي (رابطة
+  /// العالم الإسلامي).
+  static CountryDefaults currentCalculationDefaults() {
+    final auto = _storage.read<bool>(AUTO_CALCULATION) ?? true;
+    if (!auto) {
+      return CountryDefaultsRepository.resolveSelected(
+            _currentCountryName(),
+          ) ??
+          CountryDefaultsRepository.fallback;
+    }
+    return CountryDefaultsRepository.byCode(
+          PrayerCacheManager.getStoredCountryCode(),
+        ) ??
+        CountryDefaultsRepository.byName(_currentCountryName()) ??
+        CountryDefaultsRepository.fallback;
+  }
+
+  /// المذهب المتوقع الآن — المصدر الوحيد لقراءة مفتاح المذهب `SHAFI`: اختيار
+  /// المستخدم إن وُجد المفتاح (true حنفي، false شافعي)، وإلا افتراض دولة الموقع
+  /// المخزَّن برمزها أولًا ثم باسمها كما خُزِّن؛ فإن لم تُعرف دولة الموقع والتحديد
+  /// التلقائي معطّل فدولته المختارة؛ وإلا الشافعي. خلافًا لسياسة الطريقة عمدًا:
+  /// في الوضع اليدوي تتبع الطريقةُ الدولةَ المختارة، ويبقى المذهبُ تابعًا لبلد
+  /// الموقع، فإن لم تُعرف فالمختارة. متزامنة ولا تحمّل شيئًا (بلا مستودع محمَّل:
+  /// اختياره اليدوي وإلا الشافعي) — المستدعي المتزامن يضمن التحميل.
+  static Madhab expectedMadhabNow() {
+    final manual = _storage.read(SHAFI);
+    final bool? manualIsHanafi = manual is bool ? manual : null;
+    final countryDefault = CountryDefaultsRepository.byCode(
+          PrayerCacheManager.getStoredCountryCode(),
+        ) ??
+        CountryDefaultsRepository.byName(PrayerCacheManager.getStoredCountry());
+    final auto = _storage.read<bool>(AUTO_CALCULATION) ?? true;
+    final selected = auto
+        ? null
+        : CountryDefaultsRepository.resolveSelected(_currentCountryName());
+    return effectiveMadhab(
+      manualIsHanafi: manualIsHanafi,
+      countryDefault: (countryDefault ?? selected)?.madhab,
+    );
+  }
+
+  /// هل طريقة [params] تطابق طريقة الحساب المتوقعة لتفضيلات المستخدم الآن:
+  /// اسمُها وزواياها (الفجر والعشاء وفترة العشاء)؟ الاسم لازم مع الزوايا: الزوايا
+  /// وحدها لا تفرّق بين طريقتين متطابقتين فيها (muslim_world_league وturkey
+  /// كلتاهما 18°/17°) وتختلفان بتعديلات دقيقة تبلغ 7 دقائق. بلا أساس للحكم —
+  /// المستودع غير محمَّل — لا فحص للطريقة. تشترك فيه صلاحية الكاش الشهري
+  /// وتسلسل الكاش اليومي.
+  static bool matchesCurrentCalculation(CalculationParameters params) {
+    if (!CountryDefaultsRepository.isLoaded) return true;
+    final expected = currentCalculationDefaults().method.getParameters();
+    return params.method == expected.method &&
+        params.fajrAngle == expected.fajrAngle &&
+        params.ishaAngle == expected.ishaAngle &&
+        params.ishaInterval == expected.ishaInterval;
+  }
+
+  /// التحقق من تطابق معاملات الحساب المخزنة مع المتوقع الآن: المذهب من المصدر
+  /// الواحد expectedMadhabNow (اختيار المستخدم، وإلا افتراض دولته)، ثم قاعدة
+  /// خطوط العرض، ثم طريقة الحساب.
   /// Check if stored calculation params match current user preferences
   static bool _areParamsValid(CalculationParameters storedParams) {
     try {
-      final isHanafi = _storage.read(SHAFI) ?? true;
-      // Match AdhanController.getMadhab(), which interprets SHAFI as true.
-      final expectedMadhab = isHanafi ? Madhab.shafi : Madhab.hanafi;
+      final expectedMadhab = MonthlyPrayerCache.expectedMadhabNow();
       if (storedParams.madhab != expectedMadhab) return false;
 
-      final ruleIndex = _storage.read(HIGH_LATITUDE_RULE) ?? 0;
-      final expectedRule = _highLatitudeRuleFromIndex(ruleIndex);
+      // المتوقع بالحارس على معاملات الكاش نفسه (كما في فحص الكاش اليومي).
+      final expectedRule = applicableHighLatitudeRule(
+        expectedHighLatitudeRuleNow(),
+        storedParams,
+      );
       if (storedParams.highLatitudeRule != expectedRule) return false;
+
+      // كاشٌ حُسب بطريقة أخرى (كـother في البناء القديم: الفجر وقت الشروق) يبقى
+      // «صالحًا» إن لم تُفحص طريقة الحساب: اعتبره غير صالح ليُعاد حسابه.
+      if (!matchesCurrentCalculation(storedParams)) return false;
 
       return true;
     } catch (e) {
+      log('Error validating cached calculation params: $e', name: _tag);
       return true; // عند الخطأ نتجاوز فحص المعاملات
+    }
+  }
+
+  /// القاعدة المتوقعة الآن من فهرس التخزين (والافتراضي 0): تلفّ المحوِّل الخاص
+  /// ليُستعمل خارج المكتبة.
+  static HighLatitudeRule expectedHighLatitudeRuleNow() =>
+      _highLatitudeRuleFromIndex(_storage.read(HIGH_LATITUDE_RULE) ?? 0);
+
+  /// هل الكاش اليومي يطابق معاملات الحساب المتوقعة الآن (المذهب والطريقة
+  /// والقاعدة)؟ الفحص نفسه الذي يمرّ به الاستعادة: يُمرَّر على نسخة مؤقتة من
+  /// الحالة لا على حالة المتحكم، وكل ما يرمي يعيد false.
+  static bool dailyCacheMatchesCurrentParams() {
+    try {
+      final cached = PrayerCacheManager.getCachedPrayerData();
+      if (cached == null) return false;
+      return AdhanState().fromJson(cached);
+    } catch (e) {
+      log('Error validating daily cache params: $e', name: _tag);
+      return false;
     }
   }
 

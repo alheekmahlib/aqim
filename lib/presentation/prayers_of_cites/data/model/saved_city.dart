@@ -5,6 +5,10 @@ class SavedCity {
   final String name;
   final String countryDisplay;
   final String countryRaw;
+
+  /// رمز ISO-3166 alpha-2 بحروف كبيرة ('YE')؛ '' للمدن القديمة بلا رمز.
+  /// الرمز مصدر اختيار طريقة الحساب، والاسم للعرض.
+  final String countryCode;
   final double latitude;
   final double longitude;
   final int sortOrder;
@@ -15,6 +19,7 @@ class SavedCity {
     required this.name,
     required this.countryDisplay,
     required this.countryRaw,
+    this.countryCode = '',
     required this.latitude,
     required this.longitude,
     required this.sortOrder,
@@ -32,6 +37,7 @@ class SavedCity {
     String? name,
     String? countryDisplay,
     String? countryRaw,
+    String? countryCode,
     double? latitude,
     double? longitude,
     int? sortOrder,
@@ -42,6 +48,7 @@ class SavedCity {
       name: name ?? this.name,
       countryDisplay: countryDisplay ?? this.countryDisplay,
       countryRaw: countryRaw ?? this.countryRaw,
+      countryCode: countryCode ?? this.countryCode,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -55,6 +62,7 @@ class SavedCity {
       'name': name,
       'countryDisplay': countryDisplay,
       'countryRaw': countryRaw,
+      'countryCode': countryCode,
       'latitude': latitude,
       'longitude': longitude,
       'sortOrder': sortOrder,
@@ -71,6 +79,8 @@ class SavedCity {
           ),
       name: (json['name'] as String?) ?? '',
       countryDisplay: (json['countryDisplay'] as String?) ?? '',
+      // السجل القديم بلا المفتاح يبقى قابلًا للقراءة (ترحيل بالقراءة فقط).
+      countryCode: (json['countryCode'] as String?) ?? '',
       countryRaw: (json['countryRaw'] as String?) ??
           (json['countryDisplay'] as String?) ??
           '',

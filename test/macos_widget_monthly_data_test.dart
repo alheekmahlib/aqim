@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:adhan/adhan.dart';
 import 'package:aqim/core/services/location/locations.dart';
+import 'package:aqim/core/services/services_locator.dart';
 import 'package:aqim/core/utils/constants/shared_preferences_constants.dart';
 import 'package:aqim/core/widgets/home_widget/home_widget.dart';
 import 'package:aqim/presentation/controllers/general/general_controller.dart';
@@ -57,8 +58,18 @@ void main() {
 
   setUp(() async {
     monthlyCalls.clear();
+    // ترحيل رمز الدولة غير الحاجب (03أ) يطلق من كل تهيئة مواقيت: يُطفأ هنا.
+    AdhanController.enableBackgroundCountryCodeMigration = false;
     final dir = await Directory.systemTemp.createTemp('almasjid_mac_widget');
-    addTearDown(() async => dir.delete(recursive: true));
+    addTearDown(() async {
+      // GetStorage قد يكتب نسخة مؤجلة أثناء الحذف (Directory not empty)، وفشلُ
+      // حذف مجلد مؤقت ليس فشلَ اختبار.
+      try {
+        await dir.delete(recursive: true);
+      } on FileSystemException {
+        // تجاهل
+      }
+    });
 
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -117,8 +128,13 @@ void main() {
       month: DateTime(now.year, now.month, 1),
     );
 
-    // نفس ترتيب ServicesLocator
-    Get.put(ConnectionController(), permanent: true);
+    // نفس ترتيب ServicesLocator في التطبيق: الخدمة أولًا ثم المتحكم — منذ
+    // connectivity_kit 0.4.1 يرمي ConnectionController() بلا خدمة مسجّلة.
+    await ServicesLocator.registerConnectionService(
+      service: ConnectionService(
+        options: const ConnectionOptions(enableReachability: false),
+      ),
+    );
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
     final generalCtrl = Get.put<GeneralController>(
@@ -130,6 +146,9 @@ void main() {
   });
 
   tearDown(() async {
+    if (Get.isRegistered<ConnectionService>()) {
+      await Get.find<ConnectionService>().dispose();
+    }
     await GetStorage().save();
     Get.reset();
   });

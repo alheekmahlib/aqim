@@ -13,7 +13,9 @@ class NominatimReverseGeocodingService {
 
   final GetStorage _box = GetStorage();
 
-  Future<({String city, String country})> reverse({
+  /// ترميز عكسي للإحداثيات: المدينة والدولة والرمز (ISO-3166 alpha-2 بحروف
+  /// كبيرة، و'' إن لم يُعرف).
+  Future<({String city, String country, String countryCode})> reverse({
     required double latitude,
     required double longitude,
     String? languageCode,
@@ -55,6 +57,21 @@ class NominatimReverseGeocodingService {
     }
 
     final data = Map<String, dynamic>.from(response.data as Map);
+    final result = parseReverseResponse(data);
+
+    _writeCache(cacheId, result);
+
+    return result;
+  }
+
+  /// يحوّل استجابة Nominatim العكسية إلى (المدينة، الدولة، رمز الدولة) — دالة
+  /// نقية. الرمز من `address.country_code` مقصوصًا مكبَّرًا ('YE')؛ '' إن غاب.
+  @visibleForTesting
+  static ({
+    String city,
+    String country,
+    String countryCode,
+  }) parseReverseResponse(Map<String, dynamic> data) {
     final address = (data['address'] is Map)
         ? Map<String, dynamic>.from(data['address'] as Map)
         : <String, dynamic>{};
@@ -73,14 +90,11 @@ class NominatimReverseGeocodingService {
 
     final country = _pickFirstNonEmpty([address['country']]);
 
-    final result = (
+    return (
       city: city.isNotEmpty ? city : 'Unknown',
       country: country.isNotEmpty ? country : 'Unknown',
+      countryCode: _pickFirstNonEmpty([address['country_code']]).toUpperCase(),
     );
-
-    _writeCache(cacheId, result);
-
-    return result;
   }
 
   String _buildCacheId(double lat, double lon, String lang) {
@@ -94,7 +108,11 @@ class NominatimReverseGeocodingService {
     return (value * factor).round() / factor;
   }
 
-  ({String city, String country})? _readCache(String cacheId) {
+  ({
+    String city,
+    String country,
+    String countryCode,
+  })? _readCache(String cacheId) {
     final raw = _box.read(_cacheKey);
     if (raw is! Map) return null;
 
@@ -105,14 +123,19 @@ class NominatimReverseGeocodingService {
     final entryMap = Map<String, dynamic>.from(entry);
     final city = (entryMap['city'] ?? '').toString();
     final country = (entryMap['country'] ?? '').toString();
+    // السجل القديم بلا رمز يُقرأ برمز فارغ — بلا رفع لإصدار الكاش.
+    final countryCode = (entryMap['countryCode'] ?? '')
+        .toString()
+        .trim()
+        .toUpperCase();
 
     if (city.isEmpty && country.isEmpty) return null;
-    return (city: city, country: country);
+    return (city: city, country: country, countryCode: countryCode);
   }
 
   Future<void> _writeCache(
     String cacheId,
-    ({String city, String country}) v,
+    ({String city, String country, String countryCode}) v,
   ) async {
     final raw = _box.read(_cacheKey);
     final map = (raw is Map)
@@ -122,6 +145,7 @@ class NominatimReverseGeocodingService {
     map[cacheId] = {
       'city': v.city,
       'country': v.country,
+      'countryCode': v.countryCode,
       'ts': DateTime.now().toIso8601String(),
     };
 
@@ -143,7 +167,7 @@ class NominatimReverseGeocodingService {
     await _box.write(_lastRequestKey, DateTime.now().millisecondsSinceEpoch);
   }
 
-  String _pickFirstNonEmpty(List<dynamic> values) {
+  static String _pickFirstNonEmpty(List<dynamic> values) {
     for (final v in values) {
       final s = (v ?? '').toString().trim();
       if (s.isNotEmpty) return s;

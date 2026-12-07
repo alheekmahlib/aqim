@@ -94,8 +94,9 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
   Future<bool> _registerPrayerBackgroundTasks() async {
     try {
       if (!(Platform.isIOS || Platform.isAndroid)) return false;
-      // العلم في التخزين هو المصدر إلى جانب الذاكرة: مسار التفعيل دون إنترنت
-      // يكتبه في التخزين وحده.
+      // العلم في التخزين مصدر إلى جانب الذاكرة: كان مسار التفعيل دون إنترنت
+      // يكتبه في التخزين وحده، وصار (الإصلاح 05) العلم في الذاكرة يتبعه فيه
+      // أيضًا؛ وقراءة الاثنين معًا تبقى دفاعيًّا.
       final locationActive =
           state.activeLocation.value ||
           (state.box.read<bool>(ACTIVE_LOCATION) ?? false);
@@ -296,6 +297,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
 
       final stored = PrayerCacheManager.getStoredLocation();
       final previousCountry = Location.instance.country;
+      final previousCountryCode = Location.instance.countryCode;
       // Show the last known prayer times before waiting for GPS or the network.
       if (stored != null &&
           Location.instance.position != null &&
@@ -336,14 +338,30 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
           ((stored.latitude - effectiveLocation.latitude).abs() > 0.01 ||
               (stored.longitude - effectiveLocation.longitude).abs() > 0.01);
       if (moved) AdhanController.instance.state.localizedCity.value = '';
-      final countryChanged =
-          Location.instance.country.isNotEmpty &&
-          Location.instance.country != previousCountry;
+      // الرمز أولًا: فمسار الخريطة يخزّن الاسم بلغة التطبيق، وتغيّر الاسم وحده
+      // (تغيّر لغة التطبيق) لا يعني تغيّر الدولة.
+      final countryChanged = didCountryChange(
+        previousName: previousCountry,
+        previousCode: previousCountryCode,
+        name: Location.instance.country,
+        code: Location.instance.countryCode,
+      );
 
-      log('Location activated: $pos', name: 'Main');
       state.box.write(ACTIVE_LOCATION, true);
       state.box.write(IS_LOCATION_ACTIVE, true);
       state.box.write(FIRST_LAUNCH, true);
+      // العلم في الذاكرة يتبع التخزين فورًا — قبل حساب المواقيت: فشل جلب الموقع
+      // أو انقطاع الإنترنت لا يترك «التخزين true والواجهة false».
+      state.activeLocation.value = true;
+      // بلا موقع حي (فشل الجلب أو انقطاع الإنترنت): استعادة آخر موقع معروف إلى
+      // المفرد كما في الإقلاع البارد (onInit يستعيده قبل الحساب) — فالمسار أدناه
+      // يقرأ Location.instance.position.
+      if (Location.instance.position == null) {
+        Location.instance.restoreFromStorage();
+      }
+      // يُكتب السجل بعد حارس التفعيل لا قبله: لا يُعلَن «مفعّل» حتى يثبت العلم
+      // في التخزين والذاكرة فعلًا.
+      log('Location activated: $pos', name: 'Main');
 
       await AdhanController.instance.initializeStoredAdhan(
         newLocation: effectiveLocation,

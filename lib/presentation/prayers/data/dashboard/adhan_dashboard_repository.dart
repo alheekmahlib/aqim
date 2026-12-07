@@ -64,6 +64,8 @@ class AdhanDashboardRepository implements DashboardDataRepository {
     if (availability != DashboardAvailability.ready) {
       throw StateError('Prayer data is not ready');
     }
+    // ضمان تحميل المستودع قبل فحص صلاحية الكاش أدناه (يعتمد على طريقة الحساب).
+    await CountryDefaultsRepository.load();
     final position = Location.instance.position!;
     final cacheValid = MonthlyPrayerCache.isMonthlyDataValid(
       currentLocation: LatLng(position.latitude, position.longitude),

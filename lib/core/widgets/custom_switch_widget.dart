@@ -71,6 +71,13 @@ class _CustomSwitchWidgetState<T extends GetxController>
       );
     } finally {
       if (mounted) {
+        // أعد بناء الأب GetBuilder بلا معرف (بلا id) من المتحكم قبل إسقاط
+        // القيمة المتفائلة، فيعرض المفتاح قيمة المصدر ولو لم يستدعِ المعالج
+        // update أو رمى قبل استدعائه. أبوه ذو المعرفات يعتمد على update([ids])
+        // في معالجه: update() بلا معرفات لا تصل إليه.
+        // وقد يُغلق المتحكم أثناء onChanged (حُذفت شاشته) فلا يُستدعى update()
+        // على متحكم مُغلق.
+        if (!widget.controller.isClosed) widget.controller.update();
         setState(() {
           _busy = false;
           _optimisticValue = null;

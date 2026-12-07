@@ -17,7 +17,17 @@ void main() {
       final dir = await Directory.systemTemp.createTemp('aqim_monthly_cache');
       addTearDown(() async {
         await GetStorage().save();
-        await dir.delete(recursive: true);
+        // save() لا ينتظر الـflush ولا كتابة .bak (get_storage يطلقها بلا انتظار):
+        // مهلة سماحٍ قبل الحذف، وإلا رمى الحذفُ المتسابق PathNotFoundException على
+        // آخر اختبار مكتمل.
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        // GetStorage قد يكتب نسخة مؤجلة أثناء الحذف (Directory not empty)، وفشلُ
+        // حذف مجلد مؤقت ليس فشلَ اختبار.
+        try {
+          await dir.delete(recursive: true);
+        } on FileSystemException {
+          // تجاهل
+        }
       });
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(

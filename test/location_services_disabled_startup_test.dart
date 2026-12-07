@@ -131,9 +131,9 @@ void main() {
     });
     Location.instance.restoreFromStorage();
 
-    // كاش شهري صالح لليوم الحالي (مذهب حنفي = الافتراضي SHAFI ?? true)
+    // كاش شهري صالح لليوم الحالي (شافعي = الافتراضي عند غياب SHAFI)
     final params = CalculationMethod.umm_al_qura.getParameters()
-      ..madhab = Madhab.hanafi;
+      ..madhab = Madhab.shafi;
     final now = DateTime.now();
     await MonthlyPrayerCache.saveMonthlyPrayerData(
       location: const LatLng(21.4225, 39.8262),
@@ -161,10 +161,23 @@ void main() {
 
   tearDownAll(() async {
     await GetStorage().save();
-    await tempDir.delete(recursive: true);
+    // save() لا ينتظر الـflush ولا كتابة .bak (get_storage يطلقها بلا انتظار):
+    // مهلة سماحٍ قبل الحذف، وإلا رمى الحذفُ المتسابق PathNotFoundException على
+    // آخر اختبار مكتمل.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    // GetStorage قد يكتب نسخة مؤجلة أثناء الحذف (Directory not empty)، وفشلُ حذف
+    // مجلد مؤقت ليس فشلَ اختبار.
+    try {
+      await tempDir.delete(recursive: true);
+    } on FileSystemException {
+      // تجاهل
+    }
   });
 
   setUp(() async {
+    // ترحيل رمز الدولة غير الحاجب (03أ) يطلق من كل تهيئة مواقيت: يُطفأ هنا
+    // فلا يرمي بلا خدمة اتصال ولا يحاول طلب شبكة.
+    AdhanController.enableBackgroundCountryCodeMigration = false;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(

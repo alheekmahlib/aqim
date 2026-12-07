@@ -14,6 +14,18 @@ class AdhanController extends GetxController {
   /// (ما عداها من إعادة تهيئة تستدعيها صراحةً عند تغيير الإعدادات/الموقع).
   bool _prayerNotificationsBootstrapped = false;
 
+  /// ثقب اختبار: ترحيل رمز الدولة غير الحاجب
+  /// (resolveStoredCountryCodeInBackground) تطفئه الاختبارات إلا المعنيَّة به —
+  /// فكثير من اختبارات المخزَّن القائمة لا تسجّل خدمة الاتصال، وهو أول ما يلمسه
+  /// الترحيل.
+  @visibleForTesting
+  static bool enableBackgroundCountryCodeMigration = true;
+
+  /// ترحيل رمز الدولة الجاري: النداء المتزامن ينتظر هذا المستقبل نفسه ولا
+  /// يعود قبله، ففحص الصلاحية الذي يليه في مسار الخلفية يرى النتيجة. null = لا
+  /// ترحيل جارٍ.
+  Future<void>? _resolvingCountryCode;
+
   /// macOS: مسح نافذة الإشعارات كل ساعة وإعادة جدولتها عند تغيّر المنطقة
   /// الزمنية؛ بدءه بعد أول جدولة وإيقافه مع المتحكم.
   final PrayerRefillTicker? refillTicker = Platform.isMacOS
@@ -27,6 +39,10 @@ class AdhanController extends GetxController {
 
   @override
   Future<void> onInit() async {
+    // تحميل المستودع أولًا وبلا انتظار: فحص صلاحية الكاش يعتمد على طريقة الحساب،
+    // ولا فحص لها إن لم يكن المستودع محمَّلًا.
+    CountryDefaultsRepository.load();
+    loadMadhabSelection();
     super.onInit();
     if (BGServices.isHeadless) {
       getShared;
@@ -196,25 +212,32 @@ class AdhanController extends GetxController {
     }
   }
 
+  /// يضبط علم الواجهة من المذهب المتوقع (اختيار المستخدم، وإلا افتراض دولته).
+  void _syncIsHanafi() {
+    state.isHanafi = MonthlyPrayerCache.expectedMadhabNow() == Madhab.hanafi;
+  }
+
+  /// يحمّل المذهب المتوقع إلى `state.isHanafi` — المصدر الوحيد
+  /// MonthlyPrayerCache.expectedMadhabNow. يُستدعى عند بدء المتحكم (onInit)
+  /// وقبل كل ملء من المخزَّن (getShared): فلا يُقرأ الحقل بقيمته الافتراضية في
+  /// مسارٍ لم يمرّ بـgetShared (إقلاعٌ بلا موقع تلقائي ثم تفعيله داخل الجلسة).
+  ///
+  /// في الإقلاع البارد يُنداء (onInit) قبل اكتمال تحميل المستودع، فقيمة العلم
+  /// حينها افتراضٌ مؤقت (الشافعي ما لم يكن هناك اختيار يدوي)؛ يُعاد ضبطه بعد
+  /// اكتمال التحميل — يُحمَّل هنا إن لم يكن (idempotent، ولا يرمي) — فلا يظهر
+  /// الشافعي مؤقتًا لمن بلده حنفية.
+  void loadMadhabSelection() {
+    final repository = CountryDefaultsRepository.load();
+    _syncIsHanafi();
+    unawaited(repository.then((_) => _syncIsHanafi()));
+  }
+
   /// يبني معاملات الحساب والمواقيت من `state.coordinates` والإعدادات
   /// المخزَّنة — بلا موقع حي ولا شبكة. تشترك فيه المسار الحي
   /// (initializeAdhanVariables) ومسار المخزَّن (hydratePrayerStateFromStorage).
   Future<void> _buildPrayerState({required String country}) async {
-    if (!state.autoCalculationMethod.value) {
-      state.params = (await state.selectedCountry.value
-          .getCalculationParameters());
-    } else {
-      final method = await getCalculationParametersFromJson(country);
-      if (method != null) {
-        state.params = method.getParameters();
-      } else {
-        // Offline/Localization safe: إذا كان اسم الدولة ليس بالإنجليزية
-        // (فتفشل المطابقة في madhabV2.json)، استخدم params المخزنة من الكاش الشهري.
-        state.params =
-            _readMonthlyCachedParams() ??
-            CalculationMethod.other.getParameters();
-      }
-    }
+    // تحميل المستودع مضمون هنا: _currentCalculationParams تنتظله قبل العودة.
+    state.params = await _currentCalculationParams(autoCountryName: country);
     state.adjustments = OurPrayerAdjustments.fromGetStorage();
     state.params.adjustments = state.adjustments;
 
@@ -223,11 +246,18 @@ class AdhanController extends GetxController {
     //       "ishaAngle or ishaInterval must be defined for the selected calculation method");
     // }
 
+    // المذهب المتوقع — اختيار المستخدم، وإلا افتراض دولته — للمعاملات وعلم
+    // الواجهة معًا، فلا يعرض الواجهة مذهبًا غير الذي حُسب به.
+    final madhab = MonthlyPrayerCache.expectedMadhabNow();
     state.params
-      ..madhab = getMadhab(state.isHanafi)
-      ..highLatitudeRule = await getHighLatitudeRule(
-        state.highLatitudeRuleIndex.value,
+      ..madhab = madhab
+      // تحويل نقي بلا أثر جانبي: فعلُ الواجهة getHighLatitudeRule كان يُستدعى
+      // هنا فيكتب التخزين ويُنبّه الواجهة من داخل مسار الحساب.
+      ..highLatitudeRule = applicableHighLatitudeRule(
+        getHighLatitudeRuleFromIndex(state.highLatitudeRuleIndex.value),
+        state.params,
       );
+    state.isHanafi = madhab == Madhab.hanafi;
 
     state.prayerTimesNow = PrayerTimes(
       state.coordinates,
@@ -240,16 +270,25 @@ class AdhanController extends GetxController {
     await initTimes();
   }
 
-  CalculationParameters? _readMonthlyCachedParams() {
-    try {
-      final raw = MonthlyPrayerCache.dataForMonth(DateTime.now());
-      if (raw == null) return null;
-      final monthly = MonthlyPrayerData.fromJson(raw);
-      return monthly.params;
-    } catch (e) {
-      log('Failed to read monthly cached params: $e', name: 'AdhanController');
-      return null;
+  /// معاملات طريقة الحساب الآن — من المصدر الواحد الذي يفحص به الكاش صلاحيته
+  /// (MonthlyPrayerCache.currentCalculationDefaults): فلا يبقى انتخابان
+  /// للافتتراضات ولا بحثان بالاسم — الوضع التلقائي رمزُ الدولة المخزَّن أولًا ثم
+  /// اسمها كما خُزِّن، واليدوي الدولة المختارة كما كان؛ وما لم يُعرف فالاحتياطي.
+  ///
+  /// تحميل المستودع أولًا (القارئ متزامن ولا يحمّل). وبعدها يُعلَّم الرمز من
+  /// الاسم ([autoCountryName]: المخزَّن في مسار المخزَّن، أو الحيّ في المسار
+  /// الحي) إن كان غائبًا (بلا شبكة) في الوضع التلقائي، فيلحق الموقع القديم
+  /// بالمسار بالرمز قبل القراءة.
+  Future<CalculationParameters> _currentCalculationParams({
+    required String autoCountryName,
+  }) async {
+    await CountryDefaultsRepository.load();
+    if (state.autoCalculationMethod.value) {
+      await learnStoredCountryCode(autoCountryName);
     }
+    return MonthlyPrayerCache.currentCalculationDefaults()
+        .method
+        .getParameters();
   }
 
   /// هل الحالة جاهزة لليوم الحالي؟ أي أن المواقيت محمّلة ومحسوبة لتاريخ اليوم.
@@ -279,6 +318,17 @@ class AdhanController extends GetxController {
 
   Future<bool> _hydrateFromStorage() async {
     if (isPrayerStateReadyForToday) return true;
+    return _recomputeFromStored();
+  }
+
+  /// جسم الملء من المخزَّن بلا فحص الجاهزية: يملأ الحالة من الموقع والإعدادات
+  /// المخزَّنة وحدها. يُستعمل أيضاً لإعادة الحساب حين يتغيّر ما تعتمد عليه
+  /// المعاملات (المذهب أو الطريقة أو القاعدة أو رمز الدولة) والموقع غير نشط.
+  /// بعد بناء الحالة وقبل قراءة المواقيت منه يُحدَّث الكاش الشهري على الموقع
+  /// المخزَّن (updateMonthlyDataInBackground): يُعاد بناء ما صار غير صالح من
+  /// الشهر الجاري والتالي بعد تغيير المذهب أو الطريقة أو القاعدة، ويُعاد بناء
+  /// الكاش القديم مرةً عند الإقلاع، والكاش الصالح لا يُعاد كتابته.
+  Future<bool> _recomputeFromStored() async {
     final stored = PrayerCacheManager.getStoredLocation();
     if (stored == null) {
       log(
@@ -292,6 +342,8 @@ class AdhanController extends GetxController {
       state.coordinates = Coordinates(stored.latitude, stored.longitude);
       state.dateComponents = DateComponents.from(state.now);
       await _buildPrayerState(country: PrayerCacheManager.getStoredCountry());
+      // الكاش الشهري يُحدَّث على الموقع المخزَّن قبل قراءة المواقيت منه.
+      await updateMonthlyDataInBackground();
       await _finalizePrayerTimeInitialization();
       log('Prayer state filled from stored location', name: 'AdhanController');
       return true;
@@ -312,6 +364,9 @@ class AdhanController extends GetxController {
     bool forceUpdate = false,
   }) async {
     try {
+      // ضمان تحميل المستودع قبل فحص صلاحية أي كاش (يعتمد على طريقة الحساب).
+      await CountryDefaultsRepository.load();
+
       final controller = ConnectionController.instance;
 
       // تعيين حالة التحميل إلى true
@@ -337,12 +392,16 @@ class AdhanController extends GetxController {
           name: 'AdhanController',
         );
 
-        // 1) جرّب الكاش الشهري (حتى لو لم نتحقق من صلاحيته عبر isMonthlyDataValid).
-        if (await _loadFromMonthlyCache()) {
+        // 1) جرّب الكاش الشهري بفحص معاملاته (المذهب وطريقة الحساب وقاعدة خطوط
+        // العرض): ما لا يجتاز الفحص يُرفض ويُمحى — مواقيت اليوم تُبنى محليًا
+        // بالمذهب المتوقع أصلًا، لكن مواقيت التواريخ المختارة تُقرأ من هذا
+        // الكاش بلا فحص، فبمحه تُحسب هذه عند الطلب بالمذهب المتوقع لا القديم.
+        if (await _loadFromMonthlyCache(requireValidParams: true)) {
           return;
         }
 
-        // 2) جرّب الكاش اليومي حتى لو كان غير صالح (أفضل من لا شيء عند عدم توفر الشهري).
+        // 2) جرّب الكاش اليومي (أفضل من لا شيء عند عدم توفر الشهري)؛ ومعاملاتُه
+        //    يفحصها fromJson: ما خالف المذهب أو الطريقة أو قاعدة العرض يُرفض.
         final cachedData = PrayerCacheManager.getCachedPrayerData();
         if (cachedData != null && state.fromJson(cachedData)) {
           await _finalizePrayerTimeInitialization();
@@ -396,6 +455,16 @@ class AdhanController extends GetxController {
         await _fetchAndCalculatePrayerTimes(newLocation ?? currentLocation);
         await _saveToMonthlyCache(newLocation ?? currentLocation);
         await _finalizePrayerTimeInitialization();
+      } else if (forceUpdate) {
+        // غير النشطين = شريحة الطريقة اليدوية: تعديل الدقائق ومنتقي الدول ومسح
+        // الكاش تستدعي بـforceUpdate، فيُعاد الحساب من الموقع المخزَّن دون جلب.
+        // بلا موقع مخزَّن لا شيء يُحسب: يُسقط العلم هنا فقط؛ وعند النجاح يُسقطه
+        // _finalizePrayerTimeInitialization وينبّه init_athan.
+        final recalculated = await _recomputeFromStored();
+        if (!recalculated) {
+          state.isLoadingPrayerData.value = false;
+          update(['loading_state']);
+        }
       } else {
         // إيقاف حالة التحميل إذا لم يكن الموقع نشطاً
         state.isLoadingPrayerData.value = false;
@@ -463,6 +532,10 @@ class AdhanController extends GetxController {
     // إعادة بناء الإشعار الدائم بعد جهوزية الأوقات (تغيّر موقع/طريقة/تعديل)
     unawaited(PrayerCountdownNotificationService.instance.refresh());
 
+    // ترحيل رمز الدولة للموقع القديم (حُفظ بلا رمز) بعد أول عرض للمواقيت:
+    // غير حاجب، ولا يُنفَّذ دون اتصال، ولا يرمي.
+    unawaited(resolveStoredCountryCodeInBackground());
+
     // تحديث الـ widget بعد تهيئة أوقات الصلاة مباشرة
     // Update widget immediately after prayer times initialization
     if (Platform.isIOS || Platform.isAndroid || Platform.isMacOS) {
@@ -478,12 +551,33 @@ class AdhanController extends GetxController {
 
   /// تحميل البيانات من التخزين الشهري
   /// Load data from monthly cache
-  Future<bool> _loadFromMonthlyCache() async {
+  ///
+  /// [requireValidParams]: يُفعَّل حيث يُحمَّل الكاش بلا فحص صلاحيته الكامل
+  /// (الفرع غير المتصل) — يرفض ما لا يجتاز فحص المعاملات (المذهب المتوقع
+  /// وطريقة الحساب وقاعدة خطوط العرض)، وعند الرفض يُمحى الكاش الشهري كله
+  /// (كل الأشهر — لا الشهر المرفوض وحده) ولا يُترك في مكانه.
+  Future<bool> _loadFromMonthlyCache({bool requireValidParams = false}) async {
     try {
       final today = DateTime.now();
       final todayPrayerTimes = MonthlyPrayerCache.getPrayerTimesForDate(today);
 
       if (todayPrayerTimes != null) {
+        if (requireValidParams) {
+          final storedData = MonthlyPrayerCache.dataForMonth(today);
+          final storedParams = storedData == null
+              ? null
+              : MonthlyPrayerData.fromJson(storedData).params;
+          if (storedParams == null ||
+              !MonthlyPrayerCache._areParamsValid(storedParams)) {
+            log(
+              'Monthly cache rejected: calculation params mismatch — clearing it',
+              name: 'AdhanController',
+            );
+            MonthlyPrayerCache.clearMonthlyCache();
+            return false;
+          }
+        }
+
         // تحويل بيانات اليوم إلى البيانات المطلوبة للحالة
         await _convertDayPrayerTimesToState(todayPrayerTimes);
         // تحديث مبكر للواجهة لعرض الأوقات المخزّنة قبل أي حسابات إضافية
@@ -536,6 +630,9 @@ class AdhanController extends GetxController {
   /// Try to use cached data in case of error
   Future<void> _tryUseCachedData() async {
     try {
+      // ضمان تحميل المستودع قبل فحص صلاحية أي كاش (يعتمد على طريقة الحساب).
+      await CountryDefaultsRepository.load();
+
       // محاولة النظام الشهري أولاً
       final currentLocation = PrayerCacheManager.getStoredLocation();
       if (currentLocation != null &&
@@ -580,14 +677,17 @@ class AdhanController extends GetxController {
       return state.countries;
     }
 
-    final jsonString = await rootBundle.loadString('assets/json/madhabV2.json');
-    final jsonData = jsonDecode(jsonString) as List<dynamic>;
+    await CountryDefaultsRepository.load();
+    if (!CountryDefaultsRepository.isLoaded) {
+      // مسار الخطأ كما كان قبل المستودع: قائمة فارغة بلا تفسير تُخفي السبب.
+      throw StateError('country defaults asset unavailable');
+    }
+    final List<CountryDefaults> all = CountryDefaultsRepository.all;
 
     final countriesSet = <String>{};
-    for (final rawItem in jsonData) {
-      if (rawItem is! Map) continue;
-      final country = (rawItem['country'] as String?)?.trim();
-      if (country == null || country.isEmpty) continue;
+    for (final entry in all) {
+      final country = entry.name.trim();
+      if (country.isEmpty) continue;
       countriesSet.add(country);
     }
 
@@ -715,11 +815,19 @@ class AdhanController extends GetxController {
     try {
       if (!GeneralController.instance.state.activeLocation.value) return;
 
-      // أولاً: محاولة الحصول على البيانات من التخزين الشهري
-      // First: Try to get data from monthly cache
-      final cachedDayData = MonthlyPrayerCache.getPrayerTimesForDate(
-        selectedDate,
-      );
+      // أولاً: الكاش الشهري — إن كان صالحًا (الموقع المخزَّن ولقطة الإعدادات
+      // ومعاملات الحساب، ومنها قاعدة خطوط العرض): الشهر الجاري وحده يُعاد
+      // توليده عند تغيّر المعاملات، فكانت تواريخ شهر آخر تُعرض بالقديمة.
+      // First: Try to get data from monthly cache, only while it is valid
+      final cacheLocation = PrayerCacheManager.getStoredLocation();
+      final DayPrayerTimes? cachedDayData =
+          cacheLocation != null &&
+              MonthlyPrayerCache.isMonthlyDataValid(
+                currentLocation: cacheLocation,
+                date: selectedDate,
+              )
+          ? MonthlyPrayerCache.getPrayerTimesForDate(selectedDate)
+          : null;
       if (cachedDayData != null) {
         log(
           'Using monthly cached data for selected date',
@@ -795,28 +903,23 @@ class AdhanController extends GetxController {
     state.coordinates = Coordinates(pos.latitude, pos.longitude);
     state.dateComponents = DateComponents.from(selectedDate);
 
-    if (!state.autoCalculationMethod.value) {
-      state.params = (await state.selectedCountry.value
-          .getCalculationParameters());
-    } else {
-      final method = await getCalculationParametersFromJson(
-        Location.instance.country,
-      );
-      if (method != null) {
-        state.params = method.getParameters();
-      } else {
-        state.params =
-            _readMonthlyCachedParams() ??
-            CalculationMethod.other.getParameters();
-      }
-    }
+    state.params = await _currentCalculationParams(
+      autoCountryName: Location.instance.country,
+    );
     state.adjustments = OurPrayerAdjustments.fromGetStorage();
     state.params.adjustments = state.adjustments;
+    // المذهب المتوقع — اختيار المستخدم، وإلا افتراض دولته — للمعاملات وعلم
+    // الواجهة معًا (المستودع محمَّل: _currentCalculationParams تنتظله).
+    final madhab = MonthlyPrayerCache.expectedMadhabNow();
     state.params
-      ..madhab = getMadhab(state.isHanafi)
-      ..highLatitudeRule = await getHighLatitudeRule(
-        state.highLatitudeRuleIndex.value,
+      ..madhab = madhab
+      // تحويل نقي بلا أثر جانبي: فعلُ الواجهة getHighLatitudeRule كان يُستدعى
+      // هنا فيكتب التخزين ويُنبّه الواجهة من داخل مسار الحساب.
+      ..highLatitudeRule = applicableHighLatitudeRule(
+        getHighLatitudeRuleFromIndex(state.highLatitudeRuleIndex.value),
+        state.params,
       );
+    state.isHanafi = madhab == Madhab.hanafi;
 
     state.selectedDatePrayerTimes = PrayerTimes(
       state.coordinates,
@@ -871,13 +974,30 @@ class AdhanController extends GetxController {
     await calculatePrayerTimesForDate(newDate);
   }
 
-  /// تحديث البيانات الشهرية في الخلفية
-  /// Update monthly data in background
+  /// تحديث الكاش الشهري على الموقع المخزَّن — للنشط وغير النشط ما دام موقعٌ
+  /// مخزَّن: يُعاد بناء الشهر الجاري ثم الشهر التالي إن لم يكونا صالحين (الموقع
+  /// ولقطة الإعدادات والمعاملات)، ولا يُكتب شيءٌ إن كانا صالحين. حارس: تُكتب
+  /// الأشهر بمعاملات الحالة الحالية، فلا تُكتب إلا إذا طابقت الإعدادات المتوقعة
+  /// الآن (المذهب والطريقة والقاعدة) — وإلا فالحالة لم تُعَد بناءها بعد (والإعادة
+  /// تسبق الكتابة في _recomputeFromStored) ويُكتفى بتسجيل سطر.
+  /// Update the monthly cache on the stored location — active or not, and only
+  /// when the state params match the settings expected now.
   Future<void> updateMonthlyDataInBackground() async {
     try {
+      // ضمان تحميل المستودع قبل فحص صلاحية الكاش (يعتمد على طريقة الحساب).
+      await CountryDefaultsRepository.load();
+
       final currentLocation = PrayerCacheManager.getStoredLocation();
-      if (currentLocation != null &&
-          GeneralController.instance.state.activeLocation.value) {
+      if (currentLocation != null) {
+        // الحارس: معاملات الحالة لا تطابق الإعدادات المتوقعة الآن — الحالة
+        // قديمة ولم تُعَد بناءها، فلا تُكتب الأشهر بحسابٍ لا يريده المستخدم.
+        if (!MonthlyPrayerCache._areParamsValid(state.params)) {
+          log(
+            'Monthly data not updated: state params mismatch current settings',
+            name: 'AdhanController',
+          );
+          return;
+        }
         log(
           'Updating monthly prayer data in background',
           name: 'AdhanController',
@@ -919,6 +1039,9 @@ class AdhanController extends GetxController {
   /// Check and clean old data
   Future<void> cleanupOldData() async {
     try {
+      // ضمان تحميل المستودع قبل فحص صلاحية الكاش (يعتمد على طريقة الحساب).
+      await CountryDefaultsRepository.load();
+
       // تنظيف البيانات اليومية القديمة إذا كان لدينا بيانات شهرية صالحة
       final currentLocation = PrayerCacheManager.getStoredLocation();
       if (currentLocation != null &&

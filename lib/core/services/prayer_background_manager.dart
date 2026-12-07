@@ -11,6 +11,7 @@ import '/core/services/notifications_helper.dart';
 import '/core/services/prayer_countdown_notification_service.dart';
 import '/core/utils/constants/shared_preferences_constants.dart';
 import '/core/widgets/home_widget/home_widget.dart';
+import '../../presentation/prayers/data/country_defaults/country_defaults_repository.dart';
 import '../../presentation/prayers/domain/adhan_window_policy.dart';
 import '../../presentation/prayers/prayers.dart';
 
@@ -19,11 +20,39 @@ import '../../presentation/prayers/prayers.dart';
 class PrayerBackgroundManager {
   static const String _tag = 'PrayerBackgroundManager';
 
+  /// هل يوجد كاش صالح يغني عن التحديث في هذه المهمة؟ الشهري أولًا وإلا اليومي.
+  /// فاصل نقي: تخزين فقط بلا موقع حي ولا متحكمات، يُفحص وحده في الاختبارات.
+  /// Does a valid cache (monthly first, else daily) spare an update here?
+  static bool hasValidPrayerCache({required LatLng currentLocation}) {
+    // التحقق من صلاحية التخزين الشهري أولاً
+    // Check monthly cache validity first
+    final isMonthlyValid = MonthlyPrayerCache.isMonthlyDataValid(
+      currentLocation: currentLocation,
+    );
+
+    // التحقق من صلاحية التخزين اليومي
+    // Check daily cache validity: date and location alone are not enough —
+    // the cached params (madhab, method, high-latitude rule) must match the
+    // settings now, or times computed with old settings linger.
+    final bool isDailyValid;
+    if (PrayerCacheManager.isCacheValid(currentLocation: currentLocation)) {
+      isDailyValid = MonthlyPrayerCache.dailyCacheMatchesCurrentParams();
+    } else {
+      isDailyValid = false;
+    }
+
+    return isMonthlyValid || isDailyValid;
+  }
+
   /// التحقق من أوقات الصلاة وتحديثها إذا لزم الأمر
   /// Check prayer times and update if necessary
   static Future<bool> checkAndUpdatePrayerTimes() async {
     try {
       log('Starting prayer times check...', name: _tag);
+
+      // ضمان تحميل المستودع أولًا — قبل العوائد المبكرة أدناه: فحص صلاحية الكاش
+      // يعتمد على طريقة الحساب، ولا فحص لها إن لم يكن المستودع محمَّلًا.
+      await CountryDefaultsRepository.load();
 
       // الجوال وتحديد الموقع معطّل: لا موقع حي (لا طلب إذن ولا تتبّع، ولا
       // تنتقل مواقيت مَن أطفأه إلى موقعه الحي عند السفر). المهمة الدورية
@@ -61,6 +90,10 @@ class PrayerBackgroundManager {
             Location.instance.updateLocation(
               city: address.city,
               country: address.country,
+              // سجل قديم بلا رمز (null) لا يمحو رمزًا صحيحًا معروفًا.
+              countryCode: address.countryCode.isNotEmpty
+                  ? address.countryCode
+                  : null,
               position: knownPosition,
             );
             resolvedCountry = true;
@@ -70,19 +103,17 @@ class PrayerBackgroundManager {
         }
       }
 
-      // التحقق من صحة التخزين الشهري أولاً
-      // Check monthly cache validity first
-      final isMonthlyValid = MonthlyPrayerCache.isMonthlyDataValid(
+      // ترحيل رمز الدولة للموقع القديم (حُفظ بلا رمز) قبل فحص صلاحية الكاش لا
+      // بعده: كي يرى الفحص الرمزَ الجديد فيعيد الحساب والجدولة في الاحتياج نفسه
+      // إن تغيّرت الطريقة.
+      await AdhanController.instance.resolveStoredCountryCodeInBackground();
+
+      // فحص الصلاحية (الشهري أولًا وإلا اليومي) في فاصل نقي يشاركه الاختبار.
+      final hasValidCache = hasValidPrayerCache(
         currentLocation: currentLocation,
       );
 
-      // التحقق من صحة التخزين اليومي
-      // Check daily cache validity
-      final isDailyValid = PrayerCacheManager.isCacheValid(
-        currentLocation: currentLocation,
-      );
-
-      if ((isMonthlyValid || isDailyValid) &&
+      if (hasValidCache &&
           !(resolvedCountry &&
               AdhanController.instance.state.autoCalculationMethod.value)) {
         log('Prayer times cache is valid, no update needed', name: _tag);
@@ -142,6 +173,9 @@ class PrayerBackgroundManager {
   }) async {
     try {
       log('Executing daily tasks...', name: _tag);
+
+      // ضمان تحميل المستودع قبل أي فحص صلاحية كاش في المهام أدناه.
+      await CountryDefaultsRepository.load();
 
       // تحديث أوقات الصلاة
       // Update prayer times

@@ -31,17 +31,19 @@ class AdhanState {
   RxString ishaTime = ''.obs;
   RxString lastThirdTime = ''.obs;
   RxString midnightTime = ''.obs;
-  bool isHanafi = true;
+  // true = المذهب الفعلي حنفي (اختيار المستخدم إن اختار، وإلا افتراض دولته)،
+  // false = الشافعي. المصدر الوحيد: MonthlyPrayerCache.expectedMadhabNow.
+  bool isHanafi = false;
   RxInt highLatitudeRuleIndex = 0.obs;
+  // الأعلام الثلاثة تتبع الفهرس (syncHighLatitudeRuleFlags): قيمتها الابتدائية
+  // متسقة مع الفهرس 0 = وسط الليل وحده.
   RxBool twilightAngle = false.obs;
   RxBool middleOfTheNight = true.obs;
-  RxBool seventhOfTheNight = true.obs;
+  RxBool seventhOfTheNight = false.obs;
   PrayerTimes? prayerTimesNow;
   RxBool autoCalculationMethod = true.obs;
-  RxString calculationMethodString = 'أم القرى'.obs;
   RxString selectedCountry = 'Saudi Arabia'.obs;
   List<String> countries = [];
-  late final HighLatitudeRule highLatitudeRule;
   RxInt adjustmentIndex = RxInt(0);
   OurPrayerAdjustments adjustments = OurPrayerAdjustments();
   IqamaOffsets iqamaOffsets = IqamaOffsets();

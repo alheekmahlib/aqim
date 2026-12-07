@@ -5,6 +5,15 @@ class PickCalculationMethod extends StatelessWidget {
 
   final adhanCtrl = AdhanController.instance;
 
+  /// الاسم المعروض للدولة المختارة: ترجمة مدخلها إن وُجدت وإلا اسمها الإنجليزي
+  /// من الملف — فلا مفتاح خام؛ والقيمة الرمزية ('YE') والاسم القديم ('United
+  /// States') يحلّان إلى مدخلهما (ترحيل بالقراءة)، وما لا يحلّ يُعرض كما خُزِّن.
+  String get _selectedCountryDisplayName {
+    final selected = adhanCtrl.state.selectedCountry.value;
+    final entry = CountryDefaultsRepository.resolveSelected(selected);
+    return entry == null ? selected : countryDisplayName(entry);
+  }
+
   @override
   Widget build(BuildContext context) {
     final countryFuture =
@@ -17,7 +26,7 @@ class PickCalculationMethod extends StatelessWidget {
               () => Semantics(
                 button: true,
                 enabled: true,
-                label: adhanCtrl.state.selectedCountry.value,
+                label: _selectedCountryDisplayName,
                 child: ContainerButtonWidget(
                   onPressed: () => customBottomSheet(
                     textTitle: 'selectCountry'.tr,
@@ -39,7 +48,7 @@ class PickCalculationMethod extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        adhanCtrl.state.selectedCountry.value,
+                        _selectedCountryDisplayName,
                         style: TextStyle(
                           color: context.theme.colorScheme.inversePrimary
                               .withValues(alpha: .7),

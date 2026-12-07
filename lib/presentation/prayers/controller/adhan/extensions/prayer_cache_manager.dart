@@ -194,6 +194,25 @@ class PrayerCacheManager {
     return '';
   }
 
+  /// رمز الدولة (ISO-3166 alpha-2) المخزَّن مع الموقع، مقصوصًا مكبَّرًا ('YE')؛
+  /// '' للموقع القديم بلا رمز أو إن لم يوجد موقع مخزَّن. الرمز مصدر اختيار طريقة
+  /// الحساب، والاسم للعرض وللترحيل.
+  static String getStoredCountryCode() {
+    try {
+      final storedLocation = _storage.read(CURRENT_LOCATION);
+      if (storedLocation is Map &&
+          storedLocation[Location.countryCodeKey] != null) {
+        return storedLocation[Location.countryCodeKey]
+            .toString()
+            .trim()
+            .toUpperCase();
+      }
+    } catch (e) {
+      log('Error getting stored country code: $e', name: _tag);
+    }
+    return '';
+  }
+
   /// إحصائيات التخزين المؤقت
   /// Cache statistics
   static Map<String, dynamic> getCacheStats() {

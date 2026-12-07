@@ -166,6 +166,8 @@ class LocationHelper {
       Location().updateLocation(
         city: moved ? '' : Location.instance.city,
         country: moved ? '' : Location.instance.country,
+        // الحركة الكبيرة تفرّغ رمز الدولة كما تفرّغ الاسمين؛ وإلا يبقى آخر رمز.
+        countryCode: moved ? '' : null,
         position: currentPosition,
       );
       try {
@@ -194,6 +196,8 @@ class LocationHelper {
     Location().updateLocation(
       city: result.city,
       country: result.country,
+      // سجل قديم بلا رمز (null) لا يمحو رمزًا صحيحًا معروفًا.
+      countryCode: result.countryCode.isNotEmpty ? result.countryCode : null,
       position: position,
     );
   }

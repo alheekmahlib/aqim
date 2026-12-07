@@ -365,11 +365,17 @@ class HuaweiLocationHelper {
           address['village'] ??
           'غير معروف';
       final country = address['country'] ?? 'غير معروف';
+      // رمز الدولة (ISO-3166 alpha-2) إن أعاده العنوان؛ والاسم بلغة التطبيق
+      // يبقى كما هو. موضع مختار حديثًا بلا رمز يفرّغ الرمز فلا يبقى رمز
+      // الموضع السابق.
+      final String countryCode =
+          ((address['country_code'] as String?) ?? '').trim().toUpperCase();
 
       // Update location
       Location().updateLocation(
         city: cityName,
         country: country,
+        countryCode: countryCode,
         position: position,
       );
 
@@ -391,7 +397,13 @@ class HuaweiLocationHelper {
     double lon, {
     String? languageCode,
   }) async {
-    final dio = Dio();
+    // مهلتان (الاتصال والاستلام) كي لا يعلق اختيار الموقع من الخريطة بلا نهاية.
+    final dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
+      ),
+    );
 
     final resolvedLanguage = (languageCode?.trim().isNotEmpty ?? false)
         ? languageCode!.trim()
@@ -404,6 +416,7 @@ class HuaweiLocationHelper {
           'format': 'json',
           'lat': lat,
           'lon': lon,
+          'addressdetails': '1',
           'accept-language': resolvedLanguage,
         },
         options: Options(

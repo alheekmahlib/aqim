@@ -26,9 +26,14 @@ class CityPrayerTimesService {
   Future<CityPrayerTimesResult> getForCity(
     SavedCity city, {
     DateTime? date,
+    String? timeZoneId,
   }) async {
-    final String timeZoneId = await _resolveTimeZoneId(city: city, date: date);
-    final tz.Location cityLocation = _safeGetLocation(timeZoneId);
+    final String resolvedTimeZoneId = await _effectiveTimeZoneId(
+      city,
+      date: date,
+      timeZoneId: timeZoneId,
+    );
+    final tz.Location cityLocation = _safeGetLocation(resolvedTimeZoneId);
 
     final DateTime instant = date ?? DateTime.now();
     final tz.TZDateTime cityNow = tz.TZDateTime.from(instant, cityLocation);
@@ -86,7 +91,7 @@ class CityPrayerTimesService {
 
     return CityPrayerTimesResult(
       day: dayKey,
-      timeZoneId: timeZoneId,
+      timeZoneId: resolvedTimeZoneId,
       prayerTimes: prayerTimes,
       sunnahTimes: sunnahTimes,
       params: params,
@@ -101,6 +106,18 @@ class CityPrayerTimesService {
     } catch (_) {
       return tz.local;
     }
+  }
+
+  /// منطقة زمنية ممرَّرة غير فارغة تُستخدم مباشرة بدل طلب open-meteo الشبكي
+  /// (فُتحة اختبار بلا شبكة)؛ وإلا تُحلّ كما كان.
+  Future<String> _effectiveTimeZoneId(
+    SavedCity city, {
+    DateTime? date,
+    String? timeZoneId,
+  }) async {
+    final provided = timeZoneId?.trim();
+    if (provided != null && provided.isNotEmpty) return provided;
+    return _resolveTimeZoneId(city: city, date: date);
   }
 
   Future<String> _resolveTimeZoneId({
@@ -170,24 +187,34 @@ class CityPrayerTimesService {
         : city.countryDisplay.trim();
 
     try {
-      return await countryName.getCalculationParameters();
+      // الرمز أولًا ثم الاسم، وإلا الاحتياطي — سياسة الاحتياطي في مكان واحد.
+      return await CountryDefaultsRepository.parametersFor(
+        code: city.countryCode,
+        name: countryName,
+      );
     } catch (_) {
-      return CalculationMethod.other.getParameters();
+      return CountryDefaultsRepository.fallback.method.getParameters();
     }
   }
 
+  /// المذهب والقاعدة والتعديلات من مصادر التخزين لا من حالة المتحكم: حقل params
+  /// فيها late ولا يُسند إلا في مواضع الحساب، فمن لا موقع مخزَّن له ولا إذن موقع
+  /// كانت تصل به LateInitializationError في كل بحث عن مدينة.
   void _applyUserSettings(CalculationParameters params) {
-    final userState = AdhanController.instance.state;
+    final adjustments = OurPrayerAdjustments.fromGetStorage();
 
-    params.madhab = userState.isHanafi ? Madhab.hanafi : Madhab.shafi;
-    params.highLatitudeRule = userState.params.highLatitudeRule;
+    params.madhab = MonthlyPrayerCache.expectedMadhabNow();
+    params.highLatitudeRule = applicableHighLatitudeRule(
+      MonthlyPrayerCache.expectedHighLatitudeRuleNow(),
+      params,
+    );
 
-    params.adjustments.fajr = userState.adjustments.fajr;
-    params.adjustments.sunrise = userState.adjustments.sunrise;
-    params.adjustments.dhuhr = userState.adjustments.dhuhr;
-    params.adjustments.asr = userState.adjustments.asr;
-    params.adjustments.maghrib = userState.adjustments.maghrib;
-    params.adjustments.isha = userState.adjustments.isha;
+    params.adjustments.fajr = adjustments.fajr;
+    params.adjustments.sunrise = adjustments.sunrise;
+    params.adjustments.dhuhr = adjustments.dhuhr;
+    params.adjustments.asr = adjustments.asr;
+    params.adjustments.maghrib = adjustments.maghrib;
+    params.adjustments.isha = adjustments.isha;
   }
 
   List<Map<String, dynamic>> _buildPrayerList({

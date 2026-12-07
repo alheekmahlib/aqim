@@ -751,8 +751,9 @@ extension AdhanGetters on AdhanController {
   }
 
   void get getShared {
-    state.isHanafi = state.box.read(SHAFI) ?? true;
+    loadMadhabSelection();
     state.highLatitudeRuleIndex.value = state.box.read(HIGH_LATITUDE_RULE) ?? 0;
+    syncHighLatitudeRuleFlags(state.highLatitudeRuleIndex.value);
     state.autoCalculationMethod.value =
         state.box.read(AUTO_CALCULATION) ?? true;
     state.selectedCountry.value =
@@ -790,44 +791,69 @@ extension AdhanGetters on AdhanController {
     return nextIsha.difference(state.now);
   }
 
-  Madhab getMadhab(bool madhab) {
-    if (madhab) {
-      return Madhab.shafi;
-    } else {
-      return Madhab.hanafi;
-    }
+  /// يضبط أعلام قاعدة خطوط العرض الثلاثة في الواجهة حسب الفهرس 0/1/2 (وسط
+  /// الليل، سُبع الليل، زاوية الشفق). متزامنة، بلا كتابة تخزين ولا تنبّه؛ وما
+  /// خرج عن 0/1/2 يُعامَل كالافتراضي 0 كالتحويل في getHighLatitudeRuleFromIndex.
+  /// المصدر الواحد للأعلام: تفصلها عن الفهرس فعلُ الواجهة getHighLatitudeRule
+  /// وقراءةُ الفهرس المخزَّن في getShared.
+  void syncHighLatitudeRuleFlags(int index) {
+    final rule = index == 1 || index == 2 ? index : 0;
+    state.middleOfTheNight.value = rule == 0;
+    state.seventhOfTheNight.value = rule == 1;
+    state.twilightAngle.value = rule == 2;
   }
 
+  /// فعل الواجهة: اختيار قاعدة خطوط العرض (0 وسط الليل، 1 سُبع الليل، 2 زاوية
+  /// الشفق) — يحفظ الاختيار، ويُنبّه شيت الإعدادات، ويُطبّقه فورًا على مواقيت
+  /// الشاشة والكاش والإشعارات المجدولة.
   Future<HighLatitudeRule> getHighLatitudeRule(int index) async {
-    // إذا كانت الحالة المطلوبة مفعلة بالفعل، لا نفعل شيئًا
-    if (index == 0) {
-      state.middleOfTheNight.value = true;
-      state.seventhOfTheNight.value = false;
-      state.twilightAngle.value = false;
-      state.box.write(HIGH_LATITUDE_RULE, 0);
-      log('HighLatitudeRule set to middleOfTheNight', name: 'AdhanGetters');
-    } else if (index == 1) {
-      state.middleOfTheNight.value = false;
-      state.seventhOfTheNight.value = true;
-      state.twilightAngle.value = false;
-      state.box.write(HIGH_LATITUDE_RULE, 1);
-      log('HighLatitudeRule set to seventhOfTheNight', name: 'AdhanGetters');
-    } else if (index == 2) {
-      state.middleOfTheNight.value = false;
-      state.seventhOfTheNight.value = false;
-      state.twilightAngle.value = true;
-      state.box.write(HIGH_LATITUDE_RULE, 2);
-      log('HighLatitudeRule set to twilightAngle', name: 'AdhanGetters');
-    } else {
+    // فهرس لا يقابل قاعدةً: لا تغيير ولا تنبّه — تُعاد القيمة الافتراضية.
+    if (index < 0 || index > 2) {
       log('No change in HighLatitudeRule', name: 'AdhanGetters');
       return getHighLatitudeRuleFromIndex(
         index,
       ); // نرجع القيمة الحالية دون تغيير
     }
+    // وتكرار الفهرس نفسه ليس تخطيًّا: العمل idempotent فيُعاد كاملًا.
+    syncHighLatitudeRuleFlags(index);
+    state.box.write(HIGH_LATITUDE_RULE, index);
+    log(
+      'HighLatitudeRule set to index $index (${getHighLatitudeRuleFromIndex(index)})',
+      name: 'AdhanGetters',
+    );
     state.highLatitudeRuleIndex.value = index;
     // إشعار GetBuilder(id: 'init_athan') في شيت الإعدادات — بدونه لا تتحدث
     // المفاتيح حتى إغلاق الشيت وفتحه من جديد.
     update(['init_athan']);
+    // تطبيق القاعدة فورًا — كان الاختيار يغيّر الأعلام والتخزين فقط، فتبقى
+    // الشاشة والكاش والإشعارات المجدولة بالقاعدة القديمة حتى إقلاع لاحق.
+    state.isLoadingPrayerData.value = true;
+    try {
+      final bool recalculated;
+      if (GeneralController.instance.state.activeLocation.value) {
+        await initializeStoredAdhan(forceUpdate: true);
+        recalculated = true;
+      } else {
+        // الموقع غير نشط: يعيد initializeStoredAdhan(forceUpdate) الحساب من
+        // المخزَّن لكنه لا يُبدي نتيجته — النداء المباشر ليعرف المعالج النجاح
+        // فيعيد الجدولة.
+        recalculated = await _recomputeFromStored();
+        if (!recalculated) {
+          // لا موقع مخزَّن: لا شيء يُحسب، فلا يبقى مؤشر التحميل دائرًا.
+          state.isLoadingPrayerData.value = false;
+          update(['loading_state']);
+        }
+      }
+      // تغيّر القاعدة يغيّر أوقات الفجر والعشاء: تُعاد جدولة الإشعارات كما بعد
+      // منتقي الدول، وإلا بقيت بالقاعدة القديمة حتى إقلاع لاحق.
+      if (recalculated) {
+        await PrayersNotificationsCtrl.instance.reschedulePrayers();
+      }
+    } finally {
+      // كل مسار — نجح أو فشل أو رمى — يُسقط علم التحميل ويعيد بناء الأب.
+      state.isLoadingPrayerData.value = false;
+      update(['init_athan', 'loading_state']);
+    }
     return getHighLatitudeRuleFromIndex(index);
   }
 
