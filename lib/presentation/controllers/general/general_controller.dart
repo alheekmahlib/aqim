@@ -53,6 +53,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       Location.instance.restoreFromStorage();
       await initLocation(isOpenSettings: false, refreshUI: false);
     }
+    fillPrayerTimesFromStoredAtStartup(locationActive: locationActive);
 
     if (Platform.isIOS || Platform.isAndroid) {
       await syncPrayerBackgroundRegistration();
@@ -73,6 +74,18 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     // HijriWidgetConfig.onHijriWidgetClicked();
 
     super.onInit();
+  }
+
+  /// من أطفأ تحديد الموقع وعنده موقع مخزَّن: تُملأ مواقيته من المخزَّن عند
+  /// الفتح بلا موقع حي ولا شبكة (initializeStoredAdhan بلا forceUpdate) — بلا
+  /// انتظار كي لا يُعطّل عن بقية دورة الحياة، وبلا استعادة الموقع إلى المفرد.
+  /// قرارُ الإقلاع وفعله في دالة واحدة يفصلها onInit عن دورته الثقيلة فتُختبر
+  /// وحدها: النشط مساره initLocation، وغير النشط بلا موقع مخزَّن لا شيء يُملأ.
+  void fillPrayerTimesFromStoredAtStartup({required bool locationActive}) {
+    if (locationActive || PrayerCacheManager.getStoredLocation() == null) {
+      return;
+    }
+    unawaited(AdhanController.instance.initializeStoredAdhan());
   }
 
   @override
@@ -467,6 +480,12 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       state.activeLocation.value = false;
       state.box.write(ACTIVE_LOCATION, false);
       Get.forceAppUpdate();
+      // أُطفئ الموقع والحالة غير جاهزة (تهيئة النشط لم تكتمل مثلًا): يُملأ من
+      // المخزَّن لمن عنده موقع مخزَّن، ومن لا موقع له يرى شاشة التفعيل — فلا
+      // تبقى loading أبدًا (كما كان يرى الشاشة قبل قرار 6/12).
+      if (!AdhanController.instance.isPrayerStateReadyForToday) {
+        fillPrayerTimesFromStoredAtStartup(locationActive: false);
+      }
     }
   }
 

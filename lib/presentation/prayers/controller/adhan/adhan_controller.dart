@@ -268,6 +268,8 @@ class AdhanController extends GetxController {
     state.prayerTimes = state.prayerTimesNow;
     // update();
     await initTimes();
+    // بُنيت حالات المواقيت (من المخزَّن أو من الموقع الحي): لا فشلَ يُذكر.
+    _fillFromStoredFailed = false;
   }
 
   /// معاملات طريقة الحساب الآن — من المصدر الواحد الذي يفحص به الكاش صلاحيته
@@ -299,6 +301,17 @@ class AdhanController extends GetxController {
     return d.year == now.year && d.month == now.month && d.day == now.day;
   }
 
+  /// فشل آخر ملءٍ من المخزَّن (في الذاكرة فقط، بلا مفتاح تخزين): يُرفع حين لا
+  /// يُنتج الملءُ حالةً (رمى بناءُها أو ما قبله في initializeStoredAdhan)، ويُسقط
+  /// عند بدء كل محاولة ملء، وعند بناء الحالة، وعند إنهاء كل تهيئة ناجحة (بالكاش
+  /// أو بالحساب) حالاتُ اليوم جاهزة. تقرأه availability: غير النشط ذي الموقع
+  /// المخزَّن يرى شاشة التفعيل بعد الفشل لا دائرة تحميل أبدًا، وبلا وميض عند
+  /// الإقلاع (العلمُ بالفشل لا بغياب الحالة).
+  bool _fillFromStoredFailed = false;
+
+  /// آخر ملءٍ من المخزَّن فشل فلم يُنتج حالةً (تقرأه availability في المستودع).
+  bool get fillFromStoredFailed => _fillFromStoredFailed;
+
   Future<bool>? _hydrateInFlight;
 
   /// يملأ حالة المواقيت من المخزَّن وحده — الموقع والإعدادات المخزَّنة — بلا موقع
@@ -317,6 +330,8 @@ class AdhanController extends GetxController {
   }
 
   Future<bool> _hydrateFromStorage() async {
+    // بداية محاولة الملء: يُسقط علم فشل المحاولة السابقة.
+    _fillFromStoredFailed = false;
     if (isPrayerStateReadyForToday) return true;
     return _recomputeFromStored();
   }
@@ -329,6 +344,9 @@ class AdhanController extends GetxController {
   /// الشهر الجاري والتالي بعد تغيير المذهب أو الطريقة أو القاعدة، ويُعاد بناء
   /// الكاش القديم مرةً عند الإقلاع، والكاش الصالح لا يُعاد كتابته.
   Future<bool> _recomputeFromStored() async {
+    // بداية محاولة الملء: يُسقط علم فشل المحاولة السابقة (تُنادى معالجات
+    // الإعدادات هذه الدالة مباشرةً بلا مرور بـ_hydrateFromStorage).
+    _fillFromStoredFailed = false;
     final stored = PrayerCacheManager.getStoredLocation();
     if (stored == null) {
       log(
@@ -348,6 +366,8 @@ class AdhanController extends GetxController {
       log('Prayer state filled from stored location', name: 'AdhanController');
       return true;
     } catch (e) {
+      // فشل بناء الحالة: يُرفع العلم فلا تبقى الواجهة دائرة تحميل أبدًا.
+      _fillFromStoredFailed = true;
       log(
         'Error filling prayer state from storage: $e',
         name: 'AdhanController',
@@ -382,6 +402,31 @@ class AdhanController extends GetxController {
         log('No location available', name: 'AdhanController');
         state.isLoadingPrayerData.value = false;
         update(['loading_state']);
+        return;
+      }
+
+      // غير النشط الذي عنده موقع مخزَّن (وبلا forceUpdate): تُملأ حالته من
+      // المخزَّن بالمسار القائم — فروع الكاش أدناه تشترط موقعها مفعَّلًا
+      // (_convertDayPrayerTimesToState) فتنتهي بلا مواقيت. الملء يعيد بناء
+      // الكاش الشهري إن كان قديمًا ويُسقط علم التحميل بنفسه؛ فإن فشل، أو كانت
+      // الحالة جاهزة أصلًا فلا تمرّ بالإنهاء، يُسقط العلم هنا.
+      if (!forceUpdate &&
+          !GeneralController.instance.state.activeLocation.value) {
+        var filled = false;
+        try {
+          filled = await hydratePrayerStateFromStorage();
+        } catch (e) {
+          // رمى الملء نفسه (خارج بناء الحالة): فشلُ بناء حالةٍ كذلك.
+          _fillFromStoredFailed = true;
+          log(
+            'Error filling prayer state from storage: $e',
+            name: 'AdhanController',
+          );
+        }
+        if (!filled || state.isLoadingPrayerData.value) {
+          state.isLoadingPrayerData.value = false;
+          update(['loading_state']);
+        }
         return;
       }
 
@@ -472,12 +517,17 @@ class AdhanController extends GetxController {
       }
     } catch (e) {
       log('Error initializing adhan: $e', name: 'AdhanController');
+      // فشلُ بناء الحالة: يُرفع العلم قبل أي إشعارٍ للوحة (حقلٌ عادي لا Rx فلا
+      // يُنبّه بنفسه)، فلا تُقرأ loading بين الإشعار ورفعه.
+      _fillFromStoredFailed = true;
       // إيقاف حالة التحميل في حالة الخطأ
       state.isLoadingPrayerData.value = false;
       update(['loading_state']);
       // في حالة الخطأ، حاول استخدام البيانات المخزنة
       // In case of error, try to use cached data
       await _tryUseCachedData();
+      // لم يتعافَ عبر الكاش (أو انتهى الإنهاء بحالةٍ غير جاهزة): يبقى مرفوعًا.
+      if (!isPrayerStateReadyForToday) _fillFromStoredFailed = true;
     }
   }
 
@@ -504,6 +554,10 @@ class AdhanController extends GetxController {
   /// إنهاء تهيئة أوقات الصلاة
   /// Finalize prayer time initialization
   Future<void> _finalizePrayerTimeInitialization() async {
+    // ذيلُ كل تهيئة ناجحة (بالكاش أو بالحساب) وحالاتُ اليوم جاهزة: لا فشلَ يُذكر،
+    // قبل إشعارات الإنهاء فترى اللوحة النتيجة. وإن جاء الإنهاء بحالةٍ غير جاهزة
+    // (فرعُ كاشٍ شهري لغير النشط) فالعلم كما هو.
+    if (isPrayerStateReadyForToday) _fillFromStoredFailed = false;
     await initTimes();
     state.isPrayerTimesInitialized.value = true;
 

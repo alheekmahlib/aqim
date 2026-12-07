@@ -194,6 +194,20 @@ class PrayerCacheManager {
     return '';
   }
 
+  /// المدينة المخزَّنة مع الموقع (كما حُفظت) لعرضها؛ '' إن لم توجد. تُقرأ بلا
+  /// شرط تفعيل الموقع: من أطفأه تُعرض مواقيته على موقعه المخزَّن باسمه.
+  static String getStoredCity() {
+    try {
+      final storedLocation = _storage.read(CURRENT_LOCATION);
+      if (storedLocation is Map && storedLocation['city'] != null) {
+        return storedLocation['city'].toString();
+      }
+    } catch (e) {
+      log('Error getting stored city: $e', name: _tag);
+    }
+    return '';
+  }
+
   /// رمز الدولة (ISO-3166 alpha-2) المخزَّن مع الموقع، مقصوصًا مكبَّرًا ('YE')؛
   /// '' للموقع القديم بلا رمز أو إن لم يوجد موقع مخزَّن. الرمز مصدر اختيار طريقة
   /// الحساب، والاسم للعرض وللترحيل.

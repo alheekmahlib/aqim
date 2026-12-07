@@ -16,8 +16,16 @@ class AdhanDashboardRepository implements DashboardDataRepository {
 
   @override
   DashboardAvailability get availability {
-    if (!general.state.activeLocation.value ||
-        Location.instance.position == null) {
+    // غير النشط الذي عنده موقع مخزَّن تُعرض مواقيته من المخزَّن: شاشة التفعيل
+    // لغير النشط الذي لا موقع مخزَّن له، أو الذي فشل بناء حالته من المخزَّن
+    // (علمٌ في الذاكرة)، وشرط الموقع الحي للمستخدم النشط كما هو.
+    final locationActive = general.state.activeLocation.value;
+    if (!locationActive &&
+        (PrayerCacheManager.getStoredLocation() == null ||
+            adhan.fillFromStoredFailed)) {
+      return DashboardAvailability.locationRequired;
+    }
+    if (locationActive && Location.instance.position == null) {
       return DashboardAvailability.locationRequired;
     }
     if (adhan.state.isLoadingPrayerData.value ||
@@ -66,9 +74,17 @@ class AdhanDashboardRepository implements DashboardDataRepository {
     }
     // ضمان تحميل المستودع قبل فحص صلاحية الكاش أدناه (يعتمد على طريقة الحساب).
     await CountryDefaultsRepository.load();
-    final position = Location.instance.position!;
+    // الموقع الحي إن وُجد وإلا المخزَّن: غير النشط تُعرض مواقيته على موقعه
+    // المخزَّن بلا موقع حي.
+    final position = Location.instance.position;
+    final currentLocation = position != null
+        ? LatLng(position.latitude, position.longitude)
+        : PrayerCacheManager.getStoredLocation();
+    if (currentLocation == null) {
+      throw StateError('Prayer data is not ready');
+    }
     final cacheValid = MonthlyPrayerCache.isMonthlyDataValid(
-      currentLocation: LatLng(position.latitude, position.longitude),
+      currentLocation: currentLocation,
     );
     // Capture all data before awaiting location lookup. No shared selected-date
     // fields are used, including when the monthly cache supplies the times.
@@ -100,9 +116,16 @@ class AdhanDashboardRepository implements DashboardDataRepository {
     );
     final showIqama = adhan.state.showIqamaTimes.value;
     // Prayer data must not wait for a reverse-geocoding request.
+    var city = Location.instance.city;
+    var country = Location.instance.country;
+    // بلا موقع حي (غير نشط عند الإقلاع): اسما الموقع المخزَّن.
+    if (city.trim().isEmpty && country.trim().isEmpty) {
+      city = PrayerCacheManager.getStoredCity();
+      country = PrayerCacheManager.getStoredCountry();
+    }
     final location = adhan.state.localizedCity.value.isNotEmpty
         ? adhan.state.localizedCity.value
-        : '${Location.instance.city}\n${Location.instance.country}';
+        : '$city\n$country';
     return DashboardData(
       date: date,
       location: location,

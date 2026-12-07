@@ -69,7 +69,8 @@ bool? _iqamaScheduledFlag() =>
 /// بعد تعديل الدقائق (ب). الإصلاح: فرع forceUpdate غير النشط يعيد الحساب من
 /// الموقع المخزَّن (ج: وبلا موقع يكتفي بإسقاط العلم)، وadjustPrayerTime يتبع
 /// أخويه (hanafiOnTap وswitchAutoCalculation): try/finally وإعادة جدولة بعد نجاح
-/// الحساب. والمسار العادي بلا forceUpdate يبقى كما كان (د).
+/// الحساب. والمسار العادي بلا forceUpdate (قرار 6/12/2026) يملأ حالة غير النشط
+/// الذي عنده موقع مخزَّن من المخزَّن ولا يُعيد حساب حالةٍ جاهزة لليوم (د).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -285,7 +286,8 @@ void main() {
   );
 
   test(
-    '(د) غير نشط: المسار العادي (بلا forceUpdate) يبقى بلا إعادة حساب',
+    '(د) غير نشط: المسار العادي (بلا forceUpdate) يملأ من المخزَّن ولا يُعيد '
+    'حساب حالةٍ جاهزة لليوم',
     () async {
       await seedStoredLocation();
       final controller = registerAll();
@@ -300,10 +302,11 @@ void main() {
       );
       await controller.initializeStoredAdhan();
 
+      expect(controller.isPrayerStateReadyForToday, isTrue);
       expect(
         controller.state.params.method,
         CalculationMethod.egyptian,
-        reason: 'الفرع غير النشط بلا forceUpdate لم يتغير',
+        reason: 'حالةٌ جاهزة لليوم لا يُعاد حسابها بلا forceUpdate',
       );
       expect(controller.state.params.madhab, Madhab.shafi);
       expect(controller.state.isLoadingPrayerData.value, isFalse);
