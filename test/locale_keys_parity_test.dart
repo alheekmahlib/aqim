@@ -4,90 +4,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-/// غائب معروف في 9 لغات — تُفرَّغ القائمة تدريجيًا في الإصلاح 07-ب-2 ثم تُحذف.
-const Set<String> _knownMissing54 = {
-  'add',
-  'addSadaqah',
-  'amount',
-  'beforeFajr',
-  'beforeMaghrib',
-  'completed',
-  'completedJuz',
-  'confirm',
-  'day',
-  'days',
-  'download',
-  'enterAmount',
-  'familyMembers',
-  'fastedDay',
-  'fastedDays',
-  'hijri',
-  'iftarReminder',
-  'iftarTime',
-  'juz',
-  'khatmas',
-  'lastTenNights',
-  'lastTenNightsDesc',
-  'markAsFasted',
-  'markDayAsFastedConfirm',
-  'missedDay',
-  'noMissedDays',
-  'note',
-  'notificationsSection',
-  'optional',
-  'prepareForIftar',
-  'pricePerPerson',
-  'qadaDays',
-  'qadaSection',
-  'quranSection',
-  'quranTracker',
-  'ramadanNotifications',
-  'ramadanTimetable',
-  'recentSadaqah',
-  'remainingQada',
-  'sadaqahDays',
-  'sadaqahSection',
-  'sadaqahTracker',
-  'suhoorReminder',
-  'suhoorTime',
-  'tapCalendarToAddMissedDays',
-  'tapToSelectMissedDays',
-  'timeForSuhoor',
-  'timetableSection',
-  'totalMissedDays',
-  'totalSadaqah',
-  'totalZakat',
-  'zakatCalculator',
-  'zakatNote',
-  'zakatSection',
-};
-
-/// مستعمل غير معرَّف معروف: 11 مفتاحًا مستعملة ساكنًا في الكود + مفتاحا
-/// `title` من `religious_event.json` — تُعرَّف تدريجيًا في الإصلاح 07-ب-2 ثم
-/// تُحذف القائمة.
-const Set<String> _knownUndefined13 = {
-  'Day',
-  'Days',
-  'delete',
-  'editHijriDay',
-  'eidGreetingContent',
-  'eidGreetingContent2',
-  'hasPassed',
-  'hijriNote',
-  'pleaseActivateLocationFirstToShowAdhan',
-  'reminders',
-  'twoDays',
-  // من title في assets/json/religious_event.json
-  'arafah',
-  'ashura',
-};
-
 /// المرجع هو `ar` (لغة الارتداد المعرفة في الكود — قرار 07/1)، و`en` تلزمه
 /// تعريفات `ar` نفسها (قرار 07/5).
 const String _referenceLocale = 'ar';
 const String _englishLocale = 'en';
 
-/// اللغات التسع التي ينقصها الغائب المعروف الـ54.
+/// اللغات التسع غير العربية والإنجليزية.
 const Set<String> _nineLocales = {
   'bn',
   'es',
@@ -137,11 +59,11 @@ final RegExp _trUsage = RegExp(
 
 /// حارس تكافؤ مفاتيح الترجمة (الإصلاح 07 — المرحلة أ).
 ///
-/// `ar` هو المرجع: لا مفتاح زائد عنه في أي لغة، والغائب عن كل لغة من التسع
-/// داخل قائمة السماح المعروفة الـ54، و`ar` و`en` متكافئان تمامًا، وكل مفتاح
-/// مستعمل ساكنًا في `lib/` أو يحمله ملف البيانات معرَّفٌ في الاثنين — إلا
-/// قائمة السماح المعروفة الـ13. القائمتان معروفتان ومؤقتتان وتُزالان في
-/// 07-ب-2، والاختبار 5 يمنع أن يبقى في قائمة السماح مفتاحٌ نُفِّذت ترجمته.
+/// `ar` هو المرجع: لا مفتاح زائد عنه في أي لغة، ولا مفتاح له يغيب عن أي لغة
+/// من التسع (التكافؤ كامل)، و`ar` و`en` متكافئان تمامًا، وكل مفتاح مستعمل
+/// ساكنًا في `lib/` أو يحمله ملف البيانات معرَّفٌ في الاثنين. قائمتا السماح
+/// المؤقتتان (الـ54 الغائبة والـ13 غير المعرَّفة) فُرِّغتا وحُذفتا في 07-ب-2
+/// بعد إدراج ترجماتهن، فلا استثناء اليوم.
 ///
 /// الحالة 1 تختبر الدوال المساعدة على ملفات مصغَّرة في مجلد مؤقت، والحالات
 /// 2–7 حارس يمرّ على البيانات الحالية، والحالة 8 دليل تحول على نسخ مؤقتة
@@ -375,43 +297,22 @@ void main() {
     );
   });
 
-  test(
-    '4. الغائب ⊆ قائمة السماح: لكل لغة من التسعة missingKeys(ar, lang) ⊆ الـ54',
-    () {
-      final reference = keysOf(_referenceLocale);
-      final added = <String>[
-        for (final locale in _nineLocales)
-          for (final key in missingKeys(
-            reference: reference,
-            actual: keysOf(locale),
-          ).difference(_knownMissing54))
-            '$locale: $key',
-      ];
-      expect(
-        added,
-        isEmpty,
-        reason: 'مفاتيح غابت حديثًا (اللغة: المفتاح):\n${added.join('\n')}',
-      );
-    },
-  );
-
-  test(
-    '5. قائمة السماح ليست قديمة: كل عنصر من الـ54 لا يزال غائبًا فعلًا عن التسعة',
-    () {
-      final stale = <String>[
-        for (final key in _knownMissing54)
-          for (final locale in _nineLocales)
-            if (localeKeys[locale]!.containsKey(key)) '$key (تُرجم في $locale)',
-      ];
-      expect(
-        stale,
-        isEmpty,
-        reason:
-            'مفاتيح نُفِّذت ترجمتها ويجب حذفها من _knownMissing54:\n'
-            '${stale.join('\n')}',
-      );
-    },
-  );
+  test('4. التكافؤ كامل: لا مفتاح من ar يغيب عن أي لغة من التسع', () {
+    final reference = keysOf(_referenceLocale);
+    final missing = <String>[
+      for (final locale in _nineLocales)
+        for (final key in missingKeys(
+          reference: reference,
+          actual: keysOf(locale),
+        ))
+          '$locale: $key',
+    ];
+    expect(
+      missing,
+      isEmpty,
+      reason: 'مفاتيح غائبة عن لغة (اللغة: المفتاح):\n${missing.join('\n')}',
+    );
+  });
 
   test('6. ar وen متكافئان تمامًا في الاتجاهين', () {
     final ar = keysOf(_referenceLocale);
@@ -423,15 +324,35 @@ void main() {
   });
 
   test(
-    '7. المستعمل معرَّف: (المستعمل ساكنًا في lib ∪ عناوين religious_event) ⊆ ar و⊆ en إلا الـ13',
+    '7. المستعمل معرَّف: (المستعمل ساكنًا في lib ∪ عناوين religious_event) ⊆ ar و⊆ en',
     () {
       final used = usedKeys.union(eventTitles);
-      final notInAr = used
-          .difference(keysOf(_referenceLocale))
-          .difference(_knownUndefined13);
-      final notInEn = used
-          .difference(keysOf(_englishLocale))
-          .difference(_knownUndefined13);
+      // وسند ضد النجاح الخلفي (مراجعة مستقلة M12): الماسح يلتقط فعلًا مفاتيح
+      // مستعملة معروفة — الأحد عشر التي كانت مرساة الاختبار 7ب قبل تفريغ قائمة
+      // السماح، والمفاتيح الأربعة التي يُركَّب معها عدد في الكود — فلا ينجح
+      // الاختبار خلوفيًّا لو قلّ ما يلتقطه الماسح من `lib/`.
+      expect(
+        usedKeys,
+        containsAll([
+          'Day',
+          'Days',
+          'twoDays',
+          'delete',
+          'editHijriDay',
+          'eidGreetingContent',
+          'eidGreetingContent2',
+          'hasPassed',
+          'hijriNote',
+          'pleaseActivateLocationFirstToShowAdhan',
+          'reminders',
+          'beforeFajr',
+          'beforeMaghrib',
+          'markDayAsFastedConfirm',
+          'khatmas',
+        ]),
+      );
+      final notInAr = used.difference(keysOf(_referenceLocale));
+      final notInEn = used.difference(keysOf(_englishLocale));
       expect(
         notInAr,
         isEmpty,
@@ -444,40 +365,6 @@ void main() {
       );
     },
   );
-
-  test('7ب. _knownUndefined13: مرساة في الكود وملف البيانات، وفحص قدامة', () {
-    // المرساة: القائمة ليست وهمًا — مسح lib الحقيقي يضم الأحد عشر، وعناوين
-    // المناسبات تضم الاثنين، ولا عنصر خارج المصدرين.
-    final fromCode = _knownUndefined13.intersection(usedKeys);
-    final fromData = _knownUndefined13.intersection(eventTitles);
-    final unanchored = _knownUndefined13.difference(fromCode.union(fromData));
-    expect(unanchored, isEmpty, reason: 'بلا مرساة: $unanchored');
-    expect(
-      fromCode,
-      hasLength(11),
-      reason: 'المستعمل ساكنًا في lib يجب أن يكون الأحد عشر — $fromCode',
-    );
-    expect(
-      fromData,
-      hasLength(2),
-      reason: 'عناوين المناسبات يجب أن تكون اثنين — $fromData',
-    );
-
-    // القدامة: من عُرِّف في ar وen معًا لم يعد استثناءً ويُحذف من القائمة.
-    final stale = <String>[
-      for (final key in _knownUndefined13)
-        if (keysOf(_referenceLocale).contains(key) &&
-            keysOf(_englishLocale).contains(key))
-          key,
-    ];
-    expect(
-      stale,
-      isEmpty,
-      reason:
-          'عناصر عُرِّفت في ar وen معًا ويجب حذفها من _knownUndefined13: '
-          '$stale',
-    );
-  });
 
   test(
     '8. دليل التحول: حذف مفتاح مستعمل من نسخة ar.json تُظهره الدوال المساعدة غير معرَّف',
