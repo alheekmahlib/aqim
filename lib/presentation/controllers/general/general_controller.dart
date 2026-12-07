@@ -53,7 +53,14 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       Location.instance.restoreFromStorage();
       await initLocation(isOpenSettings: false, refreshUI: false);
     }
-    fillPrayerTimesFromStoredAtStartup(locationActive: locationActive);
+    // تأجيلٌ عن البادئة المتزامنة لـonInit بمهمة صغرى: تنفيذُه هنا ينشئ
+    // AdhanController.instance قبل أن تُضبط أعلام تهيئة GetX لهذا المتحكم،
+    // فيقرأ onInitُ الداخلي GeneralController.instance فيُنفِّذ onInit هذا
+    // متداخلًا مرةً ثانية (مراقب دورة الحياة والتهيئة والمُحفّز مرتين).
+    // بالمهمة الصغرى يجري بعد عودة onInit المتزامنة، والأعلام مضبوطة.
+    scheduleMicrotask(
+      () => fillPrayerTimesFromStoredAtStartup(locationActive: locationActive),
+    );
 
     if (Platform.isIOS || Platform.isAndroid) {
       await syncPrayerBackgroundRegistration();
@@ -210,6 +217,14 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
           }
           log('Widget updated on app resume', name: 'GeneralController');
         });
+      }
+
+      // غير النشط ذو الموقع المخزَّن لا يشمله كشف اليوم الجديد أعلاه (خاص
+      // بالنشط): لو عاد إلى التطبيق بعد منتصف الليل بقيت حالته اليومية على
+      // أمس. فيُعاد بناؤها من المخزَّن كما يفعل فرع إطفاء الموقع نفسه.
+      if (!state.activeLocation.value &&
+          !AdhanController.instance.isPrayerStateReadyForToday) {
+        fillPrayerTimesFromStoredAtStartup(locationActive: false);
       }
     }
   }

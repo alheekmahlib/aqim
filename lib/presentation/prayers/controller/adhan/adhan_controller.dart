@@ -307,6 +307,7 @@ class AdhanController extends GetxController {
   /// أو بالحساب) حالاتُ اليوم جاهزة. تقرأه availability: غير النشط ذي الموقع
   /// المخزَّن يرى شاشة التفعيل بعد الفشل لا دائرة تحميل أبدًا، وبلا وميض عند
   /// الإقلاع (العلمُ بالفشل لا بغياب الحالة).
+  /// ويُسقطه ذيلُ معالج الخطأ العام إن بقيت حالاتُ اليوم جاهزة بعد محاولةٍ رمت.
   bool _fillFromStoredFailed = false;
 
   /// آخر ملءٍ من المخزَّن فشل فلم يُنتج حالةً (تقرأه availability في المستودع).
@@ -355,19 +356,23 @@ class AdhanController extends GetxController {
       );
       return false;
     }
+    var built = false;
     try {
       getShared;
       state.coordinates = Coordinates(stored.latitude, stored.longitude);
       state.dateComponents = DateComponents.from(state.now);
       await _buildPrayerState(country: PrayerCacheManager.getStoredCountry());
+      built = true;
       // الكاش الشهري يُحدَّث على الموقع المخزَّن قبل قراءة المواقيت منه.
       await updateMonthlyDataInBackground();
       await _finalizePrayerTimeInitialization();
       log('Prayer state filled from stored location', name: 'AdhanController');
       return true;
     } catch (e) {
-      // فشل بناء الحالة: يُرفع العلم فلا تبقى الواجهة دائرة تحميل أبدًا.
-      _fillFromStoredFailed = true;
+      // فشلُ الملء: لم يتمّ البناء فلا حالةَ أنتجها الملء — العلم مرفوع فلا
+      // تبقى الواجهة دائرة تحميل أبدًا. وتمّ ثم رمى ما بعده (كاش الشهر أو
+      // الإنهاء) فالعلم يتبع الجهوزية: بُنيت حالاتُ اليوم فلا فشلَ يُذكر.
+      _fillFromStoredFailed = !built || !isPrayerStateReadyForToday;
       log(
         'Error filling prayer state from storage: $e',
         name: 'AdhanController',
@@ -526,8 +531,13 @@ class AdhanController extends GetxController {
       // في حالة الخطأ، حاول استخدام البيانات المخزنة
       // In case of error, try to use cached data
       await _tryUseCachedData();
-      // لم يتعافَ عبر الكاش (أو انتهى الإنهاء بحالةٍ غير جاهزة): يبقى مرفوعًا.
-      if (!isPrayerStateReadyForToday) _fillFromStoredFailed = true;
+      // ذيل المحاولة: العلم يتبع الحالة كما صارت — إن جهزت حالاتُ اليوم (بنيت قبل
+      // الرمي أو أعادها الكاش) أُسقط وأُنبّه اللوحة (حقلٌ عادي لا Rx فلا يُنبّه
+      // بنفسه)؛ وإلا بقي مرفوعًا كما رُفع أعلاه.
+      if (isPrayerStateReadyForToday && _fillFromStoredFailed) {
+        _fillFromStoredFailed = false;
+        update(['loading_state']);
+      }
     }
   }
 

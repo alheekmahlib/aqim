@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:adhan/adhan.dart';
@@ -51,14 +52,26 @@ class _TestAdhanController extends AdhanController {
 /// نسخة يُفتَح فيها فشلٌ محاكى: رمي الحساب المحلي (في initTimes داخل بناء
 /// الحالة)، أو رميٌ واحد قبل بدء الملء (في أول update) فيصل إلى معالج الخطأ
 /// العام في initializeStoredAdhan.
+/// أو رميٌ واحد بعد بناء الحالة، في الإنهاء (failOnceAfterBuild).
 class _FailingAdhanController extends _TestAdhanController {
   bool failCalculation = false;
   bool failOnceBeforeFill = false;
+
+  /// رميٌ واحد في ثاني نداءٍ لـ initTimes بعد التسليح: الأول داخل بناء الحالة
+  /// (يمر)، والذي يليه بعد البناء — في الإنهاء — فيصل إلى معالج الخطأ في
+  /// _recomputeFromStored.
+  bool failOnceAfterBuild = false;
+  int _initTimesSinceArmed = 0;
 
   @override
   Future<void> initTimes() async {
     if (failCalculation) {
       throw StateError('simulated local calculation failure');
+    }
+    if (failOnceAfterBuild && ++_initTimesSinceArmed >= 2) {
+      failOnceAfterBuild = false;
+      _initTimesSinceArmed = 0;
+      throw StateError('simulated failure in the finalize, after the build');
     }
     return super.initTimes();
   }
@@ -79,6 +92,33 @@ class _QuietNotificationsCtrl extends PrayersNotificationsCtrl {
   @override
   Future<void> onInit() async {
     if (_runHeavyLifecycle) await super.onInit();
+  }
+}
+
+/// بدل لـAdhanController: يعدّ نداءات initializeStoredAdhan ولا ينفّذها ولا
+/// يشغّل دورة حياته.
+class _FillCountingAdhanStub extends _TestAdhanController {
+  int fillCalls = 0;
+
+  @override
+  Future<void> initializeStoredAdhan({
+    LatLng? currentLocation,
+    LatLng? newLocation,
+    bool forceUpdate = false,
+  }) {
+    fillCalls++;
+    return Future<void>.value();
+  }
+}
+
+/// يعدّ مرات onInit الحقيقي (جسمه كما هو): به يُلحق تداخلُ onInit إن حدث.
+class _CountingGeneralController extends GeneralController {
+  static int onInitRuns = 0;
+
+  @override
+  void onInit() {
+    onInitRuns++;
+    super.onInit();
   }
 }
 
@@ -794,6 +834,199 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    '(ص) نشط + موقع مخزَّن + حالة جاهزة + لا كاش صالح + رميٌ بعد البناء وقبل '
+    'الملء ← إطفاء الموقع ← ready لا locationRequired',
+    (tester) async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(const GetMaterialApp(home: SizedBox()));
+        await seedStoredLocation();
+        final failing = _FailingAdhanController();
+        final controller = registerAll(adhan: failing);
+        final general = Get.find<GeneralController>();
+        final repository = repositoryFor(controller);
+
+        // حالةٌ جاهزة بُنيت في هذه الجلسة (من المخزَّن، ثم قراءةً من الكاش
+        // اليومي والنشط)، ثم صار لا كاش صالح: لا شهري ولا يومي.
+        setActive(false);
+        await controller.initializeStoredAdhan();
+        expect(controller.isPrayerStateReadyForToday, isTrue);
+        PrayerCacheManager.savePrayerData(controller.state.toJson(), _cairo);
+        setActive(true);
+        await controller.initializeStoredAdhan();
+        await settle();
+        expect(controller.isPrayerStateReadyForToday, isTrue);
+        MonthlyPrayerCache.clearMonthlyCache();
+        PrayerCacheManager.clearCache();
+        expect(
+          MonthlyPrayerCache.isMonthlyDataValid(currentLocation: _cairo),
+          isFalse,
+          reason: 'شرط مسبق: لا كاش شهري',
+        );
+        expect(
+          PrayerCacheManager.isCacheValid(currentLocation: _cairo),
+          isFalse,
+          reason: 'شرط مسبق: لا كاش يومي',
+        );
+        expect(
+          GetStorage().read(CURRENT_LOCATION),
+          isNotNull,
+          reason: 'شرط مسبق: الموقع المخزَّن باقٍ',
+        );
+
+        // محاولةٌ ترمي بعد البناء وقبل الملء: معالج الخطأ العام يرفع العلم، ولا
+        // كاش يمرّ بالإنهاء فيُسقطه، وتبقى حالات اليوم كما بُنيت جاهزة.
+        failing.failOnceBeforeFill = true;
+        await controller.initializeStoredAdhan();
+        await settle();
+        expect(
+          failing.failOnceBeforeFill,
+          isFalse,
+          reason: 'شرط مسبق: وقع الرمي',
+        );
+        expect(controller.isPrayerStateReadyForToday, isTrue);
+        expect(controller.state.isLoadingPrayerData.value, isFalse);
+        expect(
+          MonthlyPrayerCache.isMonthlyDataValid(currentLocation: _cairo),
+          isFalse,
+          reason: 'شرط مسبق: لم يُعد كاش الشهر بين المحاولتين',
+        );
+
+        // أطفأ المستخدم الموقع في الجلسة نفسها: الحالة جاهزة والموقع مخزَّن.
+        await general.toggleLocationService();
+        await settle();
+
+        expect(general.state.activeLocation.value, isFalse);
+        expect(controller.isPrayerStateReadyForToday, isTrue);
+        expect(
+          repository.availability,
+          DashboardAvailability.ready,
+          reason: 'حالةٌ جاهزة بعد محاولةٍ فاشلة: العلم يُسقط فلا يبقى مرفوعًا',
+        );
+      });
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test(
+    '(ض) غير نشط + موقع مخزَّن + بناءٌ ناجح ثم رميٌ في الإنهاء ← availability '
+    'ready والعلم مسقط',
+    () async {
+      await seedStoredLocation();
+      final failing = _FailingAdhanController()..failOnceAfterBuild = true;
+      final controller = registerAll(adhan: failing);
+      final repository = repositoryFor(controller);
+
+      // بلا كاش ولا تهيئةٍ سابقة: الحالة تُبنى هنا من المخزَّن وحده.
+      setActive(false);
+      await controller.initializeStoredAdhan();
+      await settle();
+
+      expect(
+        failing.failOnceAfterBuild,
+        isFalse,
+        reason: 'شرط مسبق: وقع الرمي',
+      );
+      expect(controller.isPrayerStateReadyForToday, isTrue);
+      expect(controller.state.isLoadingPrayerData.value, isFalse);
+      expect(
+        repository.availability,
+        DashboardAvailability.ready,
+        reason: 'رميٌ بعد البناء لا يخفي مواقيت جاهزة',
+      );
+      expect(
+        controller.fillFromStoredFailed,
+        isFalse,
+        reason: 'بُنيت حالات اليوم: لا فشلَ يُذكر',
+      );
+    },
+  );
+
+  test(
+    '(ظ) غير نشط + موقع مخزَّن + الحالة اليومية بُنيت لأمس: العودة إلى '
+    'التطبيق (resumed) تعيد بناء حالة اليوم من المخزَّن فتصير ready',
+    () async {
+      await seedStoredLocation();
+      await _saveCache(_cairoParams(Madhab.shafi));
+      final controller = registerAll();
+      final general = Get.find<GeneralController>();
+      setActive(false);
+      final repository = repositoryFor(controller);
+
+      // كتطبيقٍ بُنيت حالته أمس وبقي في الخلفية حتى بعد منتصف الليل: مواقيت
+      // غير فارغة وتاريخها أمس.
+      await controller.initializeStoredAdhan();
+      expect(controller.isPrayerStateReadyForToday, isTrue);
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      controller.state.dateComponents = DateComponents.from(yesterday);
+      expect(
+        controller.isPrayerStateReadyForToday,
+        isFalse,
+        reason: 'شرط مسبق: الحالة اليومية على أمس',
+      );
+      expect(controller.state.prayerTimes, isNotNull);
+      expect(controller.state.sunnahTimes, isNotNull);
+
+      // فرع iOS/macOS في الاستئناف ينادي ملء نافذة الإشعارات، وهو صامت هنا
+      // (لا إشعارات مجدولة): فلا يملأ الحالةَ شيءٌ غير كشف اليوم الجديد.
+      general.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      for (var i = 0; i < 30 && !controller.isPrayerStateReadyForToday; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      await settle();
+
+      expect(
+        controller.isPrayerStateReadyForToday,
+        isTrue,
+        reason:
+            'كشف اليوم الجديد عند الاستئناف يعيد بناء حالة اليوم لغير النشط',
+      );
+      expect(repository.availability, DashboardAvailability.ready);
+    },
+  );
+
+  test('(ع) مُحفّز الإقلاع لا يجري في البادئة المتزامنة لـonInit: يتأجّل '
+      'بمهمة صغرى، وonInit مرة واحدة لا متداخلًا', () async {
+    await seedStoredLocation();
+    await GetStorage().write(ACTIVE_LOCATION, false);
+    // ذيل onInit الحقيقي على macOS يضبط مؤقّتات ويدجتٍ حقيقية تتجاوز عمر
+    // الاختبار: تُحبس تهيئة خدمة الويدجت على ردٍّ لا يكتمل أبدًا (بلا مؤقّت)
+    // فيبقى الذيل معلّقًا، وموضوع الاختبار — المُحفّز — قبله.
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('com.alheekmah.aqimApp.prayer-widget');
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) => Completer<void>().future,
+    );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+    final stub = _FillCountingAdhanStub();
+    Get.put<AdhanController>(stub);
+    // إقلاعٌ عادي بلا رأس، وإلا عاد onInit قبل المُحفّز؛ ويُستعاد علمُ الرأس
+    // كما ضبطه setUp.
+    BGServices.isHeadless = false;
+    addTearDown(() => BGServices.isHeadless = true);
+    _CountingGeneralController.onInitRuns = 0;
+
+    Get.put<GeneralController>(_CountingGeneralController());
+
+    expect(
+      stub.fillCalls,
+      0,
+      reason: 'لا ملءَ في البادئة المتزامنة لـonInit (قبل أول await)',
+    );
+    expect(
+      _CountingGeneralController.onInitRuns,
+      1,
+      reason: 'onInit مرة واحدة لا متداخلًا',
+    );
+    await Future<void>.microtask(() {});
+    expect(stub.fillCalls, 1, reason: 'الملء بعد البادئة بمهمة صغرى');
+  });
 
   // (د) آخرًا: يستعيد موقعًا إلى المفرد (ليس له إعادة ضبط)، وما قبله يختبر
   // إقلاع غير النشط بلا موقع حي.
