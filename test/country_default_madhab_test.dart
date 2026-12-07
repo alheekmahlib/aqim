@@ -28,6 +28,9 @@ const _sanaa = LatLng(15.3694, 44.1910);
 /// لندن — المملكة المتحدة حنفية في الملف (north_america).
 const _london = LatLng(51.5074, -0.1278);
 
+/// أنقرة — تركيا: من الدول الـ14 التي صار مذهبها حنفيًّا في 06-ج (كانت شافعية).
+const _ankara = LatLng(39.9334, 32.8597);
+
 /// نسخة اختبارية تخطّي دورة حياة GeneralController الثقيلة (خدمات خلفية/ودجت).
 class _TestGeneralController extends GeneralController {
   // التجاوز مقصود: onInit الأصلي يسجّل مهام خلفية ويهيّئ الويدجت.
@@ -468,6 +471,40 @@ void main() {
         expect((await hydrateFromStorage()).state.params.madhab, Madhab.hanafi);
       },
     );
+
+    test(
+      '8ج. تركيا (TR) — من الدول الـ14 التي صار مذهبها حنفيًّا (06-ج): بلا SHAFI ← حنفي، وparams كما هي (turkey)، ومن اختار شافعيًّا يدويًّا لا يتأثر',
+      () async {
+        await seedStoredLocation(
+          at: _ankara,
+          city: 'Ankara',
+          country: 'Turkey',
+          countryCode: 'TR',
+        );
+        final controller = await hydrateFromStorage();
+
+        expect(controller.state.params.madhab, Madhab.hanafi);
+        expect(controller.state.isHanafi, isTrue);
+        expect(MonthlyPrayerCache.expectedMadhabNow(), Madhab.hanafi);
+        expect(
+          controller.state.params.method,
+          CalculationMethod.turkey,
+          reason: 'params لم تتغير بتغيّر المذهب',
+        );
+
+        // بلا رمز مخزَّن (خريطة قديمة): الاسم وحده يكفي
+        await seedStoredLocation(
+          at: _ankara,
+          city: 'Ankara',
+          country: 'Turkey',
+        );
+        expect(MonthlyPrayerCache.expectedMadhabNow(), Madhab.hanafi);
+
+        // ومن اختار مذهبه يدويًّا لا يتأثر
+        await GetStorage().write(SHAFI, false);
+        expect(MonthlyPrayerCache.expectedMadhabNow(), Madhab.shafi);
+      },
+    );
   });
 
   group('الكاش', () {
@@ -496,6 +533,34 @@ void main() {
           madhab: Madhab.shafi,
         );
         expect(isValid(), isFalse);
+      },
+    );
+
+    test(
+      '9ج. الشهري: تركيا بلا SHAFI — كاش الشهر الشافعي (بُني قبل 06-ج) غير صالح فيُعاد بناؤه، والحنفي صالح',
+      () async {
+        await seedStoredLocation(
+          at: _ankara,
+          city: 'Ankara',
+          country: 'Turkey',
+          countryCode: 'TR',
+        );
+        bool isValid() =>
+            MonthlyPrayerCache.isMonthlyDataValid(currentLocation: _ankara);
+
+        await saveMonthlyAt(
+          _ankara,
+          method: CalculationMethod.turkey,
+          madhab: Madhab.shafi,
+        );
+        expect(isValid(), isFalse, reason: 'تركيا حنفية في الملف بعد 06-ج');
+
+        await saveMonthlyAt(
+          _ankara,
+          method: CalculationMethod.turkey,
+          madhab: Madhab.hanafi,
+        );
+        expect(isValid(), isTrue);
       },
     );
 

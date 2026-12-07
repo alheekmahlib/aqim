@@ -175,7 +175,7 @@ void main() {
 
   group('CountryDefaultsRepository — الملف الحقيقي', () {
     test(
-      '1. load() متزامن مرتين: لا يرمي، ويحلّل مرة واحدة، ويعطي 184 مدخلًا برموز سليمة',
+      '1. load() متزامن مرتين: لا يرمي، ويحلّل مرة واحدة، ويعطي 246 مدخلًا برموز سليمة',
       () async {
         CountryDefaultsRepository.reset();
         expect(CountryDefaultsRepository.isLoaded, isFalse);
@@ -190,7 +190,7 @@ void main() {
           reason: 'النداء المتزامن يجب أن يتشارك عملية تحميل واحدة',
         );
         expect(CountryDefaultsRepository.isLoaded, isTrue);
-        expect(CountryDefaultsRepository.all, hasLength(184));
+        expect(CountryDefaultsRepository.all, hasLength(246));
 
         // كل مدخل له رمز من حرفين بحروف كبيرة إلا «Karachi» (بلا رمز).
         final codePattern = RegExp(r'^[A-Z]{2}$');
@@ -298,7 +298,11 @@ void main() {
       final hanafi = CountryDefaultsRepository.all.where(
         (d) => d.madhab == Madhab.hanafi,
       );
-      expect(hanafi, hasLength(26));
+      expect(
+        hanafi,
+        hasLength(40),
+        reason: '26 قديمة + 14 اعتمدها المستخدم في 06-ج',
+      );
     });
 
     test(
@@ -329,10 +333,10 @@ void main() {
     );
 
     test(
-      'ر1. «United States» معاد: 184 مدخلًا، AE وUS مكرران، وقائمة الدول 183 كما كانت',
+      'ر1. «United States» معاد: 246 مدخلًا، AE وUS مكرران، وقائمة الدول 245 عنصرًا بعنصر',
       () async {
         final all = CountryDefaultsRepository.all;
-        expect(all, hasLength(184));
+        expect(all, hasLength(246));
 
         final duplicated = codeCounts(
           all,
@@ -355,12 +359,82 @@ void main() {
         expect(byCode.method, CalculationMethod.north_america);
 
         final countries = await registerControllers().getCountryList();
-        expect(countries, hasLength(183));
+        expect(countries, hasLength(245));
         expect(
           countries,
-          orderedEquals(_oldCountryNames.split('|')),
-          reason: 'قائمة منتقي الدول كما كانت قبل المهمة عنصرًا بعنصر',
+          orderedEquals(_pickerCountryNames.split('|')),
+          reason: 'قائمة منتقي الدول عنصرًا بعنصر بأسمائها بعد 06-ج',
         );
+      },
+    );
+
+    test('06-ج: الدول الـ14 حنفية بالرمز وبالاسم (وهو المدخل نفسه)', () {
+      for (final (code, name) in _newlyHanafi) {
+        final byCode = CountryDefaultsRepository.byCode(code)!;
+        expect(byCode.madhab, Madhab.hanafi, reason: code);
+        expect(byCode.name, name, reason: code);
+        expect(CountryDefaultsRepository.byName(name), same(byCode));
+      }
+    });
+
+    test('06-ج: الأسماء المصحَّحة (§6) في الملف بأسمائها الجديدة وحدها', () {
+      for (final (oldName, code, newName) in _renamedCountries) {
+        final entry = CountryDefaultsRepository.byCode(code)!;
+        expect(entry.name, newName, reason: code);
+        expect(
+          CountryDefaultsRepository.all.where((e) => e.name == oldName),
+          isEmpty,
+          reason: '«$oldName» ما زال اسمًا لمدخل في الملف',
+        );
+      }
+    });
+
+    test(
+      '06-ج: فلسطين (PS) وسائر المداخل المضافة تُحلّ بالرمز والاسم بقيم الاحتياطي',
+      () {
+        const sample = [
+          ('PS', 'Palestine'),
+          ('VA', 'Vatican City'),
+          ('IL', 'Israel'),
+          ('BM', 'Bermuda'),
+          ('YT', 'Mayotte'),
+        ];
+        for (final (code, name) in sample) {
+          final entry = CountryDefaultsRepository.byCode(code)!;
+          expect(entry.name, name, reason: code);
+          expect(CountryDefaultsRepository.byName(name), same(entry));
+          expect(entry.method, CalculationMethod.muslim_world_league);
+          expect(entry.methodLabel, 'Muslim World League');
+          expect(entry.madhab, Madhab.shafi);
+        }
+
+        // المداخل المضافة كلها بعد آخر مدخل قديم (Karachi) وقيمها الاحتياطي:
+        // كانت غائبة فلا تتغير أوقات من كان يقع عليها على الاحتياطي.
+        final all = CountryDefaultsRepository.all;
+        final added = all.skip(all.indexWhere((e) => e.name == 'Karachi') + 1);
+        expect(added, hasLength(62));
+        for (final entry in added) {
+          expect(
+            entry.method,
+            CountryDefaultsRepository.fallback.method,
+            reason: entry.code,
+          );
+          expect(
+            entry.methodLabel,
+            CountryDefaultsRepository.fallback.methodLabel,
+            reason: entry.code,
+          );
+          expect(
+            entry.madhab,
+            CountryDefaultsRepository.fallback.madhab,
+            reason: entry.code,
+          );
+        }
+
+        // والسبعة التي علّمها الاقتراح بلا سكان دائمين لم تُضف.
+        for (final code in ['AQ', 'BV', 'GS', 'HM', 'IO', 'TF', 'UM']) {
+          expect(CountryDefaultsRepository.byCode(code), isNull, reason: code);
+        }
       },
     );
   });
@@ -481,7 +555,7 @@ void main() {
 
         await CountryDefaultsRepository.load();
         expect(CountryDefaultsRepository.isLoaded, isTrue);
-        expect(CountryDefaultsRepository.all, hasLength(184));
+        expect(CountryDefaultsRepository.all, hasLength(246));
       },
     );
 
@@ -499,7 +573,7 @@ void main() {
 
         await CountryDefaultsRepository.load(); // المحاولة التالية تنجح
         expect(CountryDefaultsRepository.isLoaded, isTrue);
-        expect(CountryDefaultsRepository.all, hasLength(184));
+        expect(CountryDefaultsRepository.all, hasLength(246));
       },
     );
 
@@ -790,18 +864,63 @@ void main() {
     );
   });
 
+  // 06-ج §6: الاسم الإنجليزي مفتاح مخزَّن، فكل اسم قديم صُحّح إملاؤه يحتاج مرادف
+  // قراءة يصل به من خزّنه يدويًا إلى المدخل نفسه — واختبار لكل اسم.
+  group('06-ج: الأسماء القديمة تصل إلى مدخلها بعد تصحيح الإملاء (§6)', () {
+    setUp(useRealFile);
+
+    for (final (oldName, code, newName) in _renamedCountries) {
+      test('«$oldName» ← $code «$newName»', () {
+        final entry = CountryDefaultsRepository.byCode(code)!;
+        expect(
+          CountryDefaultsRepository.byName(oldName),
+          same(entry),
+          reason: 'الاسم القديم يصل إلى المدخل نفسه لا إلى الاحتياطي',
+        );
+        expect(
+          CountryDefaultsRepository.resolveSelected(oldName),
+          same(entry),
+          reason: 'قارئ الوضع اليدوي (الرمز أولًا ثم الاسم)',
+        );
+        expect(
+          CountryDefaultsRepository.byName('  ${oldName.toUpperCase()} '),
+          same(entry),
+          reason: 'بالتطبيع (قصّ وحالة أحرف)',
+        );
+      });
+    }
+
+    test(
+      'قارئ الوضع اليدوي باسم قديم مخزَّن (Swaziland) ← مدخل Eswatini لا الاحتياطي',
+      () async {
+        await GetStorage().write(AUTO_CALCULATION, false);
+        await GetStorage().write(PRAYER_CALCULATION_COUNTRY, 'Swaziland');
+
+        expect(
+          MonthlyPrayerCache.currentCalculationDefaults(),
+          same(CountryDefaultsRepository.byCode('SZ')),
+        );
+      },
+    );
+
+    test('المرادف مطابقة تامة: ما يشبه اسمًا قديمًا يبقى غير معروف', () {
+      expect(CountryDefaultsRepository.byName('Belgiumx'), isNull);
+      expect(CountryDefaultsRepository.byName('Democratic Republic'), isNull);
+    });
+  });
+
   group('التكامل — AdhanController.getCountryList', () {
     setUp(useRealFile);
 
     test(
-      '14. 183 اسمًا فريدًا مرتبة بـtoLowerCase() وتساوي أسماء المستودع',
+      '14. 245 اسمًا فريدًا مرتبة بـtoLowerCase() وتساوي أسماء المستودع',
       () async {
         final controller = registerControllers();
 
         final countries = await controller.getCountryList();
 
-        expect(countries, hasLength(183));
-        expect(countries.toSet(), hasLength(183), reason: 'بلا تكرار');
+        expect(countries, hasLength(245));
+        expect(countries.toSet(), hasLength(245), reason: 'بلا تكرار');
         expect(
           countries.any((c) => c.trim().isEmpty),
           isFalse,
@@ -820,7 +939,7 @@ void main() {
             .map((d) => d.name)
             .toSet();
         expect(countries.toSet(), expected);
-        expect(expected, hasLength(183));
+        expect(expected, hasLength(245));
       },
     );
 
@@ -951,48 +1070,83 @@ void main() {
 /// موقع مكة الذي تُبنى عليه مواقيت الاختبارات.
 const _makkah = LatLng(21.4225, 39.8262);
 
-/// أسماء منتقي الدول كما كان يولّدها الكود القديم من madhabV2.json (185
-/// مدخلًا، قبل المهمة): أسماء فريدة مقصوصة مرتبة بـtoLowerCase(). حُسبت من
-/// لقطة ما-قبل-المهمة بالخوارزمية القديمة نفسها؛ حارس أنّ القائمة لم تتغير
-/// عنصرًا بعنصر بعد إعادة «United States» (ع-1).
-const String _oldCountryNames =
-    'Afghanistan|Albania|Algeria|Angola|Anguilla|'
-    'Antigua and Barbuda|Argentina|Armenia|Aruba|Australia|'
-    'Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|'
-    'Barbados|Belarus|Belgiums|Belize|Benin|'
-    'Bhutan|Bolivia|Bosnia-Herzegovina|Botswana|Brazil|'
-    'British Virgin Islands|Bulgaria|Burkina Faso|Burundi|Cambodia|'
-    'Cameroon|Canada|Cayman Islands|Central African Republic|Chad|'
-    'Chile|China|Colombia|Congo|Costa Rica|'
-    'Croatia|Cuba|Cyprus|Czech Republic|Democratic Republic Congo|'
-    'Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|'
-    'Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|'
-    'Ethiopia|Falkland Islands|Fiji|Finland|France|'
-    'French Guiana|Gabon|Gambia|Georgia|Germany|'
-    'Ghana|Gibraltar|Greece|Grenada|Guatemala|'
-    'Guinea|Guinea Bissau|Guyana|Haiti|Honduras|'
-    'Hong Kong|Hungary|India|Indonesia|Iran|'
-    'Iraq|Ireland|Isle Of Man|Italy|Jamaica|'
-    'Japan|Jordan|Karachi|Kazakhstan|Kenya|'
-    'Kosovo|Kuwait|Kyrgyzstan|Latvia|Lebanon|'
-    'Liberia|Libya|Lithuania|Luxembourg|Madagascar|'
-    'Malawi|Malaysia|Maldives|Malta|Martinique|'
-    'Mauritania|Mauritius|Mexico|Moldova|Monaco|'
-    'Montserrat|Morocco|Mozambique|Myanmar|Namibia|'
-    'Nepal|Netherlands|New Zealand|Nicaragua|Niger|'
-    'Nigeria|North Korea|Norway|Oman|Pakistan|'
-    'Panama|Papua New Guinea|Paraguay|Peru|Philippines|'
-    'Poland|Portugal|Puerto Rico|Qatar|Romania|'
-    'Russia|Rwanda|Saint Lucia|Saint Vincent and the Grenadines|Saudi Arabia|'
-    'Senegal|Seychelles|Sierra Leone|Singapore|Slovakia|'
-    'Slovenia|Solomon Islands|Somalia|South Africa|South Korea|'
-    'South Sudan|Spain|Sri Lanka|Sudan|Suriname|'
-    'Swaziland|Sweden|Switzerland|Syria|Taiwan|'
-    'Tajikistan|Tanzania|Thailand|Togo|Trinidad And Tobago|'
-    'Tunisia|Turkey|Turkmenistan|Turks Caicos Islands|Uganda|'
-    'Ukraine|United Arab Emirates|United Kingdom|United States|United States Virgin Islands|'
-    'Uruguay|USA|Uzbekistan|Venezuela|Vietnam|'
-    'Yemen|Zambia|Zimbabwe';
+/// أسماء منتقي الدول كما يولّدها getCountryList من madhabV2.json: أسماء فريدة
+/// مقصوصة مرتبة بـtoLowerCase() — 245 = 246 مدخلًا − اسم واحد مكرر (الإمارات).
+/// حارس أنّ القائمة عنصرًا بعنصر بعد اعتماد 06-ج (الأسماء المصحَّحة والمداخل
+/// المضافة)؛ حُسبت من الملف بالخوارزمية نفسها.
+const String _pickerCountryNames =
+    'Afghanistan|Aland Islands|Albania|Algeria|American Samoa|Andorra|Angola|'
+    'Anguilla|Antigua and Barbuda|Argentina|Armenia|Aruba|Australia|Austria|'
+    'Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|'
+    'Benin|Bermuda|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|'
+    'British Virgin Islands|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|'
+    'Cameroon|Canada|Cape Verde|Caribbean Netherlands|Cayman Islands|'
+    'Central African Republic|Chad|Chile|China|Christmas Island|'
+    'Cocos (Keeling) Islands|Colombia|Comoros|Cook Islands|Costa Rica|'
+    'Cote d\'Ivoire|Croatia|Cuba|Curacao|Cyprus|Czech Republic|'
+    'Democratic Republic of the Congo|Denmark|Djibouti|Dominica|'
+    'Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|'
+    'Eritrea|Estonia|Eswatini|Ethiopia|Falkland Islands|Faroe Islands|Fiji|'
+    'Finland|France|French Guiana|French Polynesia|Gabon|Gambia|Georgia|'
+    'Germany|Ghana|Gibraltar|Greece|Greenland|Grenada|Guadeloupe|Guam|'
+    'Guatemala|Guernsey|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|'
+    'Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Isle of Man|Israel|'
+    'Italy|Jamaica|Japan|Jersey|Jordan|Karachi|Kazakhstan|Kenya|Kiribati|'
+    'Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|'
+    'Liechtenstein|Lithuania|Luxembourg|Macau|Madagascar|Malawi|Malaysia|'
+    'Maldives|Mali|Malta|Marshall Islands|Martinique|Mauritania|Mauritius|'
+    'Mayotte|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Montserrat|'
+    'Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Caledonia|'
+    'New Zealand|Nicaragua|Niger|Nigeria|Niue|Norfolk Island|North Korea|'
+    'North Macedonia|Northern Mariana Islands|Norway|Oman|Pakistan|Palau|'
+    'Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Pitcairn|'
+    'Poland|Portugal|Puerto Rico|Qatar|Republic of the Congo|Reunion|Romania|'
+    'Russia|Rwanda|Saint Barthelemy|Saint Helena|Saint Kitts and Nevis|'
+    'Saint Lucia|Saint Martin|Saint Pierre and Miquelon|'
+    'Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|'
+    'Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|'
+    'Sint Maarten|Slovakia|Slovenia|Solomon Islands|Somalia|'
+    'South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|'
+    'Svalbard and Jan Mayen|Sweden|Switzerland|Syria|Taiwan|Tajikistan|'
+    'Tanzania|Thailand|Togo|Tokelau|Tonga|Trinidad and Tobago|Tunisia|Turkey|'
+    'Turkmenistan|Turks and Caicos Islands|Tuvalu|Uganda|Ukraine|'
+    'United Arab Emirates|United Kingdom|United States|'
+    'United States Virgin Islands|Uruguay|USA|Uzbekistan|Vanuatu|Vatican City|'
+    'Venezuela|Vietnam|Wallis and Futuna|Western Sahara|Yemen|Zambia|Zimbabwe';
+
+/// أسماء صُحّح إملاؤها في 06-ج (§6): (الاسم القديم، الرمز، الاسم الجديد).
+/// تصحيحا حالة الأحرف وحدهما (Trinidad And Tobago وIsle Of Man) يصلان بلا
+/// مرادف لأن البحث بالاسم بلا حالة أحرف؛ والبقية بمرادف قراءة في المستودع.
+const List<(String, String, String)> _renamedCountries = [
+  ('Belgiums', 'BE', 'Belgium'),
+  ('Turks Caicos Islands', 'TC', 'Turks and Caicos Islands'),
+  ('Democratic Republic Congo', 'CD', 'Democratic Republic of the Congo'),
+  ('Trinidad And Tobago', 'TT', 'Trinidad and Tobago'),
+  ('Isle Of Man', 'IM', 'Isle of Man'),
+  ('Swaziland', 'SZ', 'Eswatini'),
+  ('Bosnia-Herzegovina', 'BA', 'Bosnia and Herzegovina'),
+  ('Guinea Bissau', 'GW', 'Guinea-Bissau'),
+  ('Congo', 'CG', 'Republic of the Congo'),
+];
+
+/// الدول الـ14 التي اعتمد المستخدم (06-ج، §4.ب خيار ب) مذهبًا حنفيًّا بعدما
+/// كانت شافعية: (الرمز، الاسم).
+const List<(String, String)> _newlyHanafi = [
+  ('TR', 'Turkey'),
+  ('PK', 'Pakistan'),
+  ('BD', 'Bangladesh'),
+  ('AF', 'Afghanistan'),
+  ('KZ', 'Kazakhstan'),
+  ('UZ', 'Uzbekistan'),
+  ('TM', 'Turkmenistan'),
+  ('KG', 'Kyrgyzstan'),
+  ('TJ', 'Tajikistan'),
+  ('AL', 'Albania'),
+  ('BA', 'Bosnia and Herzegovina'),
+  ('XK', 'Kosovo'),
+  ('NP', 'Nepal'),
+  ('MU', 'Mauritius'),
+];
 
 /// geolocator بخدمات معطَّلة: لا موضع حيّ يُجلب، فيُحسب من الموقع المخزَّن.
 class _DisabledServicesGeolocator extends GeolocatorPlatform {

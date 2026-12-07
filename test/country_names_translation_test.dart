@@ -28,8 +28,8 @@ void main() {
       final knownKeys = CountryDefaultsRepository.all
           .map(countryTranslationKey)
           .toSet();
-      // أساس الحارس سليم: مفتاح لكل صف من صفوف المنتقي (181 رمزًا + Karachi).
-      expect(knownKeys, hasLength(182));
+      // أساس الحارس سليم: مفتاح لكل صف من صفوف المنتقي (243 رمزًا + Karachi).
+      expect(knownKeys, hasLength(244));
       expect(knownKeys, containsAll(['country_karachi', 'country_us']));
 
       final localeFiles =

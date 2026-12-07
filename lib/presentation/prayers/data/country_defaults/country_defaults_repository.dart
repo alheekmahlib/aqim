@@ -105,14 +105,31 @@ class CountryDefaultsRepository {
     return null;
   }
 
-  /// البحث بالاسم (trim + toLowerCase). الاسم المكرر: أول مدخل يفوز.
+  /// مرادفات قراءة لأسماء قديمة صُحّح إملاؤها (06-ج §6): الاسم القديم المطبَّع
+  /// (trim + toLowerCase) ← رمز مدخله. الاسم الإنجليزي مفتاح مخزَّن (يُكتب كما
+  /// عُرض وقت الاختيار)، فبدونها يقع من خزّن الاسم القديم يدويًا على الاحتياطي.
+  /// تصحيحا حالة الأحرف وحدهما (Trinidad And Tobago، Isle Of Man) لا يحتاجان
+  /// مرادفًا: البحث بالاسم بلا حالة أحرف.
+  static const Map<String, String> _nameAliases = {
+    'belgiums': 'BE',
+    'bosnia-herzegovina': 'BA',
+    'congo': 'CG',
+    'democratic republic congo': 'CD',
+    'guinea bissau': 'GW',
+    'swaziland': 'SZ',
+    'turks caicos islands': 'TC',
+  };
+
+  /// البحث بالاسم (trim + toLowerCase): اسم في الملف أولًا، ثم مرادفات القراءة
+  /// [_nameAliases] برمز صاحبها. الاسم المكرر: أول مدخل يفوز.
   static CountryDefaults? byName(String name) {
     final key = name.trim().toLowerCase();
     if (key.isEmpty) return null;
     for (final entry in _entries) {
       if (entry.name.trim().toLowerCase() == key) return entry;
     }
-    return null;
+    final aliasCode = _nameAliases[key];
+    return aliasCode == null ? null : byCode(aliasCode);
   }
 
   /// حلّ قيمة الدولة المخزَّنة (اختيار طريقة الحساب): بالرمز أولًا ثم بالاسم —

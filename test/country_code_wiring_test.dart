@@ -596,6 +596,10 @@ void main() {
     test(
       '19. اسم الطريقة في فحص الصلاحية: turkey وmuslim_world_league زواياهما متطابقة',
       () async {
+        // تركيا صارت حنفية في الملف (06-ج): الاختيار اليدوي شافعي يثبّت المذهب
+        // المتوقع، فيُختبر اسم الطريقة وحده (turkey مقابل رابطة العالم).
+        await GetStorage().write(SHAFI, false);
+
         final turkey = CalculationMethod.turkey.getParameters();
         final league = CalculationMethod.muslim_world_league.getParameters();
         // فرضية الاختبار: الزوايا وحدها لا تفرّق بين الطريقتين

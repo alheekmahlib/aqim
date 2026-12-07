@@ -228,17 +228,17 @@ void main() {
     );
 
     test(
-      '2. pickerEntries: 182 صفًا؛ صف واحد لكل رمز مكرر (US = USA، AE = أم القرى)؛ Karachi موجود؛ ومرتبة بالاسم المعروض',
+      '2. pickerEntries: 244 صفًا؛ صف واحد لكل رمز مكرر (US = USA، AE = أم القرى)؛ Karachi موجود؛ ومرتبة بالاسم المعروض',
       () {
         final all = CountryDefaultsRepository.all;
-        expect(all, hasLength(184), reason: 'القياس المرجعي لملف البيانات');
+        expect(all, hasLength(246), reason: 'القياس المرجعي لملف البيانات');
 
         final entries = pickerEntries(
           all: all,
           displayName: countryDisplayName,
         );
 
-        expect(entries, hasLength(182), reason: '181 رمزًا فريدًا + Karachi');
+        expect(entries, hasLength(244), reason: '243 رمزًا فريدًا + Karachi');
         final us = entries.where((e) => e.code == 'US').toList();
         expect(us, hasLength(1));
         expect(us.single.name, 'USA', reason: 'أول مدخل في الملف يفوز');
@@ -266,7 +266,7 @@ void main() {
         final byCode = pickerEntries(all: all, displayName: (e) => e.code);
         final codes = byCode.map((e) => e.code).toList();
         expect(codes, orderedEquals([...codes]..sort()));
-        expect(codes, hasLength(182));
+        expect(codes, hasLength(244));
         expect(codes.first, '', reason: 'Karachi بلا رمز يتقدم بترتيب الرموز');
       },
     );

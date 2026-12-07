@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// الاختبار يشير إلى المخالفة ولا يصلحها: لا قيمة `params` أو `madhab` أو
 /// `cals` تتغير ولا يُضاف مدخل ولا يُحذف إلا بموافقة المستخدم (قرار 06/1)،
-/// وقوائم السماح هنا معروفة ومؤقتة وتُحسم في 06-ج.
+/// وقوائم السماح هنا معروفة ومؤقتة وتُحسم في 06-ج؛ وما اعتُمد فيه (الـ14 حنفية، وتصحيح cals والأسماء، والمداخل الـ62) مثبَّت في الحالات 10–13.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -359,6 +359,126 @@ void main() {
       expect(copyCodes, isEmpty);
     },
   );
+
+  test(
+    '10. المذهب كما اعتُمد في 06-ج (§4.ب خيار ب): الـ26 القديمة والـ14 الجديدة حنفية ولا سواهن',
+    () {
+      final approved = _hanafiCodesText.split(RegExp(r'\s+'));
+      expect(approved, hasLength(40), reason: '26 قديمة + 14 معتمدة');
+      expect(approved.toSet(), hasLength(40), reason: 'بلا رمز مكرر في الثابت');
+      final hanafi = {
+        for (final entry in entries)
+          if (entry['madhab'] == 'Hanafi') entry['code'] as String,
+      };
+      final newlyMissing = approved.toSet().difference(hanafi);
+      final notApproved = hanafi.difference(approved.toSet());
+      expect(
+        newlyMissing,
+        isEmpty,
+        reason: 'من ينبغي أن يكون حنفيًّا وليس كذلك: $newlyMissing',
+      );
+      expect(
+        notApproved,
+        isEmpty,
+        reason:
+            'مدخل حنفي لم يعتمده المستخدم (06-ج: الـ14 وحدها): $notApproved',
+      );
+    },
+  );
+
+  test(
+    '11. params لا يتغير (06-ج): المداخل غير الاحتياطية معروفة بالرمز والاسم والطريقة، وما عداها رابطة العالم',
+    () {
+      final nonFallback = [
+        for (final entry in entries)
+          if (entry['params'] != 'muslim_world_league')
+            '${entry['code']}|${entry['country']}|${entry['params']}',
+      ]..sort();
+      expect(
+        nonFallback,
+        orderedEquals(_nonFallbackParams),
+        reason: 'params تغيّر في مدخل، أو مدخل خرج من الاحتياطي أو دخل فيه',
+      );
+    },
+  );
+
+  test(
+    '12. cals يطابق params بصيغة الملف لهذه القيمة (06-ج §5)، إلا استثناءً معروفة',
+    () {
+      final violations = <String>[];
+      final exceptionsSeen = <String>{};
+      for (final entry in entries) {
+        final key = '${entry['code']}|${entry['country']}';
+        final label = _calsFor[entry['params']];
+        // طريقة لها صيغة واحدة في الملف لا تُقاس.
+        if (label == null) continue;
+        if (entry['cals'] == label) continue;
+        if (_calsExceptions.contains(key)) {
+          exceptionsSeen.add(key);
+          continue;
+        }
+        violations.add(
+          '«${entry['country']}»: cals = «${entry['cals']}» والمتوقع «$label»',
+        );
+      }
+      expect(violations, isEmpty, reason: violations.join('\n'));
+      final stale = _calsExceptions.difference(exceptionsSeen);
+      expect(stale, isEmpty, reason: 'استثناءات cals لم تعد قائمة: $stale');
+    },
+  );
+
+  test(
+    '13. المداخل المضافة في 06-ج (§7): رموزها الـ62 معتمدة وفريدة، بقيم الاحتياطي، ملحقة بعد «Karachi» ومرتبة أبجديًا بالاسم',
+    () {
+      final existing = entries.take(_existingEntries).toList();
+      final added = entries.skip(_existingEntries).toList();
+      expect(
+        existing.last['country'],
+        'Karachi',
+        reason:
+            'المداخل القديمة $_existingEntries) أولًا كما كانت وآخرها Karachi',
+      );
+
+      final approved = _addedCodesText.split(RegExp(r'\s+'));
+      expect(approved, hasLength(62));
+      expect(approved.toSet(), hasLength(62), reason: 'بلا رمز مكرر في الثابت');
+      final addedCodes = [for (final entry in added) entry['code'] as String]
+        ..sort();
+      expect(
+        addedCodes,
+        orderedEquals(approved.toList()..sort()),
+        reason: 'الرموز المضافة (مرتبة) لا تطابق المعتمد',
+      );
+      final oldCodes = {for (final entry in existing) entry['code'] as String}
+        ..remove('');
+      expect(
+        addedCodes.toSet().intersection(oldCodes),
+        isEmpty,
+        reason: 'رمز مضاف يكرر رمزًا قديمًا',
+      );
+
+      final names = [for (final entry in added) entry['country'] as String];
+      expect(
+        names,
+        orderedEquals([...names]..sort()),
+        reason: 'المداخل المضافة مرتبة أبجديًا بالاسم',
+      );
+
+      final notFallback = [
+        for (final entry in added)
+          if (entry['params'] != 'muslim_world_league' ||
+              entry['madhab'] != 'Shafi' ||
+              entry['cals'] != 'Muslim World League')
+            '${entry['code']} ${entry['country']}: '
+                '${entry['params']}/${entry['madhab']}/${entry['cals']}',
+      ];
+      expect(
+        notFallback,
+        isEmpty,
+        reason: 'مدخل مضاف ليس بقيم الاحتياطي:\n${notFallback.join('\n')}',
+      );
+    },
+  );
 }
 
 /// مفاتيح كل مدخل بالترتيب المتفق عليه.
@@ -379,8 +499,86 @@ const Set<String> _knownCodeless = {'Karachi'};
 const Set<String> _madhabs = {'Hanafi', 'Shafi'};
 
 /// عدد المداخل المتوقع — يُحدَّث عمدًا مع كل إضافة/حذف يعتمدها المستخدم
-/// (06-ج) ولا يتبدَّل تلقائيًا.
-const int _expectedEntries = 184;
+/// (06-ج) ولا يتبدَّل تلقائيًا: 246 = 184 القائمة قبل 06-ج + 62 مدخلًا أضيفت فيه (§7).
+const int _expectedEntries = 246;
+
+/// عدد المداخل قبل إضافات 06-ج — أول موضع للمداخل المضافة.
+const int _existingEntries = 184;
+
+/// الرموز الحنفية كلها بعد 06-ج (مثبَّتة بالرمز): الـ26 القديمة، والـ14 التي
+/// اعتمد المستخدم مذهبًا حنفيًّا (§4.ب خيار ب — النص الصريح وحده) بعدما كانت
+/// شافعية. لا تتغير قيمة `madhab` في مدخل آخر ولا ترجع واحدة منها بصمت.
+const String _hanafiCodesText =
+    // الـ26 القديمة (§4.أ)
+    'BG CA CY CZ DK EE FI GR HU IN IE IT LV LT LU NL NO PL PT RO SK SI ES SE CH GB '
+    // الـ14 المعتمدة في 06-ج (§4.ب خيار ب): جنوب آسيا
+    'AF BD NP PK '
+    // آسيا الوسطى
+    'KG KZ TJ TM UZ '
+    // البلقان وتركيا
+    'AL BA TR XK '
+    // المحيط الهندي
+    'MU';
+
+/// المداخل التي `params` فيها ليس الاحتياطي (رابطة العالم الإسلامي)، «الرمز|الاسم|
+/// params» مرتبة. القائمة تغطي كل مدخل: من خرج من الاحتياطي يظهر فيها ومن دخل
+/// فيه يختفي، وتغيّر قيمة يغيّر السطر — و`params` لا يتغير إلا بموافقة
+/// المستخدم (06-ج: بلا تغيير).
+const List<String> _nonFallbackParams = [
+  'AE|United Arab Emirates|dubai',
+  'AE|United Arab Emirates|umm_al_qura',
+  'BH|Bahrain|umm_al_qura',
+  'CA|Canada|north_america',
+  'EG|Egypt|egyptian',
+  'GB|United Kingdom|north_america',
+  'JO|Jordan|umm_al_qura',
+  'KG|Kyrgyzstan|umm_al_qura',
+  'KW|Kuwait|kuwait',
+  'LY|Libya|egyptian',
+  'NG|Nigeria|egyptian',
+  'OM|Oman|umm_al_qura',
+  'QA|Qatar|qatar',
+  'SA|Saudi Arabia|umm_al_qura',
+  'SD|Sudan|egyptian',
+  'SS|South Sudan|egyptian',
+  'SY|Syria|umm_al_qura',
+  'TR|Turkey|turkey',
+  'US|USA|north_america',
+  'US|United States|north_america',
+  'YE|Yemen|umm_al_qura',
+  '|Karachi|karachi',
+];
+
+/// تسمية `cals` المعتمدة لكل قيمة `params` لها أكثر من مدخل في الملف: تسمية
+/// تطابق الطريقة الفاعلة (06-ج، §5). الطرق ذات المدخل الواحد (turkey وdubai
+/// وkarachi) لا تُقاس.
+const Map<String, String> _calsFor = {
+  'muslim_world_league': 'Muslim World League',
+  'umm_al_qura': 'Umm al-Qura, Makkah',
+  'north_america': 'Islamic Society of North America',
+  'egyptian': 'Egyptian General Authority of Survey',
+  'kuwait': 'Kuwait',
+  'qatar': 'Qatar',
+};
+
+/// استثناء [_calsFor] الباقي عمدًا («الرمز|الاسم»): تسمية «United States»
+/// (ت-1 من ملحق §5) لم تُصحَّح في 06-ج فصفها على قائمة «لا تُمسّ». ما لم يعد
+/// قائمًا منها يُحذف.
+const Set<String> _calsExceptions = {'US|United States'};
+
+/// رموز المداخل الـ62 المضافة في 06-ج (§7): مفصولة بمسافة. كلها ISO 3166-1
+/// alpha-2 وكانت غائبة؛ وقيمها الاحتياطي (رابطة العالم + شافعي).
+const String _addedCodesText =
+    // §7.أ: الأعضاء في الأمم المتحدة والمراقبان (فلسطين والكرسي الرسولي)
+    'PS VA AD IS LI ME MK RS '
+    'SM BN IL LA MN TL CI CV '
+    'KM ML LS ST FM KI MH NR '
+    'PW TO TV VU WS KN '
+    // §7.ب: الأقاليم، إلا السبعة التي علّمها الاقتراح بلا سكان دائمين
+    'AS AX BL BM BQ CC CK CW '
+    'CX EH FO GG GL GP GU JE '
+    'MF MO MP NC NF NU PF PM '
+    'PN RE SH SJ SX TK WF YT';
 
 /// نص مصطنع لمدخلين سليمين على هيئة الملف (16 سطرًا) — لاختبار
 /// [formatViolations] بلا ملفات.
