@@ -100,6 +100,22 @@ class PrayerCountdown {
   final double progress;
 }
 
+/// ليلة واحدة من المغرب إلى فجر اليوم التالي، بأوقاتها الوسيطة.
+class NightWindow {
+  const NightWindow({
+    required this.maghrib,
+    required this.isha,
+    required this.midnight,
+    required this.lastThird,
+    required this.fajr,
+  });
+  final DateTime maghrib, isha, midnight, lastThird, fajr;
+
+  /// موضع [at] على الليل كنسبة (٠–١).
+  double position(DateTime at) =>
+      PreparePrayerDashboard.fraction(maghrib, fajr, at);
+}
+
 class PreparePrayerDashboard {
   const PreparePrayerDashboard(this.repository);
   final DashboardDataRepository repository;
@@ -163,6 +179,71 @@ class PreparePrayerDashboard {
   ) {
     for (final prayer in _prayers(entries)) {
       if (prayer.at.isAfter(now)) return prayer;
+    }
+    return null;
+  }
+
+  /// نسبة [at] بين [start] و[end] (٠–١)، وصفر لفترة فارغة أو معكوسة.
+  static double fraction(DateTime start, DateTime end, DateTime at) {
+    final total = end.difference(start).inMilliseconds;
+    if (total <= 0) return 0;
+    return (at.difference(start).inMilliseconds / total).clamp(0.0, 1.0);
+  }
+
+  /// مواقيت أيام متتالية مقسّمة يومًا يومًا؛ كل يوم يبدأ بالفجر (index 0).
+  static List<List<PrayerTimeEntry>> _days(List<PrayerTimeEntry> entries) {
+    final days = <List<PrayerTimeEntry>>[];
+    for (final entry in entries) {
+      if (entry.index == 0 || days.isEmpty) days.add([]);
+      days.last.add(entry);
+    }
+    return days;
+  }
+
+  /// مواقيت اليوم الذي يقع فجره في تاريخ [now]، أو قائمة فارغة.
+  static List<PrayerTimeEntry> dayOf(
+    List<PrayerTimeEntry> entries,
+    DateTime now,
+  ) {
+    for (final day in _days(entries)) {
+      if (day.first.index == 0 && sameDay(day.first.at, now)) return day;
+    }
+    return const [];
+  }
+
+  /// الليلة الجارية عند [now]، أو القادمة إن كان النهار قائمًا. تُعطى مواقيت
+  /// أيام متتالية كاملة (كل يوم ثمانية أوقات تبدأ بالفجر) كما في `liveTimes`.
+  static NightWindow? night(List<PrayerTimeEntry> entries, DateTime now) {
+    final days = _days(entries);
+    PrayerTimeEntry? pick(List<PrayerTimeEntry> day, int index) {
+      for (final e in day) {
+        if (e.index == index) return e;
+      }
+      return null;
+    }
+
+    for (var i = 0; i + 1 < days.length; i++) {
+      final maghrib = pick(days[i], 4);
+      final isha = pick(days[i], 5);
+      final midnight = pick(days[i], 6);
+      final lastThird = pick(days[i], 7);
+      final fajr = pick(days[i + 1], 0);
+      if (maghrib == null ||
+          isha == null ||
+          midnight == null ||
+          lastThird == null ||
+          fajr == null) {
+        continue;
+      }
+      if (fajr.at.isAfter(now)) {
+        return NightWindow(
+          maghrib: maghrib.at,
+          isha: isha.at,
+          midnight: midnight.at,
+          lastThird: lastThird.at,
+          fajr: fajr.at,
+        );
+      }
     }
     return null;
   }

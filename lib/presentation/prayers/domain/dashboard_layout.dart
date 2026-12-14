@@ -9,11 +9,21 @@ enum PrayerPanel {
   verticalTimeline('vertical_timeline', false),
   moon('moon', false),
   calendar('calendar', false),
-  countdown('countdown', false);
+  countdown('countdown', false),
+  nightThirds('night_thirds', false),
+  compactNow('compact_now', false),
+  prayerLog('prayer_log', false);
 
   const PrayerPanel(this.id, this.visibleByDefault);
   final String id;
   final bool visibleByDefault;
+
+  /// لوحات تعرض عدّادًا بالثواني، فتحتاج نبضة الشاشة كل ثانية.
+  bool get ticksEverySecond => const {
+    PrayerPanel.countdown,
+    PrayerPanel.verticalTimeline,
+    PrayerPanel.nightThirds,
+  }.contains(this);
 }
 
 class PanelPreference {

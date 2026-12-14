@@ -6,13 +6,17 @@ class PrayerTimeView {
     this.time,
     this.shortTime,
     this.icon,
-    this.legacy,
-  );
+    this.legacy, {
+    this.at,
+  });
   final String name;
   final String time;
   final String shortTime;
   final IconData icon;
   final Map<String, dynamic> legacy;
+
+  /// وقت الدخول الفعلي؛ يغيب في المعاينات التي لا تحتاجه.
+  final DateTime? at;
 }
 
 class DashboardViewData {
@@ -33,6 +37,17 @@ class DashboardViewData {
     required this.prayers,
     required this.night,
     required this.currentIndex,
+    required this.date,
+    required this.clock,
+    required this.hijriDayNumber,
+    required this.hijriMonthNumber,
+    required this.hijriMonthLength,
+    required this.hijriMonthStartWeekday,
+    required this.daysToRamadan,
+    required this.inRamadan,
+    this.now,
+    this.liveNight,
+    this.today = const [],
   });
   final String location, weekday, hijriDay, hijriMonth, hijriYear;
   final String locationDetails, hijriMonthAsset;
@@ -41,6 +56,24 @@ class DashboardViewData {
   final List<PrayerTimeView> prayers;
   final List<PrayerTimeView> night;
   final int currentIndex;
+
+  /// اليوم المعروض، والساعة الآن (بدقة الدقيقة).
+  final DateTime date, clock;
+
+  /// الساعة الآن إن كان اليوم المعروض هو اليوم، وإلا null فلا يُعرض تقدّم.
+  final DateTime? now;
+
+  /// الليلة الجارية أو القادمة من المواقيت الحية، أيًّا كان اليوم المعروض.
+  final NightWindow? liveNight;
+
+  /// مواقيت اليوم الفعلي الثمانية (لا اليوم المعروض) للبطاقات الحية.
+  final List<PrayerTimeView> today;
+  final int hijriDayNumber, hijriMonthNumber, hijriMonthLength;
+
+  /// يوم الأسبوع (`DateTime.weekday`) لأول الشهر الهجري.
+  final int hijriMonthStartWeekday;
+  final int daysToRamadan;
+  final bool inRamadan;
 }
 
 class CountdownViewData {
@@ -155,27 +188,29 @@ class DashboardPresenter {
       arabicName: 'dashboardMoon_${moon.phase.name}'.tr,
       englishName: 'dashboardMoon_${moon.phase.name}'.tr,
     );
-    final entries = data.times
-        .map(
-          (p) => PrayerTimeView(
-            p.name.tr,
-            time(p.at),
-            formatDate(p.at, 'h:mm'),
-            icons[p.index],
-            {
-              'title': p.name,
-              'time': time(p.at),
-              'dateTime': p.at,
-              'icon': icons[p.index],
-              'iqamaTime': data.showIqama && p.iqama != null
-                  ? time(p.iqama!)
-                  : null,
-            },
-          ),
-        )
-        .toList(growable: false);
+    PrayerTimeView view(PrayerTimeEntry p) => PrayerTimeView(
+      p.name.tr,
+      time(p.at),
+      formatDate(p.at, 'h:mm'),
+      icons[p.index],
+      {
+        'title': p.name,
+        'time': time(p.at),
+        'dateTime': p.at,
+        'icon': icons[p.index],
+        'iqamaTime': data.showIqama && p.iqama != null ? time(p.iqama!) : null,
+      },
+      at: p.at,
+    );
+    final entries = data.times.map(view).toList(growable: false);
+    final liveToday = PreparePrayerDashboard.dayOf(
+      data.liveTimes,
+      now,
+    ).map(view).toList(growable: false);
     var currentIndex = -1;
-    if (PreparePrayerDashboard.sameDay(data.date, now)) {
+    final isToday = PreparePrayerDashboard.sameDay(data.date, now);
+    final firstOfMonth = PreparePrayerDashboard.shiftDay(data.date, 1 - h.day);
+    if (isToday) {
       for (final p in data.times) {
         if (!p.at.isAfter(now)) currentIndex = p.index;
       }
@@ -199,8 +234,30 @@ class DashboardPresenter {
       prayers: entries.take(6).toList(),
       night: entries.skip(6).toList(),
       currentIndex: currentIndex,
+      date: data.date,
+      clock: now,
+      now: isToday ? now : null,
+      liveNight: PreparePrayerDashboard.night(data.liveTimes, now),
+      today: liveToday,
+      hijriDayNumber: h.day,
+      hijriMonthNumber: h.month,
+      hijriMonthLength: hijri.lengthOfMonth,
+      hijriMonthStartWeekday: firstOfMonth.weekday,
+      daysToRamadan: h.daysToRamadan,
+      inRamadan: h.inRamadan,
     );
   }
+
+  /// مدة بالساعات والدقائق («٣ س ١٢ د») بأرقام اللغة.
+  String duration(Duration value) {
+    final minutes = value.inMinutes.clamp(0, 99 * 60);
+    final h = minutes ~/ 60, m = minutes % 60;
+    if (h == 0) return 'dashboardDurationM'.trParams({'m': number(m)});
+    if (m == 0) return 'dashboardDurationH'.trParams({'h': number(h)});
+    return 'dashboardDurationHm'.trParams({'h': number(h), 'm': number(m)});
+  }
+
+  String percent(double value) => '${number((value * 100).round())}%';
 
   CountdownViewData? presentCountdown(PrayerCountdown? countdown) {
     if (countdown == null) return null;

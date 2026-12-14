@@ -5,13 +5,17 @@ enum DashboardStatus { loading, ready, locationRequired, error }
 class DashboardController extends GetxController with WidgetsBindingObserver {
   DashboardController(this.prepare, this.clock, {this.onExit})
     : selectedDate = PreparePrayerDashboard.day(clock.now()).obs,
-      now = clock.now().obs;
+      now = clock.now().obs,
+      tick = clock.now().obs;
   final PreparePrayerDashboard prepare;
   final DashboardClock clock;
   final void Function()? onExit;
   void leaveScreen() => onExit?.call();
   final Rx<DateTime> selectedDate;
   final Rx<DateTime> now;
+
+  /// آخر نبضة للمؤقّت (كل ثانية حين تظهر لوحة عدّاد، وإلا كل دقيقة).
+  final Rx<DateTime> tick;
   final data = Rxn<DashboardData>();
   final countdown = Rxn<PrayerCountdown>();
   final status = DashboardStatus.loading.obs;
@@ -86,6 +90,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
               time.minute != oldNow.minute ||
               time.difference(oldNow).abs() >= const Duration(minutes: 1);
           _advanceDay(time);
+          tick.value = time;
           if (minuteChanged || dayChanged) {
             now.value = time;
           }
