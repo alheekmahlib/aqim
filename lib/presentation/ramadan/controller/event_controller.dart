@@ -276,6 +276,7 @@ class EventController extends GetxController {
     box.write('adjustHijriDays', adjustHijriDays.value);
     initializeMonths();
     update();
+    _resyncNotificationsForHijriAdjustment();
   }
 
   void decreaseDay() {
@@ -283,6 +284,18 @@ class EventController extends GetxController {
     box.write('adjustHijriDays', adjustHijriDays.value);
     initializeMonths();
     update();
+    _resyncNotificationsForHijriAdjustment();
+  }
+
+  /// التعديل الهجري يحرّك أيام الصيام والعشر الأواخر؛ يتغير به توقيع الخطة
+  /// فتُعاد مزامنتها إن كانت تنبيهات الصيام مفعّلة.
+  void _resyncNotificationsForHijriAdjustment() {
+    unawaited(
+      PrayersNotificationsCtrl.instance.syncNotifications(
+        reason: 'hijri-adjustment',
+        debounce: const Duration(milliseconds: 400),
+      ),
+    );
   }
 
   void resetDate() {

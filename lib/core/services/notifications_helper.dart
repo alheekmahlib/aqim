@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../presentation/feedback/controller/feedback_controller.dart';
+import '../../presentation/prayers/notifications/domain/planned_notification.dart';
 import '../../presentation/prayers/prayers.dart';
 import '../utils/constants/lists.dart';
 import '../utils/helpers/app_router.dart';
@@ -205,6 +206,27 @@ class NotifyHelper {
         name: 'NotifyHelper',
       );
     }
+  }
+
+  /// جدولة إشعار من خطة الإشعارات كما بناه الباني: النصوص والحمولة والصوت
+  /// محسومة سلفًا. منبّه الأذان على أندرويد يرسله المطبّق دفعة واحدة.
+  Future<void> schedulePlanned(PlannedNotification notification) async {
+    if (!_initialized) await ensureInitialized();
+    await LocalNotificationsService.instance.scheduleNotification(
+      id: notification.id,
+      title: notification.title,
+      body: notification.body,
+      summary: notification.subtitle,
+      scheduledTime: notification.fireAt.toLocal(),
+      soundType: notification.androidSoundType,
+      payload: notification.payload,
+    );
+  }
+
+  /// إلغاء إشعار مجدول وحده، دون منبّه الأذان (يلغيه المطبّق دفعة واحدة).
+  Future<void> cancelScheduled(int id) async {
+    if (!_initialized) await ensureInitialized();
+    await LocalNotificationsService.instance.cancel(id);
   }
 
   Future<void> cancelNotification(int reminderId) async {

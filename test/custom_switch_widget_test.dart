@@ -97,11 +97,13 @@ const _makkah = LatLng(21.4225, 39.8262);
 /// (India ← muslim_world_league)، فتُميَّز به الطريقة قبل التبديل وبعده.
 const _sanaa = LatLng(15.3694, 44.1910);
 
-/// أثر إعادة الجدولة المرئي بلا تسجيل إضافة الإشعارات: حين الإقامة معطّلة —
-/// والاختبار كذلك — آخر ما تفعله إعادة الجدولة هو إلغاء إشعاراتها ثم توثيق «لا
-/// إقامة مجدولة» (علم GetStorage): غائبٌ قبلها في تخزين نظيف، false بعدها.
-bool? _iqamaScheduledFlag() =>
-    GetStorage().read<bool>('iqama_notifications_scheduled');
+/// أثر المزامنة المرئي بلا منصة إشعارات: لا إشعار مفعّل في الاختبار، فتحفظ
+/// المزامنة توقيع الخطة الفارغة (`notification_plan.signature`) دون أن تلمس
+/// المنصة: غائبٌ قبلها في تخزين نظيف، false بعدها.
+bool? _planSyncedFlag() =>
+    GetStorage().read<String>('notification_plan.signature') == null
+    ? null
+    : false;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -524,7 +526,7 @@ void main() {
             CalculationMethod.muslim_world_league,
             reason: 'قبل التبديل: الطريقة كالدولة المختارة يدويًّا',
           );
-          expect(_iqamaScheduledFlag(), isNull);
+          expect(_planSyncedFlag(), isNull);
 
           await controller.switchAutoCalculation(true);
           await settle();
@@ -547,7 +549,7 @@ void main() {
           expect(controller.state.isLoadingPrayerData.value, isFalse);
           expect(GetStorage().read(AUTO_CALCULATION), isTrue);
           expect(
-            _iqamaScheduledFlag(),
+            _planSyncedFlag(),
             isFalse,
             reason: 'تبديل طريقة الحساب يغيّر المواقيت فتُعاد جدولة الإشعارات',
           );
@@ -576,7 +578,7 @@ void main() {
           );
           expect(notified, greaterThanOrEqualTo(1));
           expect(
-            _iqamaScheduledFlag(),
+            _planSyncedFlag(),
             isNull,
             reason: 'لا إعادة جدولة في غير النشط إلا بعد نجاح إعادة الحساب',
           );
@@ -608,7 +610,7 @@ void main() {
           CalculationMethod.umm_al_qura,
           reason: 'قبل التبديل: طريقة بلد الموقع (تلقائي)',
         );
-        expect(_iqamaScheduledFlag(), isNull);
+        expect(_planSyncedFlag(), isNull);
 
         await controller.switchAutoCalculation(false);
         await settle();
@@ -620,7 +622,7 @@ void main() {
           reason: 'بعد إيقاف التلقائي: طريقة الدولة المختارة يدويًّا',
         );
         expect(
-          _iqamaScheduledFlag(),
+          _planSyncedFlag(),
           isFalse,
           reason: 'تبديل طريقة الحساب يعيد الجدولة كما بعد منتقي الدول',
         );

@@ -1,20 +1,7 @@
-import 'dart:io';
-
 import 'package:aqim/presentation/prayers/domain/macos_schedule_policy.dart';
 import 'package:aqim/presentation/prayers/prayers.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';
-
-/// نسخة اختبارية تخطّي دورة حياة AdhanController الثقيلة (مؤقتات/موقع).
-class _TestAdhanController extends AdhanController {
-  // التجاوز مقصود: يقرأ اختبار الأفق الحالة فقط.
-  @override
-  // ignore: must_call_super
-  Future<void> onInit() async {}
-}
 
 void main() {
   // (الأذان، الإقامة، التذكير، أنواع الصيام) ← الأفق المتوقع بالأيام.
@@ -99,62 +86,4 @@ void main() {
       expect(label, isNot(contains('2026')));
     });
   });
-
-  // الأفق يُقرأ من التخزين، فلا يُختبر إلا على مضيف macOS.
-  group('macOsFastingHorizonDays', () {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    late Directory tempDir;
-
-    setUpAll(() async {
-      tempDir = await Directory.systemTemp.createTemp('macos_horizon');
-      // مسار مؤقت لمزوّد المسار؛ يبقى حتى نهاية الملف كي لا يفشل flush المؤجل.
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('plugins.flutter.io/path_provider'),
-            (MethodCall call) async => tempDir.path,
-          );
-      await GetStorage.init();
-      await GetStorage.init('AdhanSounds');
-    });
-
-    tearDownAll(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-      try {
-        await tempDir.delete(recursive: true);
-      } catch (_) {}
-    });
-
-    setUp(() async {
-      await GetStorage('AdhanSounds').erase();
-      await GetStorage().erase();
-      Get.put<AdhanController>(_TestAdhanController(), permanent: true);
-    });
-
-    tearDown(Get.reset);
-
-    Future<void> enableAllAdhans() async {
-      final adhan = GetStorage('AdhanSounds');
-      for (final name in ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
-        await adhan.write('scheduledAdhan_$name', 'sound');
-      }
-    }
-
-    test('gives the five adhans the full 18-day horizon', () async {
-      await enableAllAdhans();
-
-      expect(macOsFastingHorizonDays(), 18);
-    });
-
-    test('shrinks to 9 days when iqama joins', () async {
-      await enableAllAdhans();
-      // الأفق يقرأ حالة المتحكم التي تُملأ من التخزين عند الإقلاع.
-      Get.find<AdhanController>().state.iqamaNotificationsEnabled.value = true;
-
-      expect(macOsFastingHorizonDays(), 9);
-    });
-
-    test('falls back to the minimum horizon when nothing is enabled', () {
-      expect(macOsFastingHorizonDays(), MacOSSchedulePolicy.minHorizonDays);
-    });
-  }, skip: !Platform.isMacOS);
 }

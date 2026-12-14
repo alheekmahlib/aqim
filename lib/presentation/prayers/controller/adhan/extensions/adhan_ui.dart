@@ -121,25 +121,22 @@ extension AdhanUi on AdhanController {
     }
   }
 
+  /// يحفظ نوع إشعار الصلاة ثم يعيد مزامنة الخطة كلها: تفعيل أذان صلاة واحدة
+  /// يغيّر ما يتسع له حد iOS من بقية الأنواع أيضًا.
   Future<void> notificationOptionsOnTap(int i, int prayerIndex) async {
-    await PrayersNotificationsCtrl.instance.scheduleDailyNotificationsForPrayer(
-      prayerIndex,
-      prayerNameList[prayerIndex]['title'],
-      notificationOptions[i]['title'],
-    );
+    final prayerName = prayerNameList[prayerIndex]['title'];
+    final String type = notificationOptions[i]['title'];
+    final adhanStorage = GetStorage('AdhanSounds');
+    if (type == 'nothing') {
+      await adhanStorage.remove('scheduledAdhan_$prayerName');
+    } else {
+      await adhanStorage.write('scheduledAdhan_$prayerName', type);
+    }
+    update(['change_notification']);
+    await PrayersNotificationsCtrl.instance.reschedulePrayers();
     // تفعيل إشعار قد يفتح استيقاظات الخلفية (iOS مع موقع مخزَّن): يُقيَّم
     // التسجيل فورًا لا عند الإقلاع البارد التالي.
     unawaited(GeneralController.instance.syncPrayerBackgroundRegistration());
-    // await NotifyHelper().scheduledNotification(
-    //   reminderId: 99999,
-    //   title: 'Fajr'.tr,
-    //   summary: 'وقت صلاة الفجر',
-    //   body: 'fajrBody'.tr,
-    //   isRepeats: false,
-    //   time: DateTime.now().add(const Duration(seconds: 10)),
-    //   payload: {'sound_type': 'sound'},
-    // );
-    update(['change_notification']);
   }
 
   /// تعديل إزاحة الإقامة لصلاة معينة بخطوة iqamaOffsetStep.
@@ -150,18 +147,11 @@ extension AdhanUi on AdhanController {
       isAdding ? iqamaOffsetStep : -iqamaOffsetStep,
     );
     update(['init_athan']);
-    // تحديث إشعارات الإقامة إن كانت مفعلة (نافذة قصيرة — عملية رخيصة).
-    if (state.iqamaNotificationsEnabled.value) {
-      try {
-        await PrayersNotificationsCtrl.instance.scheduleIqamaNotifications();
-      } catch (e) {
-        log('Failed to refresh iqama notifications: $e', name: 'AdhanUi');
-      }
-    }
+    // الإزاحة تغيّر مواعيد الإقامة والتصميت؛ المزامنة تعيد ما تغيّر وحده.
+    await PrayersNotificationsCtrl.instance.reschedulePrayers();
   }
 
-  /// تفعيل/تعطيل إشعارات الإقامة. التبديل يغيّر ميزانية خانات iOS
-  /// فيلزم إعادة جدولة كاملة لاشعارات الأذان.
+  /// تفعيل/تعطيل إشعارات الإقامة، ثم مزامنة الخطة كلها.
   /// نداء المنصة داخل try/finally: `finally` يستدعي update(['init_athan'])
   /// فيُعاد بناء أب المفتاح (GetBuilder ذي المعرف) فيعرض قيمة المصدر (Rx
   /// والتخزين) ولو رمى النداء.

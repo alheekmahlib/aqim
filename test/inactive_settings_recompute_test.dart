@@ -56,12 +56,13 @@ class _QuietNotificationsCtrl extends PrayersNotificationsCtrl {
   }
 }
 
-/// أثر إعادة الجدولة المرئي بلا تسجيل إضافات الإشعارات: حين الإقامة معطّلة —
-/// والاختبار كذلك — آخر ما تفعله إعادة الجدولة هو إلغاء إشعاراتها ثم توثيق «لا
-/// إقامة مجدولة» (علم GetStorage `iqama_notifications_scheduled`): غائبٌ قبلها في
-/// تخزين نظيف، false بعدها.
-bool? _iqamaScheduledFlag() =>
-    GetStorage().read<bool>('iqama_notifications_scheduled');
+/// أثر المزامنة المرئي بلا منصة إشعارات: لا إشعار مفعّل في الاختبار، فتحفظ
+/// المزامنة توقيع الخطة الفارغة (`notification_plan.signature`) دون أن تلمس
+/// المنصة: غائبٌ قبلها في تخزين نظيف، false بعدها.
+bool? _planSyncedFlag() =>
+    GetStorage().read<String>('notification_plan.signature') == null
+    ? null
+    : false;
 
 /// لمَن أطفأ «تحديد الموقع تلقائيًا» كان آخر فرع في initializeStoredAdhan — الذي
 /// تصل إليه كل نداءات forceUpdate — يكتفي بإسقاط علم التحميل: فتعديل الدقائق
@@ -233,13 +234,13 @@ void main() {
   );
 
   test('(ب) غير نشط + موقع مخزَّن: adjustPrayerTime يُعمل التعديل ويعيد جدولة '
-      'الإشعارات (علم iqama_notifications_scheduled)', () async {
+      'الإشعارات (توقيع الخطة)', () async {
     await seedStoredLocation();
     final controller = registerAll();
     setActive(false);
     expect(await controller.hydratePrayerStateFromStorage(), isTrue);
     await settle();
-    expect(_iqamaScheduledFlag(), isNull);
+    expect(_planSyncedFlag(), isNull);
     expect(controller.prayerNameList[0]['adjustment'], 0);
     final timesBefore = controller.state.prayerTimes;
 
@@ -253,7 +254,7 @@ void main() {
       reason: 'المواقيت تُعاد بالتعديل الجديد في الجلسة نفسها',
     );
     expect(
-      _iqamaScheduledFlag(),
+      _planSyncedFlag(),
       isFalse,
       reason: 'تعديل الدقائق يغيّر مواقيت الإشعارات فتُعاد جدولتها',
     );
@@ -265,7 +266,7 @@ void main() {
     () async {
       final controller = registerAll();
       setActive(false);
-      expect(_iqamaScheduledFlag(), isNull);
+      expect(_planSyncedFlag(), isNull);
 
       // بلا موقع أصلًا: يعود مبكرًا.
       await controller.initializeStoredAdhan(forceUpdate: true);
@@ -278,7 +279,7 @@ void main() {
       expect(controller.state.prayerTimes, isNull);
       expect(controller.state.isLoadingPrayerData.value, isFalse);
       expect(
-        _iqamaScheduledFlag(),
+        _planSyncedFlag(),
         isNull,
         reason: 'بلا إعادة حساب ناجحة لا إعادة جدولة',
       );

@@ -159,8 +159,7 @@ class PrayerFeaturesBinding extends Bindings {
 }
 
 /// أثر حفظ الإعدادات:
-/// - التذكير: تفعيل/تعطيل على iOS يغيّر الخانات المحجوزة فيُعاد أفق الأذان
-///   كاملًا؛ وما عدا ذلك مزامنة للتذكير وحده.
+/// - التذكير: أي تغيير يعيد مزامنة خطة الإشعارات (تُعاد الفروق وحدها).
 /// - التصميت: أي تغيير (تفعيل أو مدة أو استثناء) يعيد مزامنة الفترات؛
 ///   وتعديل الإقامات يمر عبر reschedulePrayers.
 Future<void> _applySettingsSideEffects(
@@ -173,10 +172,8 @@ Future<void> _applySettingsSideEffects(
 
   final reminderBefore = previous[PrayerFeature.reminder];
   final reminderAfter = next[PrayerFeature.reminder];
-  if (reminderBefore.enabled != reminderAfter.enabled && Platform.isIOS) {
+  if (reminderBefore.enabled || reminderAfter.enabled) {
     await PrayersNotificationsCtrl.instance.reschedulePrayers();
-  } else if (reminderBefore.enabled || reminderAfter.enabled) {
-    await PrayersNotificationsCtrl.instance.synchronizePrayerReminders();
   }
 
   final silenceBefore = previous[PrayerFeature.silence];

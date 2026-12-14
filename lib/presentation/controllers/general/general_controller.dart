@@ -125,7 +125,6 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       }
       await BGServices().registerTask();
       await PrayersWidgetConfig.initialize();
-      await BackgroundTaskHandler.initializeHandler();
       if (Platform.isIOS) {
         LocalNotificationsService.onNotificationOpened = () =>
             PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();

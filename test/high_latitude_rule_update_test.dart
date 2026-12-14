@@ -91,12 +91,13 @@ Map<String, dynamic> _dailyCacheOf(LatLng at, HighLatitudeRule rule) {
   };
 }
 
-/// أثر إعادة الجدولة المرئي بلا تسجيل إضافات الإشعارات: حين الإقامة معطّلة —
-/// والاختبار كذلك — آخر ما تفعله إعادة الجدولة هو إلغاء إشعاراتها ثم توثيق «لا
-/// إقامة مجدولة» (علم GetStorage `iqama_notifications_scheduled`): غائبٌ قبلها في
-/// تخزين نظيف، false بعدها.
-bool? _iqamaScheduledFlag() =>
-    GetStorage().read<bool>('iqama_notifications_scheduled');
+/// أثر المزامنة المرئي بلا منصة إشعارات: لا إشعار مفعّل في الاختبار، فتحفظ
+/// المزامنة توقيع الخطة الفارغة (`notification_plan.signature`) دون أن تلمس
+/// المنصة: غائبٌ قبلها في تخزين نظيف، false بعدها.
+bool? _planSyncedFlag() =>
+    GetStorage().read<String>('notification_plan.signature') == null
+    ? null
+    : false;
 
 /// تغيير «قاعدة خطوط العرض العليا» في الإعدادات كان يغيّر أعلام RxBool ويكتب
 /// التخزين دون أن ينبّه GetBuilder(id: 'init_athan') (الحالة 1)، ودون أن يعيد
@@ -688,17 +689,17 @@ void main() {
   });
 
   test('10. إعادة الجدولة: اختيار قاعدة يعيد جدولة الإشعارات (علم '
-      'iqama_notifications_scheduled)', () async {
+      'توقيع الخطة)', () async {
     await seedStoredLocation();
     final controller = registerAll();
     setActive(true);
-    expect(_iqamaScheduledFlag(), isNull);
+    expect(_planSyncedFlag(), isNull);
 
     await controller.getHighLatitudeRule(1);
     await settle();
 
     expect(
-      _iqamaScheduledFlag(),
+      _planSyncedFlag(),
       isFalse,
       reason: 'تغيير القاعدة يعيد الحساب فتُعاد جدولة الإشعارات',
     );
@@ -710,12 +711,12 @@ void main() {
     setActive(false);
     expect(await controller.hydratePrayerStateFromStorage(), isTrue);
     await settle();
-    expect(_iqamaScheduledFlag(), isNull);
+    expect(_planSyncedFlag(), isNull);
 
     await controller.getHighLatitudeRule(1);
     await settle();
 
-    expect(_iqamaScheduledFlag(), isFalse);
+    expect(_planSyncedFlag(), isFalse);
   });
 
   test(
@@ -723,7 +724,7 @@ void main() {
     () async {
       final controller = registerAll();
       setActive(false);
-      expect(_iqamaScheduledFlag(), isNull);
+      expect(_planSyncedFlag(), isNull);
 
       await controller.getHighLatitudeRule(1);
       await settle();
@@ -731,7 +732,7 @@ void main() {
       expect(controller.state.prayerTimes, isNull);
       expect(controller.state.isLoadingPrayerData.value, isFalse);
       expect(
-        _iqamaScheduledFlag(),
+        _planSyncedFlag(),
         isNull,
         reason: 'بلا إعادة حساب ناجحة لا إعادة جدولة',
       );
@@ -952,7 +953,7 @@ void main() {
     await seedUmmAlQuraLocation(at: _highNorth);
     final controller = registerAll();
     setActive(true);
-    expect(_iqamaScheduledFlag(), isNull);
+    expect(_planSyncedFlag(), isNull);
 
     await controller.getHighLatitudeRule(2);
     await settle();
@@ -965,7 +966,7 @@ void main() {
       PrayerCacheManager.getCachedPrayerData()?['highLatitudeRule'],
       'HighLatitudeRule.middle_of_the_night',
     );
-    expect(_iqamaScheduledFlag(), isFalse, reason: 'إعادة الجدولة اكتملت');
+    expect(_planSyncedFlag(), isFalse, reason: 'إعادة الجدولة اكتملت');
   });
 
   test(

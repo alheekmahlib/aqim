@@ -68,12 +68,13 @@ class _QuietNotificationsCtrl extends PrayersNotificationsCtrl {
   Future<void> onInit() async {}
 }
 
-/// أثر إعادة الجدولة المرئي بلا تسجيل إضافة الإشعارات: حين الإقامة معطّلة —
-/// والاختبار كذلك — آخر ما تفعله إعادة الجدولة هو إلغاء إشعاراتها ثم توثيق «لا
-/// إقامة مجدولة» (علم GetStorage `iqama_notifications_scheduled`): غائبٌ قبلها في
-/// تخزين نظيف، false بعدها.
-bool? iqamaScheduledFlag() =>
-    GetStorage().read<bool>('iqama_notifications_scheduled');
+/// أثر المزامنة المرئي بلا منصة إشعارات: لا إشعار مفعّل في الاختبار، فتحفظ
+/// المزامنة توقيع الخطة الفارغة (`notification_plan.signature`) دون أن تلمس
+/// المنصة: غائبٌ قبلها في تخزين نظيف، false بعدها.
+bool? planSyncedFlag() =>
+    GetStorage().read<String>('notification_plan.signature') == null
+    ? null
+    : false;
 
 /// كاش يومي بالحقول التي يكتبها toJson لمعاملات [params] ويقرأها fromJson؛
 /// [madhab] و[isHanafi] كما كُتبا في الكاش.
@@ -887,7 +888,7 @@ void main() {
           expect(GetStorage().read(SHAFI), isTrue);
           // وبلا إعادة حساب ناجحة لا إعادة جدولة
           expect(
-            iqamaScheduledFlag(),
+            planSyncedFlag(),
             isNull,
             reason: 'إعادة الجدولة في غير النشط فقط عند نجاح إعادة الحساب',
           );
@@ -895,20 +896,20 @@ void main() {
       );
 
       test(
-        '16. بعد hanafiOnTap أُعيدت جدولة الإشعارات (علم iqama_notifications_scheduled)',
+        '16. بعد hanafiOnTap أُعيدت جدولة الإشعارات (توقيع الخطة)',
         () async {
           Get.put<PrayersNotificationsCtrl>(
             _QuietNotificationsCtrl(),
             permanent: true,
           );
           final controller = await hydratedInYemen();
-          expect(iqamaScheduledFlag(), isNull);
+          expect(planSyncedFlag(), isNull);
 
           await controller.hanafiOnTap(true);
           await settle();
 
           expect(
-            iqamaScheduledFlag(),
+            planSyncedFlag(),
             isFalse,
             reason: 'تبديل المذهب يغيّر العصر فتُعاد جدولة الإشعارات',
           );
@@ -934,13 +935,13 @@ void main() {
         expect(await controller.hydratePrayerStateFromStorage(), isTrue);
         await settle();
         expect(controller.state.prayerTimes, isNotNull);
-        expect(iqamaScheduledFlag(), isNull);
+        expect(planSyncedFlag(), isNull);
 
         await controller.hanafiOnTap(true);
         await settle();
 
         expect(controller.state.params.madhab, Madhab.hanafi);
-        expect(iqamaScheduledFlag(), isFalse);
+        expect(planSyncedFlag(), isFalse);
       },
     );
   });

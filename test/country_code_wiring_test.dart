@@ -880,15 +880,13 @@ void main() {
         http.abortPending();
       });
 
-      /// أثر إعادة الجدولة المرئي بلا تسجيل إضافة الإشعارات في الاختبار
-      /// (بدل GetX لا يعترضها: reschedulePrayers عضو extension يُرسَل
-      /// استاتيكيًّا). حين الإقامة معطَّلة — والاختبار كذلك — آخر ما تفعله
-      /// إعادة الجدولة هو إلغاء إشعاراتها ثم توثيق «لا إقامة مجدولة» (علم
-      /// GetStorage `iqama_notifications_scheduled` في
-      /// schedule_daily_extension.dart): غائبٌ قبلها في تخزين نظيف، false
-      /// بعدها. لا يختبر به وصولُ الجدولة إلى منصة الإشعارات نفسها.
-      bool? iqamaScheduledFlag() =>
-          GetStorage().read<bool>('iqama_notifications_scheduled');
+      /// أثر المزامنة المرئي بلا منصة إشعارات: لا إشعار مفعّل في الاختبار، فتحفظ
+      /// المزامنة توقيع الخطة الفارغة (`notification_plan.signature`) دون أن تلمس
+      /// المنصة: غائبٌ قبلها في تخزين نظيف، false بعدها.
+      bool? planSyncedFlag() =>
+          GetStorage().read<String>('notification_plan.signature') == null
+          ? null
+          : false;
 
       /// ينفّذ [body] في نطاق يمرّر إنشاء HttpClient إلى ثقب التوقيت؛ يتقدّم
       /// على رابط الاختبار (HttpOverrides.current) ولا يمسّ حالته العامة.
@@ -983,14 +981,14 @@ void main() {
         () => withHeldReverse(() async {
           final controller = await seedSanaaWithoutCode(withReverseCache: true);
           await hydrateOfflineThenGoOnline(controller);
-          expect(iqamaScheduledFlag(), isNull);
+          expect(planSyncedFlag(), isNull);
 
           await controller.resolveStoredCountryCodeInBackground();
 
           expect(PrayerCacheManager.getStoredCountryCode(), 'YE');
           expect(controller.state.params.method, CalculationMethod.umm_al_qura);
           expect(
-            iqamaScheduledFlag(),
+            planSyncedFlag(),
             isFalse,
             reason:
                 'الكاش المعاد بناؤه يبدو صالحًا فلا يمرّ مسار الخلفية بالجدولة',
@@ -1004,14 +1002,14 @@ void main() {
           final controller = await seedSanaaWithoutCode(withReverseCache: true);
           Get.find<GeneralController>().state.activeLocation.value = true;
           await hydrateOfflineThenGoOnline(controller);
-          expect(iqamaScheduledFlag(), isNull);
+          expect(planSyncedFlag(), isNull);
 
           await controller.resolveStoredCountryCodeInBackground();
 
           expect(PrayerCacheManager.getStoredCountryCode(), 'YE');
           expect(controller.state.params.method, CalculationMethod.umm_al_qura);
           expect(controller.state.prayerTimes, isNotNull);
-          expect(iqamaScheduledFlag(), isFalse);
+          expect(planSyncedFlag(), isFalse);
         }),
       );
     });

@@ -64,8 +64,8 @@ class AdhanController extends GetxController {
     }
   }
 
-  /// إعادة جدولة الإقلاع: تنتظر أول فريم مرسوم ثم مهلة تتجاوز مدة السبلاش
-  /// (4.3 ثانية + التنقل) قبل بدء العمل الثقيل كي لا يزاحم الرسم.
+  /// مزامنة الإشعارات عند الإقلاع: تنتظر أول فريم مرسوم ثم مهلة تتجاوز مدة
+  /// السبلاش (4.3 ثانية + التنقل) كي لا تزاحم الرسم.
   Future<void> _bootstrapPrayerNotificationsAfterSplash() async {
     try {
       // macOS قد يُطلق بلا نافذة (مع تسجيل الدخول) فلا يُرسم أول إطار: مهلة كي
@@ -77,7 +77,9 @@ class AdhanController extends GetxController {
     } catch (_) {}
     await Future<void>.delayed(const Duration(seconds: 5));
     if (BGServices.isHeadless) return;
-    await PrayersNotificationsCtrl.instance.reschedulePrayers();
+    // لا إعادة جدولة كاملة عند كل فتح: تُبنى الخطة فقط إن تغيّرت الإعدادات
+    // أو قصرت أو بدأ يوم جديد، وتُطبَّق فروقها وحدها.
+    await PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded();
     refillTicker?.start();
   }
 
@@ -288,8 +290,7 @@ class AdhanController extends GetxController {
     if (state.autoCalculationMethod.value) {
       await learnStoredCountryCode(autoCountryName);
     }
-    return MonthlyPrayerCache.currentCalculationDefaults()
-        .method
+    return MonthlyPrayerCache.currentCalculationDefaults().method
         .getParameters();
   }
 

@@ -1,9 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer';
-import 'dart:io' show Platform;
 
-import 'package:adhan/adhan.dart' show DateComponents, PrayerTimes;
 import 'package:aqim/core/utils/constants/extensions/convert_number_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +13,6 @@ import 'package:hijri_date/hijri_date.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../core/widgets/reactive_number_text.dart';
-import '../../core/services/notifications_helper.dart';
 import '../../core/utils/constants/extensions/bottom_sheet_extension.dart';
 import '../../core/utils/constants/extensions/extensions.dart';
 import '../../core/utils/constants/extensions/svg_extensions.dart';
@@ -24,10 +20,8 @@ import '../../core/utils/constants/extensions/text_span_extension.dart';
 import '../../core/utils/constants/lottie.dart';
 import '../../core/utils/constants/svg_constants.dart';
 import '../../core/widgets/custom_switch_widget.dart';
-import '../prayers/domain/adhan_window_policy.dart';
-import '../prayers/domain/macos_schedule_policy.dart';
 import '../prayers/prayers.dart';
-import 'domain/fasting_schedule_policy.dart';
+import '../prayers/notifications/data/stored_fasting_notification_settings.dart';
 
 part 'controller/event_controller.dart';
 part 'controller/ramadan_controller.dart';

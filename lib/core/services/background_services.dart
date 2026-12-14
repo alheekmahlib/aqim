@@ -6,13 +6,15 @@ import 'dart:io' show Platform;
 
 import 'package:background_fetch/background_fetch.dart';
 import 'package:connectivity_kit/connectivity_kit.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '/core/services/languages/dependency_inj.dart' as languages;
+import '/core/services/languages/localization_controller.dart';
 import '/core/services/prayer_background_manager.dart';
 import '../../presentation/feedback/controller/feedback_controller.dart';
 import '../../presentation/prayers/features/presentation/prayer_features_binding.dart';
@@ -38,6 +40,7 @@ void backgroundFetchHeadlessTask(HeadlessEvent task) async {
     WidgetsFlutterBinding.ensureInitialized();
     await GetStorage.init();
     await GetStorage.init('AdhanSounds');
+    await _loadHeadlessTranslations();
     if (_timedOutTasks.contains(taskId)) return;
     Location.instance.restoreFromStorage();
     // هذه العملية لا تمرّ بـmain(): الاتصال يُسجَّل هنا وإلا رمى
@@ -63,6 +66,18 @@ void backgroundFetchHeadlessTask(HeadlessEvent task) async {
     );
   } finally {
     if (!_timedOutTasks.remove(taskId)) BackgroundFetch.finish(taskId);
+  }
+}
+
+/// عملية الخلفية على أندرويد لا تمر بـmain() ولا بـGetMaterialApp: بلا ترجمات
+/// تخرج نصوص الإشعارات مفاتيحَ خامًا ويتغيّر توقيع الخطة، فتُحمَّل هنا بلغة
+/// المستخدم المخزنة.
+Future<void> _loadHeadlessTranslations() async {
+  try {
+    Get.addTranslations(await languages.init());
+    Get.locale = LocalizationController.instance.locale;
+  } catch (e) {
+    log('Loading translations failed: $e', name: 'Background service');
   }
 }
 
@@ -144,23 +159,6 @@ class BGServices {
   static void cancelForegroundMidnightTimer() {
     _midnightTimer?.cancel();
     _midnightTimer = null;
-  }
-}
-
-/// معالج المهام في الخلفية المحلي (MethodChannel)
-class BackgroundTaskHandler {
-  static const MethodChannel platform = MethodChannel(
-    'com.alheekmah.alheekmahLibrary/background_tasks',
-  );
-
-  static Future<void> initializeHandler() async {
-    platform.setMethodCallHandler((call) async {
-      if (call.method == 'performDailyTasks') {
-        await PrayerBackgroundManager.executeDailyTasks();
-      } else if (call.method == 'performBackgroundFetch') {
-        await _executeBackgroundTask('native_callback');
-      }
-    });
   }
 }
 

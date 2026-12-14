@@ -57,6 +57,12 @@ final RegExp _trUsage = RegExp(
   r'''(['"])([A-Za-z](?:\\.|(?!\1)[^\\$\[\]{}\n\r])*)\1\s*\.tr(?:Params|Args|Plural)?(?![A-Za-z0-9_])''',
 );
 
+/// نص حرفي يُمرَّر أولًا إلى مترجم مَحقون `translate(...)`، كما يفعل باني خطة
+/// الإشعارات النقي بدل `.tr`.
+final RegExp _translateCall = RegExp(
+  r'''\btranslate\(\s*(['"])([A-Za-z](?:\\.|(?!\1)[^\\$\[\]{}\n\r])*)\1''',
+);
+
 /// حارس تكافؤ مفاتيح الترجمة (الإصلاح 07 — المرحلة أ).
 ///
 /// `ar` هو المرجع: لا مفتاح زائد عنه في أي لغة، ولا مفتاح له يغيب عن أي لغة
@@ -502,11 +508,12 @@ List<File> _dartFiles(String dir) {
 
 /// المفاتيح المستعملة ساكنًا في نص Dart واحد — شرح النمط عند [_trUsage].
 Set<String> _staticKeysIn(String source) => {
-  for (final match in _trUsage.allMatches(source))
-    (match.group(2) ?? '')
-        .replaceAll(r"\'", "'")
-        .replaceAll(r'\"', '"')
-        .replaceAll(r'\\', r'\'),
+  for (final pattern in [_trUsage, _translateCall])
+    for (final match in pattern.allMatches(source))
+      (match.group(2) ?? '')
+          .replaceAll(r"\'", "'")
+          .replaceAll(r'\"', '"')
+          .replaceAll(r'\\', r'\'),
 };
 
 /// أول ملف Dart في `lib/` (بترتيب المسارات) كل مفاتيحه الساكنة معرَّفة في
