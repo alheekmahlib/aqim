@@ -14,10 +14,16 @@ import 'planned_notification.dart';
 typedef NotificationTranslate =
     String Function(String key, [Map<String, String>? params]);
 
-/// مخططات المعرّفات. هي نفسها المستعملة قبل الخطة، حتى يلغي التحديث كل ما
-/// جُدول قبله ولا يبقى إشعار قديم عالقًا.
+/// مخططات المعرّفات. الخانة [slotFor] مربوطة بتاريخ اليوم نفسه (رقم اليوم منذ
+/// 1970 باقي القسمة على [slotCycle]) لا بموقعه من اليوم الحالي، فيبقى معرّف
+/// الصلاة نفسها ثابتًا من يوم لآخر، ولا يعيد مطبّق الفروق إلا الأيام الجديدة.
+/// النطاقات داخل [managedRanges]، فيُلغى ما جُدول بالمخطط القديم عند أول تطبيق.
 abstract final class NotificationIds {
-  /// الأذان: `20000 + day*10 + prayerKey`، والإقامة في الخانات 5-9.
+  /// دورة الخانات؛ لا تقل عن أطول أفق ([NotificationPlanBuilder.maxDays]) كي
+  /// لا يتصادم يومان في خطة واحدة.
+  static const int slotCycle = 50;
+
+  /// الأذان: `20000 + slot*10 + prayerKey`، والإقامة في الخانات 5-9.
   static const int prayerBase = 20000;
   static const int dayStride = 10;
   static const int iqamaSlotOffset = 5;
@@ -25,10 +31,10 @@ abstract final class NotificationIds {
   /// تذكير «افتح التطبيق»: معرّف واحد.
   static const int openAppReminder = 21000;
 
-  /// تذكير ما قبل الصلاة: `21100 + day*10 + prayer.index`.
+  /// تذكير ما قبل الصلاة: `21100 + slot*10 + prayer.index`.
   static const int reminderBase = 21100;
 
-  /// الصيام: `base + day`.
+  /// الصيام: `base + slot`.
   static const int suhoorBase = 1000;
   static const int iftarBase = 1050;
   static const int lastTenBase = 1100;
@@ -40,11 +46,26 @@ abstract final class NotificationIds {
     [20000, 21999],
   ];
 
-  static int adhan({required int prayerKey, required int day}) =>
-      prayerBase + day * dayStride + prayerKey;
+  /// خانة اليوم المدني [civilDay] في الدورة.
+  static int slotFor(DateTime civilDay) {
+    final epochDay =
+        DateTime.utc(
+          civilDay.year,
+          civilDay.month,
+          civilDay.day,
+        ).millisecondsSinceEpoch ~/
+        Duration.millisecondsPerDay;
+    return epochDay % slotCycle;
+  }
 
-  static int iqama({required int prayerKey, required int day}) =>
-      prayerBase + day * dayStride + iqamaSlotOffset + prayerKey;
+  static int adhan({required int prayerKey, required int slot}) =>
+      prayerBase + slot * dayStride + prayerKey;
+
+  static int iqama({required int prayerKey, required int slot}) =>
+      prayerBase + slot * dayStride + iqamaSlotOffset + prayerKey;
+
+  static int reminder({required PrayerId prayer, required int slot}) =>
+      reminderBase + slot * dayStride + prayer.index;
 
   static bool isManaged(int id) =>
       managedRanges.any((range) => id >= range[0] && id <= range[1]);
@@ -116,10 +137,17 @@ class NotificationPlanBuilder {
         ),
     ];
 
+    final slots = [
+      for (var day = 0; day < days; day++)
+        NotificationIds.slotFor(
+          AdhanWindowPolicy.addCalendarDays(localNow, day),
+        ),
+    ];
+
     final entries = <PlannedNotification>[
-      ..._adhanAndIqama(inputs, timesByDay, localNow),
-      ..._reminders(inputs, timesByDay, localNow),
-      ..._fasting(inputs, timesByDay, localNow),
+      ..._adhanAndIqama(inputs, timesByDay, slots, localNow),
+      ..._reminders(inputs, timesByDay, slots, localNow),
+      ..._fasting(inputs, timesByDay, slots, localNow),
     ]..sort(_byFireAtThenId);
 
     if (entries.isNotEmpty) {
@@ -162,6 +190,7 @@ class NotificationPlanBuilder {
   Iterable<PlannedNotification> _adhanAndIqama(
     NotificationPlanInputs inputs,
     List<PrayerTimes> timesByDay,
+    List<int> slots,
     DateTime now,
   ) sync* {
     for (var day = 0; day < timesByDay.length; day++) {
@@ -177,7 +206,7 @@ class NotificationPlanBuilder {
           final body = translate(_adhanBodyKey(prayer));
           yield _entry(
             inputs,
-            id: NotificationIds.adhan(prayerKey: prayerKey, day: day),
+            id: NotificationIds.adhan(prayerKey: prayerKey, slot: slots[day]),
             kind: PlannedNotificationKind.adhan,
             fireAt: adhanTime,
             title: prayerName,
@@ -203,7 +232,7 @@ class NotificationPlanBuilder {
         if (!iqamaTime.isAfter(now)) continue;
         yield _entry(
           inputs,
-          id: NotificationIds.iqama(prayerKey: prayerKey, day: day),
+          id: NotificationIds.iqama(prayerKey: prayerKey, slot: slots[day]),
           kind: PlannedNotificationKind.iqama,
           fireAt: iqamaTime,
           title: translate('iqama'),
@@ -221,6 +250,7 @@ class NotificationPlanBuilder {
   Iterable<PlannedNotification> _reminders(
     NotificationPlanInputs inputs,
     List<PrayerTimes> timesByDay,
+    List<int> slots,
     DateTime now,
   ) sync* {
     final reminders = reminderPlanner.plan(
@@ -236,9 +266,12 @@ class NotificationPlanBuilder {
     );
     for (final reminder in reminders) {
       final prayerName = translate(prayerLabelKey(reminder.prayer));
+      // معرّف المخطِّط نسبي لليوم؛ يُستخرج منه اليوم ويُحوَّل إلى خانة التاريخ.
+      final day =
+          (reminder.id - reminderPlanner.baseId) ~/ reminderPlanner.dayStride;
       yield _entry(
         inputs,
-        id: reminder.id,
+        id: NotificationIds.reminder(prayer: reminder.prayer, slot: slots[day]),
         kind: PlannedNotificationKind.reminder,
         fireAt: reminder.time,
         title: translate('prayerReminderTitle'),
@@ -262,6 +295,7 @@ class NotificationPlanBuilder {
   Iterable<PlannedNotification> _fasting(
     NotificationPlanInputs inputs,
     List<PrayerTimes> timesByDay,
+    List<int> slots,
     DateTime now,
   ) sync* {
     final fasting = inputs.fasting;
@@ -280,7 +314,7 @@ class NotificationPlanBuilder {
         yield* _fastingEntry(
           inputs,
           now,
-          id: NotificationIds.suhoorBase + day,
+          id: NotificationIds.suhoorBase + slots[day],
           kind: PlannedNotificationKind.suhoor,
           fireAt: times.fajr.subtract(Duration(minutes: fasting.suhoorMinutes)),
           titleKey: 'suhoorReminder',
@@ -291,7 +325,7 @@ class NotificationPlanBuilder {
         yield* _fastingEntry(
           inputs,
           now,
-          id: NotificationIds.iftarBase + day,
+          id: NotificationIds.iftarBase + slots[day],
           kind: PlannedNotificationKind.iftar,
           fireAt: times.maghrib.subtract(
             Duration(minutes: fasting.iftarMinutes),
@@ -305,7 +339,7 @@ class NotificationPlanBuilder {
         yield* _fastingEntry(
           inputs,
           now,
-          id: NotificationIds.lastTenBase + day,
+          id: NotificationIds.lastTenBase + slots[day],
           kind: PlannedNotificationKind.lastTen,
           fireAt: times.maghrib.subtract(lastTenLeadTime),
           titleKey: 'lastTenNights',

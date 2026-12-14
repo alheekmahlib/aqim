@@ -87,8 +87,46 @@ DateTime civilOf(int year, int month, int day) =>
 DateTime dayBefore(DateTime d, int days) =>
     DateTime(d.year, d.month, d.day - days);
 
-/// يوم الخطة (الفهرس) الذي يقابله المعرّف.
-int dayOfFastingId(int id, int base) => id - base;
+/// خانة اليوم [day] من خطة تبدأ في [now].
+int slotAt(DateTime now, int day) =>
+    NotificationIds.slotFor(DateTime(now.year, now.month, now.day + day));
+
+/// يوم الخطة (الفهرس) الذي تقابله الخانة [slot] في خطة تبدأ في [now].
+int dayOfSlot(int slot, DateTime now) {
+  const cycle = NotificationIds.slotCycle;
+  return ((slot - slotAt(now, 0)) % cycle + cycle) % cycle;
+}
+
+/// يوم الخطة الذي يقابله معرّف صيام.
+int dayOfFastingId(int id, int base, DateTime now) => dayOfSlot(id - base, now);
+
+/// يحوّل معرّفًا مكتوبًا بصيغة «اليوم النسبي» (20000 + يوم*10 + خانة، 21100 +
+/// يوم*10 + صلاة، أو أساس الصيام + يوم) إلى المعرّف الفعلي المربوط بالتاريخ.
+int idAt(DateTime now, int relativeId) {
+  if (relativeId >= NotificationIds.prayerBase &&
+      relativeId < NotificationIds.openAppReminder) {
+    final offset = relativeId - NotificationIds.prayerBase;
+    return NotificationIds.prayerBase +
+        slotAt(now, offset ~/ 10) * 10 +
+        offset % 10;
+  }
+  if (relativeId >= NotificationIds.reminderBase) {
+    final offset = relativeId - NotificationIds.reminderBase;
+    return NotificationIds.reminderBase +
+        slotAt(now, offset ~/ 10) * 10 +
+        offset % 10;
+  }
+  for (final base in [
+    NotificationIds.lastTenBase,
+    NotificationIds.iftarBase,
+    NotificationIds.suhoorBase,
+  ]) {
+    if (relativeId >= base) return base + slotAt(now, relativeId - base);
+  }
+  throw ArgumentError.value(relativeId, 'relativeId');
+}
+
+final jan10 = DateTime(2026, 1, 10);
 
 Iterable<PlannedNotification> ofKind(
   List<PlannedNotification> plan,
@@ -123,7 +161,7 @@ void main() {
       }
     });
 
-    test('keeps the existing id schemes', () {
+    test('ids are bound to the calendar day in the existing ranges', () {
       final now = DateTime(2026, 1, 10);
       final plan = builder.build(
         inputsWith(fasting: const FastingNotificationSettings()),
@@ -132,11 +170,34 @@ void main() {
       );
       final ids = plan.map((n) => n.id).toSet();
       // اليوم 2: الفجر 20020، والعشاء 20024، وإقامة الفجر 20025.
-      expect(ids, containsAll([20020, 20024, 20025, 20029]));
+      expect(
+        ids,
+        containsAll([20020, 20024, 20025, 20029].map((r) => idAt(now, r))),
+      );
       // التذكير: 21100 + day*10 + prayer.index.
-      expect(ids, containsAll([21100, 21104, 21120, 21124]));
+      expect(
+        ids,
+        containsAll([21100, 21104, 21120, 21124].map((r) => idAt(now, r))),
+      );
       expect(plan.last.id, NotificationIds.openAppReminder);
       expect(plan.last.kind, PlannedNotificationKind.openApp);
+    });
+
+    test('the same prayer keeps its id when the plan starts a day later', () {
+      final today = builder.build(inputsWith(), now: jan10, days: 5);
+      final tomorrow = builder.build(
+        inputsWith(),
+        now: DateTime(2026, 1, 11),
+        days: 5,
+      );
+      final todayHashes = {for (final n in today) n.id: n.contentHash};
+      final shared = tomorrow
+          .where((n) => n.kind != PlannedNotificationKind.openApp)
+          .where((n) => n.fireAt.isBefore(today[today.length - 2].fireAt));
+      expect(shared, isNotEmpty);
+      for (final n in shared) {
+        expect(todayHashes[n.id], n.contentHash, reason: '$n changed');
+      }
     });
 
     test('rejects a horizon the id schemes cannot hold', () {
@@ -162,11 +223,11 @@ void main() {
       );
       expect(plan.every((n) => n.fireAt.isAfter(now.toUtc())), isTrue);
       final ids = plan.map((n) => n.id).toSet();
-      expect(ids, isNot(contains(20000))); // فجر اليوم الأول
-      expect(ids, isNot(contains(20001))); // ظهر اليوم الأول
-      expect(ids, contains(20006)); // إقامة الظهر بعد 15 دقيقة
-      expect(ids, contains(20003)); // مغرب اليوم الأول
-      expect(ids, contains(20010)); // فجر الغد
+      expect(ids, isNot(contains(idAt(now, 20000)))); // فجر اليوم الأول
+      expect(ids, isNot(contains(idAt(now, 20001)))); // ظهر اليوم الأول
+      expect(ids, contains(idAt(now, 20006))); // إقامة الظهر بعد 15 دقيقة
+      expect(ids, contains(idAt(now, 20003))); // مغرب اليوم الأول
+      expect(ids, contains(idAt(now, 20010))); // فجر الغد
     });
 
     test('iqama fires at adhan plus the per-prayer offset', () {
@@ -181,16 +242,20 @@ void main() {
           },
           fasting: const FastingNotificationSettings(),
         ),
-        now: DateTime(2026, 1, 10),
+        now: jan10,
         days: 1,
       );
       final byId = {for (final n in plan) n.id: n};
       expect(
-        byId[20005]!.fireAt.difference(byId[20000]!.fireAt),
+        byId[idAt(jan10, 20005)]!.fireAt.difference(
+          byId[idAt(jan10, 20000)]!.fireAt,
+        ),
         const Duration(minutes: 30),
       );
       expect(
-        byId[20008]!.fireAt.difference(byId[20003]!.fireAt),
+        byId[idAt(jan10, 20008)]!.fireAt.difference(
+          byId[idAt(jan10, 20003)]!.fireAt,
+        ),
         const Duration(minutes: 5),
       );
     });
@@ -223,7 +288,10 @@ void main() {
       final fajrs = ofKind(plan, PlannedNotificationKind.adhan).toList();
       expect(fajrs, hasLength(35));
       for (final fajr in fajrs) {
-        final day = (fajr.id - NotificationIds.prayerBase) ~/ 10;
+        final day = dayOfSlot(
+          (fajr.id - NotificationIds.prayerBase) ~/ 10,
+          now,
+        );
         final local = fajr.fireAt.toLocal();
         final expected = DateTime(now.year, now.month, now.day + day);
         expect(
@@ -340,25 +408,22 @@ void main() {
     test('first day: suhoor starts on 1 Ramadan, not in Shaban', () {
       final now = dayBefore(firstRamadan, 3);
       final plan = fastingPlan(now, 6);
-      final suhoorDays = ofKind(
-        plan,
-        PlannedNotificationKind.suhoor,
-      ).map((n) => dayOfFastingId(n.id, NotificationIds.suhoorBase)).toList();
+      final suhoorDays = ofKind(plan, PlannedNotificationKind.suhoor)
+          .map((n) => dayOfFastingId(n.id, NotificationIds.suhoorBase, now))
+          .toList();
       expect(suhoorDays, [3, 4, 5]);
-      final iftarDays = ofKind(
-        plan,
-        PlannedNotificationKind.iftar,
-      ).map((n) => dayOfFastingId(n.id, NotificationIds.iftarBase)).toList();
+      final iftarDays = ofKind(plan, PlannedNotificationKind.iftar)
+          .map((n) => dayOfFastingId(n.id, NotificationIds.iftarBase, now))
+          .toList();
       expect(iftarDays, [3, 4, 5]);
     });
 
     test('last day and Eid: suhoor on the last day, none on Eid or after', () {
       final now = dayBefore(eid, 2);
       final plan = fastingPlan(now, 5);
-      final suhoorDays = ofKind(
-        plan,
-        PlannedNotificationKind.suhoor,
-      ).map((n) => dayOfFastingId(n.id, NotificationIds.suhoorBase)).toList();
+      final suhoorDays = ofKind(plan, PlannedNotificationKind.suhoor)
+          .map((n) => dayOfFastingId(n.id, NotificationIds.suhoorBase, now))
+          .toList();
       // اليوم 0 = اليوم قبل الأخير، اليوم 1 = آخر رمضان، اليوم 2 = العيد.
       expect(suhoorDays, [0, 1]);
       expect(hijriOfPlanDay(now, 1).hDay, ramadanLength);
@@ -373,15 +438,15 @@ void main() {
         for (final n in lastTen)
           hijriOfPlanDay(
             now,
-            dayOfFastingId(n.id, NotificationIds.lastTenBase),
+            dayOfFastingId(n.id, NotificationIds.lastTenBase, now),
           ).hDay,
       ];
       expect(eves, [20, 22, 24, 26, 28]);
       // قبل مغرب العشية بساعة.
       for (final n in lastTen) {
-        final day = dayOfFastingId(n.id, NotificationIds.lastTenBase);
+        final day = dayOfFastingId(n.id, NotificationIds.lastTenBase, now);
         final iftar = plan.firstWhere(
-          (e) => e.id == NotificationIds.iftarBase + day,
+          (e) => e.id == idAt(now, NotificationIds.iftarBase + day),
         );
         // الإفطار قبل المغرب بـ30 دقيقة افتراضيًا، والعشر قبله بساعة.
         expect(iftar.fireAt.difference(n.fireAt), const Duration(minutes: 30));
@@ -391,10 +456,9 @@ void main() {
     test('the user hijri adjustment shifts the fasting days', () {
       final now = dayBefore(firstRamadan, 3);
       final shifted = fastingPlan(now, 6, adj: 1);
-      final suhoorDays = ofKind(
-        shifted,
-        PlannedNotificationKind.suhoor,
-      ).map((n) => dayOfFastingId(n.id, NotificationIds.suhoorBase)).toList();
+      final suhoorDays = ofKind(shifted, PlannedNotificationKind.suhoor)
+          .map((n) => dayOfFastingId(n.id, NotificationIds.suhoorBase, now))
+          .toList();
       expect(suhoorDays, [2, 3, 4, 5]);
     });
 
@@ -415,11 +479,13 @@ void main() {
       );
       final byId = {for (final n in plan) n.id: n};
       expect(
-        byId[20010]!.fireAt.difference(byId[1001]!.fireAt),
+        byId[idAt(now, 20010)]!.fireAt.difference(
+          byId[idAt(now, 1001)]!.fireAt,
+        ),
         const Duration(minutes: 45),
       );
-      expect(byId[1001]!.subtitle, '<fastingReminder>');
-      expect(byId[1001]!.title, '<suhoorReminder>');
+      expect(byId[idAt(now, 1001)]!.subtitle, '<fastingReminder>');
+      expect(byId[idAt(now, 1001)]!.title, '<suhoorReminder>');
     });
   });
 
@@ -434,12 +500,12 @@ void main() {
           ),
           fasting: const FastingNotificationSettings(),
         ),
-        now: DateTime(2026, 1, 10),
+        now: jan10,
         days: 1,
       );
       final byId = {for (final n in plan) n.id: n};
 
-      final fajr = byId[20000]!;
+      final fajr = byId[idAt(jan10, 20000)]!;
       expect(fajr.title, '<Fajr>');
       expect(fajr.subtitle, '<timeForPrayer> <Fajr>');
       expect(fajr.body, '<fajrBody>');
@@ -453,20 +519,20 @@ void main() {
       });
       expect(fajr.adhanAlarm!.filePath, '/a/fajr.mp3');
       expect(fajr.adhanAlarm!.stopActionLabel, '<stopAdhan>');
-      expect(byId[20003]!.adhanAlarm!.filePath, '/a/adhan.mp3');
+      expect(byId[idAt(jan10, 20003)]!.adhanAlarm!.filePath, '/a/adhan.mp3');
 
       // الجرس والصامت لا منبّه أذان لهما.
-      expect(byId[20001]!.adhanAlarm, isNull);
-      expect(byId[20001]!.darwinSound, 'notification.aiff');
-      expect(byId[20002]!.darwinSound, isNull);
-      expect(byId[20002]!.androidSoundType, 'silent');
+      expect(byId[idAt(jan10, 20001)]!.adhanAlarm, isNull);
+      expect(byId[idAt(jan10, 20001)]!.darwinSound, 'notification.aiff');
+      expect(byId[idAt(jan10, 20002)]!.darwinSound, isNull);
+      expect(byId[idAt(jan10, 20002)]!.androidSoundType, 'silent');
 
-      final iqama = byId[20005]!;
+      final iqama = byId[idAt(jan10, 20005)]!;
       expect(iqama.title, '<iqama>');
       expect(iqama.subtitle, '<timeForIqama> <Fajr>');
       expect(iqama.body, '');
 
-      final reminder = byId[21100]!;
+      final reminder = byId[idAt(jan10, 21100)]!;
       expect(reminder.darwinSound, 'prayer_reminder_fajr.aiff');
       expect(reminder.payload.keys.toList(), [
         'type',
@@ -485,13 +551,13 @@ void main() {
           sound: const SelectedAdhanSound(selectedIndex: '3'),
           fasting: const FastingNotificationSettings(),
         ),
-        now: DateTime(2026, 1, 10),
+        now: jan10,
         days: 1,
       );
       final byId = {for (final n in plan) n.id: n};
-      expect(byId[20000]!.darwinSound, 'baset_athan');
-      expect(byId[20001]!.darwinSound, 'notification');
-      expect(byId[21100]!.darwinSound, 'prayer_reminder_fajr');
+      expect(byId[idAt(jan10, 20000)]!.darwinSound, 'baset_athan');
+      expect(byId[idAt(jan10, 20001)]!.darwinSound, 'notification');
+      expect(byId[idAt(jan10, 21100)]!.darwinSound, 'prayer_reminder_fajr');
     });
 
     test('content hash is stable and tracks visible changes', () {
@@ -509,8 +575,8 @@ void main() {
       ).build(inputsWith(), now: now, days: 2);
       final hashA = {for (final n in a) n.id: n.contentHash};
       final hashB = {for (final n in retitled) n.id: n.contentHash};
-      expect(hashB[20010], isNot(hashA[20010]));
-      expect(hashB[20011], hashA[20011]);
+      expect(hashB[idAt(now, 20010)], isNot(hashA[idAt(now, 20010)]));
+      expect(hashB[idAt(now, 20011)], hashA[idAt(now, 20011)]);
     });
   });
 
