@@ -240,34 +240,38 @@ class RamadanController extends GetxController {
     iftarMinutes.value = _box.read(_kRamadanStorage.iftarMinutes) ?? 30;
   }
 
-  /// ينتظر اكتمال الجدولة/الإلغاء كي يعكس مؤشر تحميل المفتاح المدة الفعلية.
+  /// ينتظر اكتمال المزامنة كي يعكس مؤشر تحميل المفتاح المدة الفعلية.
   Future<void> _toggleNotification(
     RxBool state,
     String storageKey,
-    Future<void> Function() schedule,
-    Future<void> Function() cancel,
     bool value,
   ) async {
     state.value = value;
     _box.write(storageKey, value);
-    final operation = value ? schedule() : cancel();
     update();
-    await operation;
+    await _resyncFastingNotifications(budgetChanged: true);
+  }
+
+  /// كل تغيير يمر بسلسلة مزامنة إشعارات الصلوات فلا يتقاطع مع إعادة جدولة
+  /// جارية. تفعيل نوع أو تعطيله على iOS وmacOS يغيّر ميزانية الخانات (64/100)
+  /// فيلزم إعادة جدولة كاملة؛ وما عداه مزامنة الصيام وحدها.
+  Future<void> _resyncFastingNotifications({required bool budgetChanged}) {
+    final notifications = PrayersNotificationsCtrl.instance;
+    if (budgetChanged && (Platform.isIOS || Platform.isMacOS)) {
+      return notifications.reschedulePrayers();
+    }
+    return notifications.synchronizeFastingNotifications();
   }
 
   Future<void> toggleSuhoorNotification(bool value) => _toggleNotification(
     suhoorEnabled,
     _kRamadanStorage.suhoorNotification,
-    _scheduleSuhoorNotification,
-    () => _cancelNotifications(_FastingNotificationType.suhoor),
     value,
   );
 
   Future<void> toggleIftarNotification(bool value) => _toggleNotification(
     iftarEnabled,
     _kRamadanStorage.iftarNotification,
-    _scheduleIftarNotification,
-    () => _cancelNotifications(_FastingNotificationType.iftar),
     value,
   );
 
@@ -275,22 +279,24 @@ class RamadanController extends GetxController {
       _toggleNotification(
         lastTenNightsEnabled,
         _kRamadanStorage.lastTenNights,
-        _scheduleLastTenNightsNotification,
-        () => _cancelNotifications(_FastingNotificationType.lastTen),
         value,
       );
 
   void updateSuhoorMinutes(int minutes) {
     suhoorMinutes.value = minutes;
     _box.write(_kRamadanStorage.suhoorMinutes, minutes);
-    if (suhoorEnabled.value) _scheduleSuhoorNotification();
+    if (suhoorEnabled.value) {
+      unawaited(_resyncFastingNotifications(budgetChanged: false));
+    }
     update();
   }
 
   void updateIftarMinutes(int minutes) {
     iftarMinutes.value = minutes;
     _box.write(_kRamadanStorage.iftarMinutes, minutes);
-    if (iftarEnabled.value) _scheduleIftarNotification();
+    if (iftarEnabled.value) {
+      unawaited(_resyncFastingNotifications(budgetChanged: false));
+    }
     update();
   }
 
@@ -302,11 +308,23 @@ class RamadanController extends GetxController {
     log('${type.name} notifications cancelled');
   }
 
-  /// جدولة إشعار صيام
+  /// تعديل المستخدم للتاريخ الهجري بالأيام (يُقرأ من التخزين ليصلح في عزل
+  /// الخلفية أيضًا).
+  int get _hijriAdjustDays => _box.read<int>('adjustHijriDays') ?? 0;
+
+  /// هل يقع يوم من رمضان ضمن أوسع أفق ممكن للصيام؟ أوسع أفق لا الأفق
+  /// المحسوب: الأفق على macOS يُحسب من هذا العلم نفسه، فلا دوران.
+  bool get fastingWindowActive => FastingSchedulePolicy.ramadanWithin(
+    DateTime.now(),
+    _cancelDaysCount,
+    adjustDays: _hijriAdjustDays,
+  );
+
+  /// جدولة إشعار صيام للأيام التي يحققها [shouldSchedule] بتاريخها الهجري.
   Future<void> _scheduleFastingNotification({
     required _FastingNotificationType type,
     required DateTime Function(PrayerTimes) getTime,
-    bool Function(HijriDate)? shouldSchedule,
+    required bool Function(HijriDate) shouldSchedule,
   }) async {
     try {
       final adhanCtrl = AdhanController.instance;
@@ -315,15 +333,18 @@ class RamadanController extends GetxController {
       final now = DateTime.now();
       // macOS: الأفق الموحّد ضمن ميزانية الـ100 بدل 15 يومًا ثابتة.
       final days = macOsFastingHorizonDays() ?? _scheduleDaysCount;
+      final adjustDays = _hijriAdjustDays;
 
       for (int day = 0; day < days; day++) {
         final targetDate = AdhanWindowPolicy.addCalendarDays(now, day);
 
-        // التحقق من شرط الجدولة (للعشر الأواخر مثلاً)
-        if (shouldSchedule != null) {
-          final hijriDate = HijriDate.now().addDays(day);
-          if (!shouldSchedule(hijriDate)) continue;
-        }
+        // التاريخ الهجري لهذا اليوم نفسه بتعديل المستخدم: لا سحور في شعبان
+        // ولا يوم العيد، وليالي الوتر من عشيتها.
+        final hijriDate = FastingSchedulePolicy.hijriFor(
+          targetDate,
+          adjustDays: adjustDays,
+        );
+        if (!shouldSchedule(hijriDate)) continue;
 
         final prayerTimes = PrayerTimes(
           adhanCtrl.state.coordinates,
@@ -355,27 +376,30 @@ class RamadanController extends GetxController {
   Future<void> _scheduleSuhoorNotification() => _scheduleFastingNotification(
     type: _FastingNotificationType.suhoor,
     getTime: (pt) => pt.fajr.subtract(Duration(minutes: suhoorMinutes.value)),
+    shouldSchedule: FastingSchedulePolicy.isFastingDay,
   );
 
   Future<void> _scheduleIftarNotification() => _scheduleFastingNotification(
     type: _FastingNotificationType.iftar,
     getTime: (pt) => pt.maghrib.subtract(Duration(minutes: iftarMinutes.value)),
+    shouldSchedule: FastingSchedulePolicy.isFastingDay,
   );
 
   Future<void> _scheduleLastTenNightsNotification() =>
       _scheduleFastingNotification(
         type: _FastingNotificationType.lastTen,
         getTime: (pt) => pt.maghrib.subtract(const Duration(hours: 1)),
-        shouldSchedule: (hijri) =>
-            hijri.hMonth == 9 && hijri.hDay >= 21 && hijri.hDay.isOdd,
+        shouldSchedule: FastingSchedulePolicy.precedesOddLastTenNight,
       );
 
-  /// إعادة جدولة جميع تنبيهات الصيام
+  /// إعادة جدولة جميع تنبيهات الصيام. تُستدعى من داخل سلسلة مزامنة إشعارات
+  /// الصلوات فقط (reschedulePrayers أو synchronizeFastingNotifications).
   Future<void> rescheduleFastingNotifications() async {
-    // خارج رمضان: إلغاء فقط إن سبقت جدولة (يمنع إلغاءات عبثية كل تشغيل).
+    // لا رمضان في الأفق: إلغاء فقط إن سبقت جدولة (يمنع إلغاءات عبثية كل
+    // تشغيل). الأفق يشمل ما قبل رمضان كي يُجدول سحور اليوم الأول.
     final previouslyScheduled =
         _box.read<bool>(_kFastingNotificationsScheduledFlag) ?? false;
-    if (!isRamadan) {
+    if (!fastingWindowActive) {
       if (previouslyScheduled) {
         await _cancelAllFastingNotifications();
         await _box.write(_kFastingNotificationsScheduledFlag, false);

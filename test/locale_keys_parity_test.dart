@@ -344,7 +344,7 @@ void main() {
           'hasPassed',
           'hijriNote',
           'pleaseActivateLocationFirstToShowAdhan',
-          'reminders',
+          'reminder',
           'beforeFajr',
           'beforeMaghrib',
           'markDayAsFastedConfirm',

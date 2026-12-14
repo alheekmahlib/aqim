@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io' show Platform;
@@ -26,6 +27,7 @@ import '../../core/widgets/custom_switch_widget.dart';
 import '../prayers/domain/adhan_window_policy.dart';
 import '../prayers/domain/macos_schedule_policy.dart';
 import '../prayers/prayers.dart';
+import 'domain/fasting_schedule_policy.dart';
 
 part 'controller/event_controller.dart';
 part 'controller/ramadan_controller.dart';

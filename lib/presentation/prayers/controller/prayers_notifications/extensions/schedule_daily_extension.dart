@@ -129,8 +129,8 @@ int _enabledAdhanNotificationCount() {
 bool _isRamadanNotificationsActive() {
   try {
     final ramadan = RamadanController.instance;
-    final inRamadan = ramadan.hijriNow.hMonth == 9;
-    if (!inRamadan) return false;
+    // رمضان ضمن أفق الصيام لا اليوم وحده: يُحجز للصيام قبل دخول الشهر.
+    if (!ramadan.fastingWindowActive) return false;
     return ramadan.suhoorEnabled.value ||
         ramadan.iftarEnabled.value ||
         ramadan.lastTenNightsEnabled.value;
@@ -144,7 +144,7 @@ bool _isRamadanNotificationsActive() {
 int _enabledFastingTypesPerDay() {
   try {
     final ramadan = RamadanController.instance;
-    if (ramadan.hijriNow.hMonth != 9) return 0;
+    if (!ramadan.fastingWindowActive) return 0;
     var count = 0;
     if (ramadan.suhoorEnabled.value) count++;
     if (ramadan.iftarEnabled.value) count++;
@@ -845,6 +845,14 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
     } catch (e) {
       log('Prayer reminders sync failed: $e', name: 'ScheduleDailyExtension');
     }
+  }
+
+  /// مزامنة إشعارات الصيام وحدها داخل سلسلة التسلسل (تغيير الدقائق، أو
+  /// التفعيل على أندرويد حيث لا ميزانية خانات).
+  Future<void> synchronizeFastingNotifications() async {
+    await _runNotificationsSync(
+      RamadanController.instance.rescheduleFastingNotifications,
+    );
   }
 
   /// إلغاء جميع تذكيرات ما قبل الصلاة (معرفات الميزة وحدها).
