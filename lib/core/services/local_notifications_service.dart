@@ -1,7 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:developer' show log;
-import 'dart:io' show File, Platform;
+import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart'
@@ -16,6 +16,9 @@ import 'package:get_storage/get_storage.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../presentation/prayers/notifications/data/stored_selected_adhan_sound.dart';
+import '../../presentation/prayers/notifications/domain/notification_sound_resolver.dart';
+import '../../presentation/prayers/notifications/domain/selected_adhan_sound.dart';
 import '../utils/constants/shared_preferences_constants.dart';
 import 'prayer_reminder_sound.dart';
 
@@ -58,41 +61,21 @@ class LocalNotificationsService {
   static const String _pendingTapKey = 'pending_notification_tap';
 
   // ─── قنوات Android ───
-  static const String bellChannelId = 'prayers_bell';
-  static const String silentChannelId = 'prayers_silent';
+  static const String bellChannelId = NotificationSoundResolver.bellChannelId;
+  static const String silentChannelId =
+      NotificationSoundResolver.silentChannelId;
 
-  /// مقاطع المقرئين المدمجة في حزمة macOS بترتيب فهرس الكتالوج (0-5).
-  static const List<String> _bundledMacReciters = [
-    'aqsa',
-    'saqqaf',
-    'sarihi',
-    'baset',
-    'qatami',
-    'salah',
-  ];
-
-  /// اسم ملف مقطع المقرئ المدمج في حزمة macOS لصوت إشعار الأذان — macOS 26
-  /// لا يقرأ أصوات الإشعارات إلا من Resources للحزمة فمقاطع المقرئين
-  /// مضمّنة وقت البناء. الفهرس وفق ترتيب الكتالوج؛ عند غيابه يُشتق من
-  /// المسار المخزّن، وإلا يُرجع للأقصى.
+  /// اسم ملف مقطع المقرئ المدمج في حزمة macOS لصوت إشعار الأذان؛ انظر
+  /// [NotificationSoundResolver.macBundledReciterSoundFile].
   static String macBundledReciterSoundFile({
     String? selectedIndex,
     String? legacyPathIndex,
     String? storedPath,
-  }) {
-    final idx = int.tryParse(selectedIndex ?? legacyPathIndex ?? '');
-    String reciter;
-    if (idx != null && idx >= 0 && idx < _bundledMacReciters.length) {
-      reciter = _bundledMacReciters[idx];
-    } else {
-      final path = storedPath ?? '';
-      reciter = _bundledMacReciters.firstWhere(
-        (r) => path.contains(r),
-        orElse: () => 'aqsa',
-      );
-    }
-    return '${reciter}_athan.aiff';
-  }
+  }) => NotificationSoundResolver.macBundledReciterSoundFile(
+    selectedIndex: selectedIndex,
+    legacyPathIndex: legacyPathIndex,
+    storedPath: storedPath,
+  );
 
   /// قنوات awesome_notifications القديمة (وقنوات المرحلة الأولى المؤقتة
   /// لكل مقرئ) تُحذف مرة عند التهيئة (هجرة نظيفة).
@@ -114,45 +97,8 @@ class LocalNotificationsService {
   /// مسار الصوت الكامل المحمّل للمقرئ المختار (الفجري عند الطلب)، إن وُجد
   /// الملف فعلاً على القرص. يستخدمه مشغّل أذان أندرويد وتشغيل الأذان
   /// الكامل داخل التطبيق؛ null يعني الرجوع للمورد الافتراضي المدمج.
-  static String? selectedAdhanAudioPath({bool fajr = false}) {
-    try {
-      final box = GetStorage('AdhanSounds');
-      final selectedIndex = int.tryParse(
-        box.read<String?>(ADHAN_SELECTED_INDEX) ??
-            box.read<String?>(ADHAN_PATH_INDEX) ??
-            '',
-      );
-      if (selectedIndex == null) return null;
-      final key = fajr
-          ? '$selectedIndex$ADHAN_PATH_FAJIR_AUDIO'
-          : '$selectedIndex$ADHAN_PATH_AUDIO';
-      final path = box.read<String?>(key);
-      return (path != null && File(path).existsSync()) ? path : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// اسم ملف مقطع Darwin المحمّل (≤30 ثانية) في Library/Sounds — يُحله
-  /// UNNotificationSound — أو null للرجوع للصوت المدمج من حزمة التطبيق.
-  /// لا توجد مقاطع فجرية منفصلة حالياً؛ مقطع الفجر يرجع للعادي.
-  String? _downloadedDarwinSegmentName() {
-    if (!Platform.isIOS && !Platform.isMacOS) return null;
-    try {
-      final box = GetStorage('AdhanSounds');
-      final selectedIndex = int.tryParse(
-        box.read<String?>(ADHAN_SELECTED_INDEX) ??
-            box.read<String?>(ADHAN_PATH_INDEX) ??
-            '',
-      );
-      if (selectedIndex == null) return null;
-      final path = box.read<String?>('$selectedIndex$ADHAN_PATH_SEGMENT_AUDIO');
-      if (path == null || !File(path).existsSync()) return null;
-      return path.split(Platform.pathSeparator).last;
-    } catch (_) {
-      return null;
-    }
-  }
+  static String? selectedAdhanAudioPath({bool fajr = false}) =>
+      StoredSelectedAdhanSound.adhanAudioPath(fajr: fajr);
 
   /// تهيئة الخدمة. يمكن استدعاؤها أكثر من مرة؛ أول استدعاء يهيئ المنصة،
   /// والاستدعاءات اللاحقة تكتفي بتحديث مستقبل النقر.
@@ -421,28 +367,43 @@ class LocalNotificationsService {
     return bumped;
   }
 
-  /// اسم صوت الأذان لإشعارات Darwin:
-  /// - مقطع محمّل (≤30ث) من Library/Sounds إن وُجد، وإلا الصوت المدمج
-  ///   aqsa_athan (الحزمة الافتراضية لا تضم غيره لغير المحمّل).
-  /// - macOS يحل الأسماء بلا امتداد (سلوك NSSound) بينما iOS بالامتداد،
-  ///   فتُجرَّد امتدادات الصوت المعروفة على macOS فقط.
+  /// اسم صوت الأذان لإشعارات Darwin؛ انظر
+  /// [NotificationSoundResolver.resolveDarwinAdhanSoundName].
   static String resolveDarwinAdhanSoundName({
     required bool isMacOS,
     String? downloadedSegmentName,
-  }) {
-    if (downloadedSegmentName != null) {
-      return stripDarwinSoundExtension(downloadedSegmentName, isMacOS: isMacOS);
-    }
-    return stripDarwinSoundExtension('aqsa_athan.aiff', isMacOS: isMacOS);
-  }
+  }) => NotificationSoundResolver.resolveDarwinAdhanSoundName(
+    isMacOS: isMacOS,
+    downloadedSegmentName: downloadedSegmentName,
+  );
 
   /// تجريد امتداد ملف الصوت على macOS فقط؛ iOS تُمرر الاسم كما هو.
   static String stripDarwinSoundExtension(
     String fileName, {
     required bool isMacOS,
-  }) {
-    if (!isMacOS) return fileName;
-    return fileName.replaceFirst(RegExp(r'\.(aiff|aif|caf|wav)$'), '');
+  }) => NotificationSoundResolver.stripDarwinSoundExtension(
+    fileName,
+    isMacOS: isMacOS,
+  );
+
+  static const NotificationSoundResolver _soundResolver =
+      NotificationSoundResolver();
+
+  /// اختيار المقرئ لصوت إشعار الأذان على داروين: على macOS من التخزين
+  /// مباشرة، وعلى iOS المقطع المحمّل إن وُجد.
+  SelectedAdhanSound _selectedDarwinAdhanSound() {
+    if (Platform.isMacOS) {
+      final box = GetStorage('AdhanSounds');
+      return SelectedAdhanSound(
+        selectedIndex: box.read<String?>(ADHAN_SELECTED_INDEX),
+        legacyPathIndex: box.read<String?>(ADHAN_PATH_INDEX),
+        storedPath: box.read<String?>(ADHAN_PATH),
+      );
+    }
+    return SelectedAdhanSound(
+      downloadedSegmentName:
+          StoredSelectedAdhanSound.downloadedDarwinSegmentName(),
+    );
   }
 
   NotificationDetails _buildNotificationDetails({
@@ -451,66 +412,28 @@ class LocalNotificationsService {
     required int? badgeNumber,
     required Map<String, String?> payload,
   }) {
-    final reminderSound = PrayerReminderSound.fromPayload(
-      payload,
+    final sound = _soundResolver.resolve(
       soundType: soundType,
+      payload: payload,
+      isMacOS: Platform.isMacOS,
+      adhanSound: soundType == 'sound' ? _selectedDarwinAdhanSound() : null,
     );
-    final isAdhan = soundType == 'sound';
-    final isSilent = soundType == 'nothing' || soundType == 'silent';
 
-    // Android: إشعار الأذان صامت (heads-up) لأن خدمة التشغيل الأمامية
-    // (AdhanPlaybackService) هي مصدر الصوت الفعلي عند وقت الصلاة.
-    final muteAndroidNotification = isSilent || isAdhan;
-    final AndroidNotificationSound? androidSound;
-    if (soundType == 'bell') {
-      androidSound = RawResourceAndroidNotificationSound(
-        reminderSound?.resourceName ?? 'notification',
-      );
-    } else {
-      androidSound = null;
-    }
-
+    final androidSound = sound.androidSoundResource;
     final androidDetails = AndroidNotificationDetails(
-      reminderSound?.androidChannelId ??
-          (soundType == 'bell' ? bellChannelId : silentChannelId),
-      reminderSound?.androidChannelName ??
-          (soundType == 'bell' ? 'تنبيهات التطبيق' : 'إشعارات صامتة'),
+      sound.androidChannelId,
+      sound.androidChannelName,
       importance: Importance.max,
       priority: Priority.max,
-      playSound: !muteAndroidNotification,
-      sound: muteAndroidNotification ? null : androidSound,
+      playSound: sound.androidPlaySound,
+      sound: androidSound == null
+          ? null
+          : RawResourceAndroidNotificationSound(androidSound),
       category: AndroidNotificationCategory.alarm,
       // wakeUpScreen السابق: شاشة كاملة لإشعار الأذان فقط.
-      fullScreenIntent: isAdhan,
+      fullScreenIntent: sound.androidFullScreenIntent,
       visibility: NotificationVisibility.public,
     );
-
-    // Darwin: macOS = مقطع المقرئ المختار المدمج في الحزمة (Resources هو
-    // موضع البحث الوحيد نظامياً — مثبت بفحص systemsoundserverd، ولا مسار
-    // قابل للكتابة يبحث فيه)؛ التنزيل على الماك يخدم الأذان الكامل داخل
-    // التطبيق فقط. iOS = المقطع المحمّل من Library/Sounds أو المدمج.
-    final String? darwinSoundFile;
-    switch (soundType) {
-      case 'sound':
-        final box = GetStorage('AdhanSounds');
-        darwinSoundFile = Platform.isMacOS
-            ? stripDarwinSoundExtension(
-                macBundledReciterSoundFile(
-                  selectedIndex: box.read<String?>(ADHAN_SELECTED_INDEX),
-                  legacyPathIndex: box.read<String?>(ADHAN_PATH_INDEX),
-                  storedPath: box.read<String?>(ADHAN_PATH),
-                ),
-                isMacOS: true,
-              )
-            : resolveDarwinAdhanSoundName(
-                isMacOS: false,
-                downloadedSegmentName: _downloadedDarwinSegmentName(),
-              );
-      case 'bell':
-        darwinSoundFile = 'notification.aiff';
-      default:
-        darwinSoundFile = null;
-    }
 
     DarwinNotificationDetails darwinDetails(String? sound) =>
         DarwinNotificationDetails(
@@ -524,13 +447,8 @@ class LocalNotificationsService {
 
     return NotificationDetails(
       android: androidDetails,
-      iOS: darwinDetails(reminderSound?.iosFileName ?? darwinSoundFile),
-      macOS: darwinDetails(
-        reminderSound?.resourceName ??
-            (darwinSoundFile == null
-                ? null
-                : stripDarwinSoundExtension(darwinSoundFile, isMacOS: true)),
-      ),
+      iOS: darwinDetails(sound.iosSound),
+      macOS: darwinDetails(sound.macOSSound),
     );
   }
 
