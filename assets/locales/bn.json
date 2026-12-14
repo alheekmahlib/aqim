@@ -524,6 +524,20 @@
     "type": "text",
     "placeholders": {}
   },
+  "whatsNewVersion": "সংস্করণ @version",
+  "@whatsNewVersion": {
+    "type": "text",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewNext": "পরবর্তী",
+  "@whatsNewNext": {
+    "type": "text",
+    "placeholders": {}
+  },
   "shareImage": "ছবি শেয়ার করুন",
   "@shareImage": {
     "type": "text",

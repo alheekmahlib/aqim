@@ -524,6 +524,20 @@
     "type": "text",
     "placeholders": {}
   },
+  "whatsNewVersion": "Bersyon @version",
+  "@whatsNewVersion": {
+    "type": "text",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewNext": "Susunod",
+  "@whatsNewNext": {
+    "type": "text",
+    "placeholders": {}
+  },
   "shareImage": "Ibahagi ang Larawan",
   "@shareImage": {
     "type": "text",

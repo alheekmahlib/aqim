@@ -524,6 +524,20 @@
     "type": "text",
     "placeholders": {}
   },
+  "whatsNewVersion": "وەشانی @version",
+  "@whatsNewVersion": {
+    "type": "text",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewNext": "دواتر",
+  "@whatsNewNext": {
+    "type": "text",
+    "placeholders": {}
+  },
   "shareImage": "وێنەکە هاوبەشی بکە",
   "@shareImage": {
     "type": "text",

@@ -524,6 +524,20 @@
     "type": "text",
     "placeholders": {}
   },
+  "whatsNewVersion": "Versi @version",
+  "@whatsNewVersion": {
+    "type": "text",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewNext": "Berikutnya",
+  "@whatsNewNext": {
+    "type": "text",
+    "placeholders": {}
+  },
   "shareImage": "Bagikan Gambar",
   "@shareImage": {
     "type": "text",

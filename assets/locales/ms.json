@@ -524,6 +524,20 @@
     "type": "text",
     "placeholders": {}
   },
+  "whatsNewVersion": "Versi @version",
+  "@whatsNewVersion": {
+    "type": "text",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewNext": "Seterusnya",
+  "@whatsNewNext": {
+    "type": "text",
+    "placeholders": {}
+  },
   "shareImage": "Kongsi Imej",
   "@shareImage": {
     "type": "text",

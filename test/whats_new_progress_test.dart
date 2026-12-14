@@ -109,6 +109,14 @@ void main() {
     });
   });
 
+  test('parseWhatsNewNotes: سطر لكل بند بلا ۞ ولا أسطر فارغة', () {
+    expect(parseWhatsNewNotes('۞ أول.\n\n  ۞  ثانٍ.\nثالث بلا علامة.'), [
+      'أول.',
+      'ثانٍ.',
+      'ثالث بلا علامة.',
+    ]);
+  });
+
   group('سجل whatsNewReleases', () {
     test('مرتب تصاعديًا بأرقام بناء فريدة', () {
       for (var i = 1; i < whatsNewReleases.length; i++) {
