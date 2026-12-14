@@ -48,6 +48,9 @@ class SplashScreenController extends GetxController {
 
   Future<void> changeCustomWidget() async {
     if (LocationHelper().locationIsEmpty) {
+      // بلا موقع ولا مشاهدة سابقة: تثبيت جديد، فلا يُعرض عليه «ما الجديد» بعد
+      // الإعداد الأول.
+      await WhatsNewProgress().skipForFreshInstall();
       toggleSlider(duration: 0);
       Future.delayed(
         const Duration(milliseconds: 600),

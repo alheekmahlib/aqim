@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Ditambah waktu Iqama dengan masa dan notifikasi yang boleh disesuaikan.\n۞ Keupayaan menukar gaya skrin kiblat.\n۞ Mod bar menu di macOS mengekalkan notifikasi solat tanpa perlu membuka aplikasi.\n۞ Notifikasi lebih dipercayai walaupun lokasi automatik dimatikan, bersama pembaikan kemas kini widget Android.\n۞ Penambahbaikan prestasi dan kestabilan.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ Ditambah waktu Iqama dengan masa dan notifikasi yang boleh disesuaikan.\n۞ Keupayaan menukar gaya skrin kiblat.\n۞ Mod bar menu di macOS mengekalkan notifikasi solat tanpa perlu membuka aplikasi.\n۞ Notifikasi lebih dipercayai walaupun lokasi automatik dimatikan, bersama pembaikan kemas kini widget Android.\n۞ Penambahbaikan prestasi dan kestabilan.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Reka bentuk baharu kad solat di skrin utama dengan kemajuan langsung solat semasa: tiang waktu, orbit matahari dengan kiraan detik azan setiap saat, dan kalendar Hijrah sebulan penuh dengan kiraan ke Ramadan dan hari-hari putih.\n۞ Kad baharu: sepertiga malam, bar solat padat, dan \"Solat saya hari ini\" untuk merekod solat anda dan menjejak rentetan hari lengkap anda.\n۞ Waktu solat kini dipaparkan untuk lokasi tersimpan terakhir walaupun lokasi automatik dimatikan.\n۞ Hanafi kini menjadi lalai bagi Asar di 14 negara (termasuk Turki, Pakistan dan Bangladesh) bagi yang belum memilih mazhab, serta 62 negara baharu dan nama negara dalam semua bahasa.\n۞ Membaiki mazhab pilihan (Hanafi/Syafie) yang tidak diterapkan dengan betul pada Asar, dan peraturan latitud tinggi kini berkuat kuasa serta-merta.\n۞ Penambahbaikan prestasi dan kestabilan.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },

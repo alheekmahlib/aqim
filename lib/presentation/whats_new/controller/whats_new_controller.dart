@@ -5,47 +5,25 @@ class WhatsNewController extends GetxController {
       GetInstance().putOrFind(() => WhatsNewController());
 
   WhatsNewState state = WhatsNewState();
+  final WhatsNewProgress progress = WhatsNewProgress();
+
+  /// متزامن عمدًا: شاشة البداية تقرأ [hasNewFeatures] فور إنشاء المتحكم.
   @override
-  Future<void> onInit() async {
+  void onInit() {
     super.onInit();
     activeLocation();
-    state.newFeatures = await getNewFeatures();
+    state.newFeatures = progress.pending;
   }
 
-  bool get hasNewFeatures =>
-      state.newFeatures.isNotEmpty ||
-      (state.box.read(LAST_SHOWN_UPDATE_INDEX) ?? 0) <
-          whatsNewList.last['index'];
+  bool get hasNewFeatures => state.newFeatures.isNotEmpty;
 
   /// -------- [Methods] ----------
-
-  Future<List<Map<String, dynamic>>> getNewFeatures() async {
-    int lastShownIndex = await getLastShownIndex();
-
-    List<Map<String, dynamic>> newFeatures = whatsNewList.where((item) {
-      return item['index'] > lastShownIndex;
-    }).toList();
-
-    return newFeatures;
-  }
-
-  void showWhatsNew() async {
-    List<Map<String, dynamic>> newFeatures = await getNewFeatures();
-    if (newFeatures.isNotEmpty) {
-      await saveLastShownIndex(newFeatures.last['index']);
-    }
-  }
 
   void activeLocation() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!GeneralController.instance.isFirstLaunch) {
         GetStorage().write(IS_LOCATION_ACTIVE, true);
-        // SplashScreenController.instance.state.customWidgetIndex.value = 1;
       }
     });
   }
-
-  List<Map<String, dynamic>> whatsNewList = [
-    {'index': 8, 'title': '', 'details': "What'sNewDetails10", 'imagePath': ''},
-  ];
 }

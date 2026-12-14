@@ -10,6 +10,11 @@ import '/presentation/controllers/general/extensions/general_getters.dart';
 import '/presentation/controllers/general/general_controller.dart';
 import '../../../../../core/utils/constants/shared_preferences_constants.dart';
 import '../../core/widgets/container_button_widget.dart';
+import 'data/whats_new_progress.dart';
+import 'data/whats_new_release.dart';
+
+export 'data/whats_new_progress.dart';
+export 'data/whats_new_release.dart';
 
 part 'controller/extensions/whats_new_getters.dart';
 part 'controller/whats_new_controller.dart';

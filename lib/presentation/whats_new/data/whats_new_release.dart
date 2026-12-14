@@ -1,0 +1,35 @@
+/// إصدار واحد في شاشة «ما الجديد».
+///
+/// [build] هو رقم البناء (الجزء بعد `+` في `pubspec.yaml`) لأول بناء نُشرت
+/// معه هذه الملاحظات؛ وهو ما تُقارَن به آخر نسخة رآها المستخدم. [version] اسم
+/// الإصدار للتوثيق ولحارس الاختبار. [detailsKey] مفتاح ترجمة خاص بهذا الإصدار
+/// لا يُعاد استعماله لإصدار لاحق.
+class WhatsNewRelease {
+  const WhatsNewRelease({
+    required this.version,
+    required this.build,
+    required this.detailsKey,
+    this.titleKey = '',
+    this.imagePath = '',
+  });
+
+  final String version;
+  final int build;
+  final String detailsKey;
+  final String titleKey;
+  final String imagePath;
+}
+
+/// سجل «ما الجديد» من الأقدم إلى الأحدث.
+///
+/// عند إصدار نسخة جديدة:
+/// 1. ارفع `version` في `pubspec.yaml`.
+/// 2. أضف مدخلًا في آخر القائمة بالإصدار نفسه ورقم بنائه، ومفتاحًا جديدًا
+///    `whatsNew_<major>_<minor>_<patch>` في ملفات اللغات الإحدى عشرة.
+/// 3. احذف أقدم مدخل (ومفاتيحه) إن تجاوزت القائمة ثلاثة إصدارات.
+///
+/// يرى المستخدم كل مدخل رقم بنائه أكبر من آخر ما رآه، صفحةً لكل إصدار.
+const List<WhatsNewRelease> whatsNewReleases = [
+  WhatsNewRelease(version: '1.5.0', build: 42, detailsKey: 'whatsNew_1_5_0'),
+  WhatsNewRelease(version: '1.6.0', build: 43, detailsKey: 'whatsNew_1_6_0'),
+];

@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ İkamet vakitleri eklendi; saat ve bildirimler özelleştirilebiliyor.\n۞ Kıble ekranının görünümünü değiştirme imkânı.\n۞ macOS'taki menü çubuğu modu, uygulama açılmadan namaz bildirimlerini kesintisiz tutar.\n۞ Otomatik konum kapalı olsa bile daha güvenilir bildirimler ve Android widget güncelleme düzeltmesi.\n۞ Performans ve kararlılık iyileştirmeleri.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ İkamet vakitleri eklendi; saat ve bildirimler özelleştirilebiliyor.\n۞ Kıble ekranının görünümünü değiştirme imkânı.\n۞ macOS'taki menü çubuğu modu, uygulama açılmadan namaz bildirimlerini kesintisiz tutar.\n۞ Otomatik konum kapalı olsa bile daha güvenilir bildirimler ve Android widget güncelleme düzeltmesi.\n۞ Performans ve kararlılık iyileştirmeleri.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Ana ekranda namaz kartları yeniden tasarlandı, mevcut namazın canlı ilerlemesiyle: gün sütunları, saniye saniye ezan geri sayımlı güneş yörüngesi ve Ramazan ile Eyyâm-ı bîd'e geri sayan tam aylık Hicri takvim.\n۞ Yeni kartlar: gecenin üçte birleri, kompakt namaz çubuğu ve namazlarınızı kaydedip art arda tamamlanan günlerinizi takip etmeniz için \"Bugünkü namazlarım\".\n۞ Otomatik konum kapalıyken bile namaz vakitleri son kaydedilen konuma göre gösteriliyor.\n۞ Mezhep seçmemiş kullanıcılar için 14 ülkede (Türkiye, Pakistan ve Bangladeş dahil) ikindi vakti için varsayılan artık Hanefî; ayrıca 62 yeni ülke ve tüm dillerde ülke adları eklendi.\n۞ Seçilen mezhebin (Hanefî/Şâfiî) ikindi vaktine doğru uygulanmaması düzeltildi; yüksek enlem kuralı artık hemen uygulanıyor.\n۞ Performans ve kararlılık iyileştirmeleri.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },

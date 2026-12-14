@@ -2,7 +2,7 @@ part of '../../whats_new.dart';
 
 class PageViewBuild extends StatelessWidget {
   final PageController controller;
-  final List<Map<String, dynamic>> newFeatures;
+  final List<WhatsNewRelease> newFeatures;
   PageViewBuild(
       {super.key, required this.controller, required this.newFeatures});
 
@@ -26,7 +26,7 @@ class PageViewBuild extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Gap(16),
-                  newFeatures[index]['title'] == ''
+                  newFeatures[index].titleKey == ''
                       ? const SizedBox.shrink()
                       : Container(
                           padding: const EdgeInsets.symmetric(
@@ -37,7 +37,7 @@ class PageViewBuild extends StatelessWidget {
                               borderRadius:
                                   const BorderRadius.all(Radius.circular(4))),
                           child: Text(
-                            '${newFeatures[index]['title']}'.tr,
+                            newFeatures[index].titleKey.tr,
                             style: TextStyle(
                               color: context.theme.canvasColor,
                               fontSize: 16.0,
@@ -46,10 +46,10 @@ class PageViewBuild extends StatelessWidget {
                             ),
                           ),
                         ),
-                  newFeatures[index]['title'] == ''
+                  newFeatures[index].titleKey == ''
                       ? const SizedBox.shrink()
                       : const Gap(8),
-                  newFeatures[index]['imagePath'] == ''
+                  newFeatures[index].imagePath == ''
                       ? const SizedBox.shrink()
                       : Center(
                           child: Container(
@@ -61,17 +61,17 @@ class PageViewBuild extends StatelessWidget {
                                 borderRadius: const BorderRadius.all(
                                     Radius.circular(8.0))),
                             child: Image.asset(
-                              newFeatures[index]['imagePath'],
+                              newFeatures[index].imagePath,
                               width: context.customOrientation(
                                   MediaQuery.of(context).size.width * 3 / 4,
                                   MediaQuery.of(context).size.width),
                             ),
                           ),
                         ),
-                  newFeatures[index]['imagePath'] == ''
+                  newFeatures[index].imagePath == ''
                       ? const SizedBox.shrink()
                       : const Gap(8),
-                  newFeatures[index]['details'] == ''
+                  newFeatures[index].detailsKey == ''
                       ? const SizedBox.shrink()
                       : Container(
                           width: size.width,
@@ -83,7 +83,7 @@ class PageViewBuild extends StatelessWidget {
                               borderRadius:
                                   const BorderRadius.all(Radius.circular(16))),
                           child: Text(
-                            '${newFeatures[index]['details']}'.tr,
+                            newFeatures[index].detailsKey.tr,
                             style: TextStyle(
                               color: context.theme.canvasColor,
                               fontSize: 14.0,

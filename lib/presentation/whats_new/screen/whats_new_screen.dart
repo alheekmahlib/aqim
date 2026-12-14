@@ -1,7 +1,7 @@
 part of '../whats_new.dart';
 
 class WhatsNewScreen extends StatelessWidget {
-  final List<Map<String, dynamic>> newFeatures;
+  final List<WhatsNewRelease> newFeatures;
   WhatsNewScreen({super.key, required this.newFeatures});
 
   final controller = PageController(viewportFraction: 1, keepPage: true);
@@ -28,7 +28,7 @@ class WhatsNewScreen extends StatelessWidget {
                 ),
                 onTap: () {
                   Get.offAllNamed(AppRouter.homeScreen);
-                  whatsNewCtrl.saveLastShownIndex(newFeatures.last['index']);
+                  whatsNewCtrl.markAsSeen();
                 },
               ),
               SmoothPageIndicatorWidget(

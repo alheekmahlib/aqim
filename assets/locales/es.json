@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Se añadieron los horarios de Iqama con posibilidad de personalizar la hora y las notificaciones.\n۞ Posibilidad de cambiar el estilo de la pantalla de la Qibla.\n۞ El modo barra de menús en macOS mantiene las notificaciones de oración sin necesidad de abrir la app.\n۞ Notificaciones más fiables incluso con la ubicación automática desactivada, y corrección del widget en Android.\n۞ Mejoras de rendimiento y estabilidad.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ Se añadieron los horarios de Iqama con posibilidad de personalizar la hora y las notificaciones.\n۞ Posibilidad de cambiar el estilo de la pantalla de la Qibla.\n۞ El modo barra de menús en macOS mantiene las notificaciones de oración sin necesidad de abrir la app.\n۞ Notificaciones más fiables incluso con la ubicación automática desactivada, y corrección del widget en Android.\n۞ Mejoras de rendimiento y estabilidad.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Nuevo diseño de las tarjetas de oración en la pantalla principal, con el progreso en vivo de la oración actual: pilares del día, una órbita del sol con cuenta atrás del adhan al segundo y un calendario hiyri del mes completo con cuenta atrás para Ramadán y los días blancos.\n۞ Nuevas tarjetas: tercios de la noche, barra compacta de oración y «Mis oraciones de hoy» para registrar tus oraciones y seguir tu racha de días completos.\n۞ Los horarios de oración se muestran para tu última ubicación guardada aunque la ubicación automática esté desactivada.\n۞ Hanafi pasa a ser el valor predeterminado para el Asr en 14 países (entre ellos Turquía, Pakistán y Bangladés) si no has elegido escuela, además de 62 países nuevos y nombres de países en todos los idiomas.\n۞ Corregida la escuela elegida (hanafi/shafi) que no se aplicaba bien al Asr; la regla de latitudes altas ahora se aplica al instante.\n۞ Mejoras de rendimiento y estabilidad.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },

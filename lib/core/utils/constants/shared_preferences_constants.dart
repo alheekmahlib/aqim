@@ -4,7 +4,10 @@ const String LANG = 'lang';
 const String LANG_NAME = 'langName';
 const String LANGUAGE_FONT = 'languageFont';
 const String SET_THEME = 'SET_THEME';
+
+/// قديم: فهرس «ما الجديد» قبل 1.6.0، يُقرأ للترحيل فقط.
 const String LAST_SHOWN_UPDATE_INDEX = 'LAST_SHOWN_UPDATE_INDEX';
+const String LAST_SEEN_WHATS_NEW_BUILD = 'LAST_SEEN_WHATS_NEW_BUILD';
 const String ACTIVE_LOCATION = 'ACTIVE_LOCATION';
 const String IS_LOCATION_ACTIVE = 'IS_LOCATION_ACTIVE';
 const String SHAFI = 'SHAFI';

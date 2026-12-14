@@ -2,7 +2,7 @@ part of '../../whats_new.dart';
 
 class ButtonWidget extends StatelessWidget {
   final PageController controller;
-  final List<Map<String, dynamic>> newFeatures;
+  final List<WhatsNewRelease> newFeatures;
 
   ButtonWidget(
       {super.key, required this.controller, required this.newFeatures});
@@ -19,7 +19,7 @@ class ButtonWidget extends StatelessWidget {
             onPressed: () {
               if (whatsNewCtrl.state.currentPageIndex.value ==
                   newFeatures.length - 1) {
-                whatsNewCtrl.saveLastShownIndex(newFeatures.last['index']);
+                whatsNewCtrl.markAsSeen();
                 Get.offAllNamed(AppRouter.homeScreen);
               } else {
                 controller.animateToPage(controller.page!.toInt() + 1,

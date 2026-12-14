@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Ditambahkan waktu Iqamah dengan kemampuan menyesuaikan waktu dan notifikasi.\n۞ Kemampuan mengubah tampilan layar kiblat.\n۞ Mode bilah menu di macOS menjaga notifikasi sholat tetap berjalan tanpa membuka aplikasi.\n۞ Notifikasi lebih andal meski lokasi otomatis dimatikan, serta perbaikan pembaruan widget Android.\n۞ Peningkatan kinerja dan stabilitas.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ Ditambahkan waktu Iqamah dengan kemampuan menyesuaikan waktu dan notifikasi.\n۞ Kemampuan mengubah tampilan layar kiblat.\n۞ Mode bilah menu di macOS menjaga notifikasi sholat tetap berjalan tanpa membuka aplikasi.\n۞ Notifikasi lebih andal meski lokasi otomatis dimatikan, serta perbaikan pembaruan widget Android.\n۞ Peningkatan kinerja dan stabilitas.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Desain baru kartu salat di layar utama dengan progres langsung salat saat ini: pilar waktu, orbit matahari dengan hitung mundur azan per detik, dan kalender Hijriah satu bulan penuh dengan hitung mundur ke Ramadan dan Ayyamul bidh.\n۞ Kartu baru: sepertiga malam, bilah salat ringkas, dan \"Salatku hari ini\" untuk mencatat salat dan memantau rangkaian hari lengkapmu.\n۞ Waktu salat kini tampil untuk lokasi tersimpan terakhir meski lokasi otomatis dimatikan.\n۞ Hanafi kini menjadi bawaan untuk Asar di 14 negara (termasuk Turki, Pakistan, dan Bangladesh) bagi yang belum memilih mazhab, ditambah 62 negara baru dan nama negara dalam semua bahasa.\n۞ Perbaikan mazhab pilihan (Hanafi/Syafi'i) yang tidak diterapkan dengan benar pada Asar, dan aturan lintang tinggi kini langsung berlaku.\n۞ Peningkatan performa dan stabilitas.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },

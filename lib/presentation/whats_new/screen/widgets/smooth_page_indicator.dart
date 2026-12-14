@@ -2,7 +2,7 @@ part of '../../whats_new.dart';
 
 class SmoothPageIndicatorWidget extends StatelessWidget {
   final PageController controller;
-  final List<Map<String, dynamic>> newFeatures;
+  final List<WhatsNewRelease> newFeatures;
   const SmoothPageIndicatorWidget(
       {super.key, required this.controller, required this.newFeatures});
 

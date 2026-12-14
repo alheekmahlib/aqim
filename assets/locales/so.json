@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Waxaa lagu daray waqtiyada Iqamah iyadoo waqtiga iyo ogeysiisyada lagu habeyn karo.\n۞ Awoodda beddelka muuqaalka shaashadda Qiblada.\n۞ Qaabka bar-ka menu ee macOS wuxuu ilaaliyaa ogeysiisyada salaadda iyadoo aan app-ka la furin.\n۞ Ogeysiis aad u saxsan xataa haddii goobta otomaatigga la damiyo, iyo hagaajinta cusbooneysiinta widget-ka Android.\n۞ Hagaajin waxqabad iyo xasillooni.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ Waxaa lagu daray waqtiyada Iqamah iyadoo waqtiga iyo ogeysiisyada lagu habeyn karo.\n۞ Awoodda beddelka muuqaalka shaashadda Qiblada.\n۞ Qaabka bar-ka menu ee macOS wuxuu ilaaliyaa ogeysiisyada salaadda iyadoo aan app-ka la furin.\n۞ Ogeysiis aad u saxsan xataa haddii goobta otomaatigga la damiyo, iyo hagaajinta cusbooneysiinta widget-ka Android.\n۞ Hagaajin waxqabad iyo xasillooni.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Naqshad cusub oo kaararka salaadda ee shaashadda hore leh horumarka tooska ah ee salaadda hadda: tiirarka waqtiga, wareegga qorraxda oo leh tirinta adaanka ilbiriqsi kasta, iyo jadwal Hijri ah oo bisha oo dhan leh tirinta Ramadaan iyo maalmaha cadcad.\n۞ Kaarar cusub: saddexyada habeenka, bar salaad kooban, iyo \"Salaadahayga maanta\" si aad u diiwaangeliso salaadahaaga una raacdo maalmahaaga dhammaystiran ee isku xiga.\n۞ Waqtiyada salaadda waxaa hadda lagu muujiyaa goobtii ugu dambeysay ee la keydiyay xitaa haddii goobta tooska ahi damiso.\n۞ Xanafi ayaa hadda ah caadiga Casarka 14 waddan (ay ku jiraan Turkiga, Pakistan iyo Bangaladesh) qofkii aan madhab dooran, oo ay weheliyaan 62 waddan oo cusub iyo magacyada waddamada luqad kasta.\n۞ Waxaa la saxay madhabka la doortay (Xanafi/Shaafici) oo aan si sax ah loogu dabaqin Casarka, xeerka loolka sare hadda isla markiiba ayuu dhaqan galaa.\n۞ Hagaajinta waxqabadka iyo xasilloonida.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },

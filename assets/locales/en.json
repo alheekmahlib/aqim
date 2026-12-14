@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Added Iqama times with customizable timing and notifications.\n۞ Ability to change the Qibla screen style.\n۞ Menu bar mode on macOS keeps prayer notifications coming without opening the app.\n۞ More reliable notifications even with auto-location turned off, plus a fix for the Android widget.\n۞ Performance and stability improvements.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ Added Iqama times with customizable timing and notifications.\n۞ Ability to change the Qibla screen style.\n۞ Menu bar mode on macOS keeps prayer notifications coming without opening the app.\n۞ More reliable notifications even with auto-location turned off, plus a fix for the Android widget.\n۞ Performance and stability improvements.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Redesigned prayer cards on the home screen with live progress for the current prayer: day pillars, a sun orbit with a per-second adhan countdown, and a full Hijri month calendar counting down to Ramadan and the white days.\n۞ New cards: night thirds, a compact prayer bar, and \"My prayers today\" to log your prayers and track your streak of complete days.\n۞ Prayer times now show for your last saved location even with auto-location turned off.\n۞ Hanafi is now the default for Asr in 14 countries (including Turkey, Pakistan and Bangladesh) for anyone who hasn't chosen a madhab, plus 62 new countries and country names in every language.\n۞ Fixed the chosen madhab (Hanafi/Shafi) not applying correctly to Asr, and the high-latitude rule now applies immediately.\n۞ Performance and stability improvements.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },

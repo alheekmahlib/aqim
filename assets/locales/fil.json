@@ -514,8 +514,13 @@
     "type": "text",
     "placeholders": {}
   },
-  "What'sNewDetails10": "۞ Dinagdag ang mga oras ng Iqama na may mako-customize na oras at mga notification.\n۞ Pagkakataong baguhin ang itsura ng screen ng Qibla.\n۞ Pinapanatili ng menu bar mode sa macOS ang mga notification ng panalangin nang hindi binubuksan ang app.\n۞ Mas maaasahang mga notification kahit nakasara ang auto-location, kasama ang pag-aayos ng pag-update ng widget sa Android.\n۞ Mga pagpapabuti sa performance at stability.",
-  "@What'sNewDetails10": {
+  "whatsNew_1_5_0": "۞ Dinagdag ang mga oras ng Iqama na may mako-customize na oras at mga notification.\n۞ Pagkakataong baguhin ang itsura ng screen ng Qibla.\n۞ Pinapanatili ng menu bar mode sa macOS ang mga notification ng panalangin nang hindi binubuksan ang app.\n۞ Mas maaasahang mga notification kahit nakasara ang auto-location, kasama ang pag-aayos ng pag-update ng widget sa Android.\n۞ Mga pagpapabuti sa performance at stability.",
+  "@whatsNew_1_5_0": {
+    "type": "text",
+    "placeholders": {}
+  },
+  "whatsNew_1_6_0": "۞ Bagong disenyo ng mga kard ng dasal sa home screen na may live na progreso ng kasalukuyang dasal: mga haligi ng araw, orbit ng araw na may countdown ng adhan bawat segundo, at buong buwang kalendaryong Hijri na may countdown sa Ramadan at sa mga puting araw.\n۞ Mga bagong kard: mga ikatlo ng gabi, compact na bar ng dasal, at \"Mga dasal ko ngayon\" para itala ang iyong mga dasal at sundan ang sunod-sunod mong kumpletong araw.\n۞ Ipinapakita na ang oras ng pagdarasal para sa huling naka-save na lokasyon kahit naka-off ang awtomatikong lokasyon.\n۞ Hanafi na ang default para sa Asr sa 14 na bansa (kabilang ang Turkey, Pakistan at Bangladesh) para sa hindi pa pumili ng madhab, kasama ang 62 bagong bansa at mga pangalan ng bansa sa bawat wika.\n۞ Naayos ang napiling madhab (Hanafi/Shafi) na hindi nailalapat nang tama sa Asr, at agad nang nailalapat ang patakaran sa mataas na latitude.\n۞ Mga pagpapabuti sa performance at katatagan.",
+  "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
   },
