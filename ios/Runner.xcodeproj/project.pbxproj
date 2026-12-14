@@ -33,6 +33,11 @@
 		D4C0DEAD0000000000000042 /* RefreshPrayerCountdownIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0DEAD0000000000000041 /* RefreshPrayerCountdownIntent.swift */; };
 		D4F403332E7D25F300A1A3AC /* silence.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = D4F4032F2E7D25F300A1A3AC /* silence.mp3 */; };
 		D4F403342E7D25F300A1A3AC /* notification.aiff in Resources */ = {isa = PBXBuildFile; fileRef = D4F4032C2E7D25F300A1A3AC /* notification.aiff */; };
+		D4C0DEAD0000000000000052 /* NotificationWindowStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0DEAD0000000000000051 /* NotificationWindowStore.swift */; };
+		D4C0DEAD0000000000000062 /* NotificationWindowScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0DEAD0000000000000061 /* NotificationWindowScheduler.swift */; };
+		D4C0DEAD0000000000000072 /* NotificationWindowChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0DEAD0000000000000071 /* NotificationWindowChannel.swift */; };
+		D4C0DEAD0000000000000082 /* NotificationWindowBackgroundTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0DEAD0000000000000081 /* NotificationWindowBackgroundTasks.swift */; };
+		D4C0DEAD0000000000000092 /* NotificationWindowSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0DEAD0000000000000091 /* NotificationWindowSchedulerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -119,6 +124,11 @@
 		DBF3198387DB4B2882CB56A9 /* prayer_reminder_isha.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = prayer_reminder_isha.aiff; sourceTree = "<group>"; };
 		E8BDCE7673CC9F5742BC5301 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		F3BB82453A3F662D99F1C074 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		D4C0DEAD0000000000000051 /* NotificationWindowStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationWindowStore.swift; sourceTree = "<group>"; };
+		D4C0DEAD0000000000000061 /* NotificationWindowScheduler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationWindowScheduler.swift; sourceTree = "<group>"; };
+		D4C0DEAD0000000000000071 /* NotificationWindowChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationWindowChannel.swift; sourceTree = "<group>"; };
+		D4C0DEAD0000000000000081 /* NotificationWindowBackgroundTasks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationWindowBackgroundTasks.swift; sourceTree = "<group>"; };
+		D4C0DEAD0000000000000091 /* NotificationWindowSchedulerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationWindowSchedulerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -169,6 +179,7 @@
 			isa = PBXGroup;
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
+				D4C0DEAD0000000000000091 /* NotificationWindowSchedulerTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -239,6 +250,10 @@
 				D4C0DEAD0000000000000011 /* AdhanStopChannel.swift */,
 				D4C0DEAD0000000000000021 /* AdhanMotionStream.swift */,
 				D4C0DEAD0000000000000031 /* CustomAdhanChannel.swift */,
+				D4C0DEAD0000000000000051 /* NotificationWindowStore.swift */,
+				D4C0DEAD0000000000000061 /* NotificationWindowScheduler.swift */,
+				D4C0DEAD0000000000000071 /* NotificationWindowChannel.swift */,
+				D4C0DEAD0000000000000081 /* NotificationWindowBackgroundTasks.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -523,6 +538,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
+				D4C0DEAD0000000000000092 /* NotificationWindowSchedulerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -536,6 +552,10 @@
 				D4C0DEAD0000000000000012 /* AdhanStopChannel.swift in Sources */,
 				D4C0DEAD0000000000000022 /* AdhanMotionStream.swift in Sources */,
 				D4C0DEAD0000000000000032 /* CustomAdhanChannel.swift in Sources */,
+				D4C0DEAD0000000000000052 /* NotificationWindowStore.swift in Sources */,
+				D4C0DEAD0000000000000062 /* NotificationWindowScheduler.swift in Sources */,
+				D4C0DEAD0000000000000072 /* NotificationWindowChannel.swift in Sources */,
+				D4C0DEAD0000000000000082 /* NotificationWindowBackgroundTasks.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -668,6 +688,7 @@
 			baseConfigurationReference = F3BB82453A3F662D99F1C074 /* Pods-RunnerTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -686,6 +707,7 @@
 			baseConfigurationReference = E8BDCE7673CC9F5742BC5301 /* Pods-RunnerTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -702,6 +724,7 @@
 			baseConfigurationReference = 4244F332C8FDBDF35B82665D /* Pods-RunnerTests.profile.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;

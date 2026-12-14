@@ -4,10 +4,9 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.transistorsoft.fetchNotifications</string>
-		<string>com.transistorsoft.fetchEvery24Hours</string>
-		<string>com.alheekmah.alheekmahLibrary.dailyTask</string>
-		<string>com.alheekmah.midnightWidgetUpdate</string>
+		<string>com.transistorsoft.fetch</string>
+		<string>com.alheekmah.aqimApp.notificationWindow.refresh</string>
+		<string>com.alheekmah.aqimApp.notificationWindow.maintenance</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
@@ -80,6 +79,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
+		<string>processing</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

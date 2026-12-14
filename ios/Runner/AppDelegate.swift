@@ -13,6 +13,8 @@ import UserNotifications
     // إلى flutter_local_notifications إطلاقاً (FlutterAppDelegate يمرر
     // الأحداث للإضافات المسجلة عبر addApplicationDelegate).
     UNUserNotificationCenter.current().delegate = self
+    // مهام الخلفية الأصلية لنافذة الإشعارات: يجب تسجيلها قبل انتهاء الإقلاع.
+    NotificationWindowBackgroundTasks.register()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -29,5 +31,7 @@ import UserNotifications
     ).setStreamHandler(AdhanMotionStreamHandler())
     // المؤذن المخصص: تجهيز نسخة إشعار iOS متوافقة (المرحلة الخامسة)
     CustomAdhanChannel.register(on: messenger)
+    // نافذة الإشعارات: يسلّم Dart الخطة كاملة ويملأ Swift خانات iOS الـ 64 منها.
+    NotificationWindowChannel.register(on: messenger)
   }
 }
