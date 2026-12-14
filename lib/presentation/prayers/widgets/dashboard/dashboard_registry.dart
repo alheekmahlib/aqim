@@ -81,8 +81,19 @@ final dashboardRegistry = <PrayerPanel, DashboardPanelDefinition>{
     (data) => VerticalPrayerTimelineCard(
       data: data.card,
       navigation: _previewNavigation(data),
+      countdown: DashCountdownStrip(countdown: data.countdown),
     ),
-    (c) => VerticalPrayerTimelineCard(data: c.data, navigation: c.navigation),
+    (c) => VerticalPrayerTimelineCard(
+      data: c.data,
+      navigation: c.navigation,
+      countdown: Obx(
+        () => DashCountdownStrip(
+          countdown: const DashboardPresenter().presentCountdown(
+            c.controller.countdown.value,
+          ),
+        ),
+      ),
+    ),
   ),
   PrayerPanel.moon: DashboardPanelDefinition(
     PrayerPanel.moon,
@@ -91,11 +102,8 @@ final dashboardRegistry = <PrayerPanel, DashboardPanelDefinition>{
   ),
   PrayerPanel.calendar: DashboardPanelDefinition(
     PrayerPanel.calendar,
-    (data) => CalendarPrayerCard(
-      data: data.card,
-      prayerIndex: data.card.currentIndex,
-    ),
-    (c) => CalendarPrayerCard(data: c.data, prayerIndex: c.data.currentIndex),
+    (data) => CalendarPrayerCard(data: data.card),
+    (c) => CalendarPrayerCard(data: c.data),
   ),
   PrayerPanel.countdown: DashboardPanelDefinition(
     PrayerPanel.countdown,
@@ -115,6 +123,40 @@ final dashboardRegistry = <PrayerPanel, DashboardPanelDefinition>{
         prayerIndex: c.data.currentIndex,
       ),
     ),
+  ),
+  PrayerPanel.nightThirds: DashboardPanelDefinition(
+    PrayerPanel.nightThirds,
+    (data) => NightThirdsCard(
+      night: data.card.liveNight,
+      now: data.card.liveNight!.midnight.add(const Duration(minutes: 40)),
+      times: data.card.night,
+    ),
+    (c) => Obx(
+      () => NightThirdsCard(
+        night: c.data.liveNight,
+        now: c.controller.tick.value,
+        times: c.data.night,
+      ),
+    ),
+  ),
+  PrayerPanel.compactNow: DashboardPanelDefinition(
+    PrayerPanel.compactNow,
+    (data) => CompactPrayerCard(data: data.card),
+    (c) => CompactPrayerCard(data: c.data),
+  ),
+  PrayerPanel.prayerLog: DashboardPanelDefinition(
+    PrayerPanel.prayerLog,
+    (data) => PrayerLogCard(data: data.card, log: data.log, onToggle: null),
+    (c) {
+      final logs = Get.find<PrayerLogController>();
+      return Obx(
+        () => PrayerLogCard(
+          data: c.data,
+          log: logs.log.value,
+          onToggle: logs.toggle,
+        ),
+      );
+    },
   ),
 };
 

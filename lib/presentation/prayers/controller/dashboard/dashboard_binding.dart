@@ -10,6 +10,9 @@ class PrayerDashboardBinding extends Bindings {
         ),
       );
     }
+    if (!Get.isRegistered<PrayerLogController>()) {
+      Get.put(PrayerLogController(StoredPrayerLog(GetStorage())));
+    }
     if (!Get.isRegistered<DashboardController>()) {
       final layout = Get.find<DashboardLayoutController>();
       final controller = Get.put(
@@ -29,7 +32,7 @@ class PrayerDashboardBinding extends Bindings {
         ),
       );
       void sync(DashboardLayout value) => controller.setCountdownVisible(
-        value.panels.any((p) => p.panel == PrayerPanel.countdown && p.visible),
+        value.panels.any((p) => p.panel.ticksEverySecond && p.visible),
       );
       sync(layout.layout.value);
       controller.attachLayoutWorker(ever(layout.layout, sync));
