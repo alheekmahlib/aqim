@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "ہجری تاریخ",
   "widgetShowOccasion": "اگلا موقع",
   "widgetShowGregorian": "عیسوی تاریخ",
-  "widgetShowWhiteDays": "ایامِ بیض"
+  "widgetShowWhiteDays": "ایامِ بیض",
+  "widgetLogTitle": "نمازوں کا ریکارڈ",
+  "widgetLogShort": "میری نمازیں",
+  "widgetLogCount": "{of} میں سے {n}",
+  "widgetLogPrayedButton": "{prayer} ادا کی",
+  "widgetLogComplete": "آج کی نمازیں مکمل",
+  "widgetLogNext": "اگلی",
+  "widgetLogStreak": "مسلسل مکمل دن: {n}",
+  "widgetLogStreakShort": "مسلسل {n}",
+  "widgetShowTimes": "نماز کے اوقات",
+  "widgetShowWeek": "ہفتہ اور تسلسل"
 }

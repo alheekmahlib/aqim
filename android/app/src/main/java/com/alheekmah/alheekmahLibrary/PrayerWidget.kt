@@ -160,7 +160,7 @@ open class PrayerWidget : HomeWidgetProvider() {
             return views to schedule
         }
 
-        private fun emptyState(context: Context, text: WidgetText, palette: WidgetPalette): RemoteViews {
+        fun emptyState(context: Context, text: WidgetText, palette: WidgetPalette): RemoteViews {
             val root = RemoteViews(context.packageName, R.layout.widget_root)
             root.setInt(R.id.widget_bg, "setColorFilter", palette.now(palette.background))
             root.setInt(R.id.widget_bg, "setImageAlpha",

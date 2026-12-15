@@ -5,4 +5,7 @@
     <string name="widget_hijri_preview_day">٥</string>
     <string name="widget_hijri_preview_month">رجب ١٤٤٨</string>
     <string name="widget_hijri_preview_next">رمضان بعد ٥٦ يوماً</string>
+    <string name="widget_log_description">سجّل صلاتك بعد أدائها بلمسة، وتابع يومك وأسبوعك.</string>
+    <string name="widget_log_preview_title">صلواتي اليوم</string>
+    <string name="widget_log_preview_count">٢ من ٥</string>
 </resources>

@@ -42,6 +42,7 @@ import '/core/utils/constants/extensions/convert_number_extension.dart';
 import '/core/utils/constants/extensions/extensions.dart';
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '/core/widgets/home_widget/home_widget.dart';
+import '/core/widgets/home_widget/prayer_log_widget_service.dart';
 import '/core/widgets/home_widget/widget_content_service.dart';
 import '../../../core/services/adhan_alarms_scheduler.dart';
 import '../../../core/services/api_client.dart';

@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "Taariikhda Hijriga",
   "widgetShowOccasion": "Munaasabadda xigta",
   "widgetShowGregorian": "Taariikhda Miilaadiga",
-  "widgetShowWhiteDays": "Maalmaha cadcad"
+  "widgetShowWhiteDays": "Maalmaha cadcad",
+  "widgetLogTitle": "Diiwaanka salaadda",
+  "widgetLogShort": "Salaadahayga",
+  "widgetLogCount": "{n} ka mid ah {of}",
+  "widgetLogPrayedButton": "Waan tukaday {prayer}",
+  "widgetLogComplete": "Salaadaha maanta way dhammaadeen",
+  "widgetLogNext": "Xiga",
+  "widgetLogStreak": "Maalmo dhammaystiran oo xiriir ah: {n}",
+  "widgetLogStreakShort": "{n} xiriir ah",
+  "widgetShowTimes": "Waqtiyada salaadda",
+  "widgetShowWeek": "Toddobaadka iyo xiriirka"
 }

@@ -1677,5 +1677,15 @@
   "widgetHijriTitle": "Hijri date",
   "widgetShowOccasion": "Next occasion",
   "widgetShowGregorian": "Gregorian date",
-  "widgetShowWhiteDays": "White days"
+  "widgetShowWhiteDays": "White days",
+  "widgetLogTitle": "Prayer log",
+  "widgetLogShort": "Prayers",
+  "widgetLogCount": "{n} of {of}",
+  "widgetLogPrayedButton": "Prayed {prayer}",
+  "widgetLogComplete": "All prayers done",
+  "widgetLogNext": "Next",
+  "widgetLogStreak": "Complete days in a row: {n}",
+  "widgetLogStreakShort": "{n} in a row",
+  "widgetShowTimes": "Prayer times",
+  "widgetShowWeek": "Week and streak"
 }

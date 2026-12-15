@@ -16,6 +16,7 @@ import '/core/utils/constants/string_constants.dart';
 import '/core/utils/helpers/app_router.dart';
 import '/core/services/location/locations.dart';
 import '/core/widgets/home_widget/hijri_widget_service.dart';
+import '/core/widgets/home_widget/prayer_log_widget_service.dart';
 import '/core/widgets/home_widget/widget_content_service.dart';
 import '../../../presentation/home/home.dart';
 import '../../../presentation/prayers/prayers.dart';

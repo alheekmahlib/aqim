@@ -28,6 +28,7 @@ class PrayersWidgetConfig {
       await _ensureAppGroupId();
       // ودجت التاريخ الهجري لا تحتاج مواقيت الصلاة، فتُزامَن أولاً.
       await HijriWidgetService.sync();
+      await PrayerLogWidgetService.sync();
       if (!adhanCtrl.state.isPrayerTimesInitialized.value ||
           adhanCtrl.state.prayerTimes == null ||
           adhanCtrl.state.sunnahTimes == null) {

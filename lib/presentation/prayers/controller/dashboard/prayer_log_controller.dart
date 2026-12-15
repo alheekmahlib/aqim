@@ -21,6 +21,9 @@ class PrayerLogController extends GetxController {
       try {
         await repository.save(next);
         if (!isClosed) saveFailed.value = false;
+        // الودجت ترى السجلّ من نسختها، وتعديل التطبيق يفوز في يومه.
+        await PrayerLogWidgetService.stamp(day);
+        await PrayerLogWidgetService.sync(reload: true);
       } catch (_) {
         if (!isClosed) saveFailed.value = true;
       }
