@@ -1608,5 +1608,9 @@
   "widgetOcc_tashreeq": "Hari Tasyrik",
   "widgetOcc_newYear": "Tahun Baru Hijrah",
   "widgetOcc_ashura": "Asyura",
-  "widgetOcc_whiteDays": "Ayyamul Bidh"
+  "widgetOcc_whiteDays": "Ayyamul Bidh",
+  "widgetHijriTitle": "Tarikh Hijrah",
+  "widgetShowOccasion": "Peristiwa seterusnya",
+  "widgetShowGregorian": "Tarikh Masihi",
+  "widgetShowWhiteDays": "Ayyamul Bidh"
 }

@@ -1825,5 +1825,9 @@
   "widgetOcc_tashreeq": "أيام التشريق",
   "widgetOcc_newYear": "رأس السنة الهجرية",
   "widgetOcc_ashura": "عاشوراء",
-  "widgetOcc_whiteDays": "أيام البيض"
+  "widgetOcc_whiteDays": "أيام البيض",
+  "widgetHijriTitle": "التاريخ الهجري",
+  "widgetShowOccasion": "المناسبة القادمة",
+  "widgetShowGregorian": "التاريخ الميلادي",
+  "widgetShowWhiteDays": "أيام البيض"
 }

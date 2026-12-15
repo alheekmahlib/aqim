@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_hijri_description">التاريخ الهجري اليوم، والمناسبة القادمة قبل وقتها.</string>
+    <string name="widget_hijri_preview_weekday">الاثنين ١٤ ديسمبر</string>
+    <string name="widget_hijri_preview_day">٥</string>
+    <string name="widget_hijri_preview_month">رجب ١٤٤٨</string>
+    <string name="widget_hijri_preview_next">رمضان بعد ٥٦ يوماً</string>
+</resources>

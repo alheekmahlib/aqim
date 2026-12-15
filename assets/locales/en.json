@@ -1673,5 +1673,9 @@
   "widgetOcc_tashreeq": "Days of Tashreeq",
   "widgetOcc_newYear": "Islamic New Year",
   "widgetOcc_ashura": "Ashura",
-  "widgetOcc_whiteDays": "White days"
+  "widgetOcc_whiteDays": "White days",
+  "widgetHijriTitle": "Hijri date",
+  "widgetShowOccasion": "Next occasion",
+  "widgetShowGregorian": "Gregorian date",
+  "widgetShowWhiteDays": "White days"
 }

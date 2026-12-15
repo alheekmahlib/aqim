@@ -331,11 +331,11 @@ class PrayersWidgetConfig {
           qualifiedAndroidName:
               'com.alheekmah.alheekmahLibrary.PrayerWidgetSmall',
         );
-        if (Platform.isIOS) {
-          await HomeWidget.updateWidget(
-            iOSName: StringConstants.iosHijriWidget,
-          );
-        }
+        await HomeWidget.updateWidget(
+          iOSName: StringConstants.iosHijriWidget,
+          androidName: StringConstants.androidHijriWidget,
+          qualifiedAndroidName: 'com.alheekmah.alheekmahLibrary.HijriWidget',
+        );
       }
       _scheduleNextUpdate();
       lastUpdateSucceeded = true;
@@ -654,11 +654,11 @@ class PrayersWidgetConfig {
           qualifiedAndroidName:
               'com.alheekmah.alheekmahLibrary.PrayerWidgetSmall',
         );
-        if (Platform.isIOS) {
-          await HomeWidget.updateWidget(
-            iOSName: StringConstants.iosHijriWidget,
-          );
-        }
+        await HomeWidget.updateWidget(
+          iOSName: StringConstants.iosHijriWidget,
+          androidName: StringConstants.androidHijriWidget,
+          qualifiedAndroidName: 'com.alheekmah.alheekmahLibrary.HijriWidget',
+        );
       }
 
       log(
@@ -768,8 +768,25 @@ class PrayersWidgetConfig {
   }
 
   /// لمس ودجت «التاريخ الهجري» (`aqim://hijri`) يفتح تقويم المناسبات.
+  /// في التشغيل البارد يصل الرابط وشاشة البداية (`/`) ما زالت ظاهرة، وهي تُستبدل
+  /// بالرئيسية بعد ثوانٍ فتُغلق معها أي ورقة؛ فيُنتظر انتقالها قبل الفتح.
   static bool _openHijriCalendar(Uri? uri) {
-    if (uri?.host != 'hijri' || Get.context == null) return false;
+    if (uri?.host != 'hijri') return false;
+    _openWhenReady(DateTime.now().add(const Duration(seconds: 15)));
+    return true;
+  }
+
+  static void _openWhenReady(DateTime deadline) {
+    final context = Get.context;
+    final ready = context != null && Get.currentRoute != '/';
+    if (!ready && DateTime.now().isBefore(deadline)) {
+      Future.delayed(
+        const Duration(milliseconds: 300),
+        () => _openWhenReady(deadline),
+      );
+      return;
+    }
+    if (context == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = Get.context;
       if (context == null) return;
@@ -778,7 +795,6 @@ class PrayersWidgetConfig {
         child: RamadanScreen(),
       );
     });
-    return true;
   }
 
   static Future<void> onPrayerWidgetClicked() async {

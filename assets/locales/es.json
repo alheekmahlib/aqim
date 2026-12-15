@@ -1608,5 +1608,9 @@
   "widgetOcc_tashreeq": "Días de Tashriq",
   "widgetOcc_newYear": "Año Nuevo islámico",
   "widgetOcc_ashura": "Ashura",
-  "widgetOcc_whiteDays": "Días blancos"
+  "widgetOcc_whiteDays": "Días blancos",
+  "widgetHijriTitle": "Fecha hégira",
+  "widgetShowOccasion": "Próxima ocasión",
+  "widgetShowGregorian": "Fecha gregoriana",
+  "widgetShowWhiteDays": "Días blancos"
 }

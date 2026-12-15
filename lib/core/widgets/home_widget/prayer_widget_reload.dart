@@ -9,7 +9,8 @@ bool get prayerWidgetsSupported =>
     (defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android);
 
-/// يطلب إعادة رسم ودجات أقم: `prayerWidget` و`hijriWidget` على iOS، ومزوّدا أندرويد الكبير والصغير.
+/// يطلب إعادة رسم ودجات أقم: `prayerWidget` و`hijriWidget` على iOS، ومزوّدو أندرويد
+/// الكبير والصغير و`HijriWidget`.
 Future<void> reloadPrayerWidgets() async {
   if (defaultTargetPlatform == TargetPlatform.android) {
     for (final provider in const [
@@ -21,6 +22,10 @@ Future<void> reloadPrayerWidgets() async {
         qualifiedAndroidName: provider,
       );
     }
+    await HomeWidget.updateWidget(
+      androidName: StringConstants.androidHijriWidget,
+      qualifiedAndroidName: 'com.alheekmah.alheekmahLibrary.HijriWidget',
+    );
   } else {
     await HomeWidget.updateWidget(iOSName: StringConstants.iosPrayersWidget);
     await HomeWidget.updateWidget(iOSName: StringConstants.iosHijriWidget);
