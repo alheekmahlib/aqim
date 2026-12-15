@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "Hicri tarih",
   "widgetShowOccasion": "Sıradaki özel gün",
   "widgetShowGregorian": "Miladi tarih",
-  "widgetShowWhiteDays": "Eyyam-ı Biyz"
+  "widgetShowWhiteDays": "Eyyam-ı Biyz",
+  "widgetLogTitle": "Namaz takibi",
+  "widgetLogShort": "Namazlarım",
+  "widgetLogCount": "{of} vakitten {n}",
+  "widgetLogPrayedButton": "{prayer} kılındı",
+  "widgetLogComplete": "Bugünün namazları tamam",
+  "widgetLogNext": "Sıradaki",
+  "widgetLogStreak": "Art arda tamamlanan gün: {n}",
+  "widgetLogStreakShort": "{n} gün art arda",
+  "widgetShowTimes": "Namaz vakitleri",
+  "widgetShowWeek": "Hafta ve seri"
 }

@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "Fecha hégira",
   "widgetShowOccasion": "Próxima ocasión",
   "widgetShowGregorian": "Fecha gregoriana",
-  "widgetShowWhiteDays": "Días blancos"
+  "widgetShowWhiteDays": "Días blancos",
+  "widgetLogTitle": "Registro de oraciones",
+  "widgetLogShort": "Oraciones",
+  "widgetLogCount": "{n} de {of}",
+  "widgetLogPrayedButton": "Recé {prayer}",
+  "widgetLogComplete": "Oraciones de hoy completas",
+  "widgetLogNext": "Siguiente",
+  "widgetLogStreak": "Días completos seguidos: {n}",
+  "widgetLogStreakShort": "{n} seguidos",
+  "widgetShowTimes": "Horarios de oración",
+  "widgetShowWeek": "Semana y racha"
 }

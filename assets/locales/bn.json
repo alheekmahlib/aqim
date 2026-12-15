@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "হিজরি তারিখ",
   "widgetShowOccasion": "পরবর্তী উপলক্ষ",
   "widgetShowGregorian": "ইংরেজি তারিখ",
-  "widgetShowWhiteDays": "আইয়ামে বীয"
+  "widgetShowWhiteDays": "আইয়ামে বীয",
+  "widgetLogTitle": "নামাজের খাতা",
+  "widgetLogShort": "নামাজ",
+  "widgetLogCount": "{of}-এর মধ্যে {n}",
+  "widgetLogPrayedButton": "{prayer} আদায় করেছি",
+  "widgetLogComplete": "আজকের সব নামাজ সম্পন্ন",
+  "widgetLogNext": "পরবর্তী",
+  "widgetLogStreak": "টানা সম্পূর্ণ দিন: {n}",
+  "widgetLogStreakShort": "টানা {n}",
+  "widgetShowTimes": "নামাজের সময়",
+  "widgetShowWeek": "সপ্তাহ ও ধারাবাহিকতা"
 }

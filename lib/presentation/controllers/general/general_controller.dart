@@ -13,6 +13,7 @@ import '../../../core/services/local_notifications_service.dart';
 import '../../../core/services/location/locations.dart';
 import '../../../core/utils/constants/shared_preferences_constants.dart';
 import '../../../core/widgets/home_widget/home_widget.dart';
+import '../../../core/widgets/home_widget/prayer_log_widget_service.dart';
 import '../../prayers/domain/background_registration_gate.dart';
 import '../../prayers/prayers.dart';
 import '../../qibla/qibla.dart';
@@ -172,6 +173,9 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
           PrayersNotificationsCtrl.instance.refillAdhanWindowIfNeeded(),
         );
       }
+
+      // ما سُجّل من ودجت «سجلّ الصلوات» والتطبيق في الخلفية.
+      unawaited(PrayerLogWidgetService.sync());
 
       // إعادة جدولة Timer منتصف الليل عند العودة للتطبيق
       // Reschedule foreground midnight timer on resume

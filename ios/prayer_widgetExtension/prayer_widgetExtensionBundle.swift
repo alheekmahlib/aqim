@@ -14,6 +14,7 @@ struct prayer_widgetExtensionBundle: WidgetBundle {
     var body: some Widget {
         prayer_widget()
         HijriWidget()
+        PrayerLogWidget()
         // Live Activity للعدّ التنازلي (شاشة القفل + الجزيرة الديناميكية)
         PrayerLiveActivity()
     }

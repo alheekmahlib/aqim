@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "Tarikh Hijrah",
   "widgetShowOccasion": "Peristiwa seterusnya",
   "widgetShowGregorian": "Tarikh Masihi",
-  "widgetShowWhiteDays": "Ayyamul Bidh"
+  "widgetShowWhiteDays": "Ayyamul Bidh",
+  "widgetLogTitle": "Catatan solat",
+  "widgetLogShort": "Solatku",
+  "widgetLogCount": "{n} daripada {of}",
+  "widgetLogPrayedButton": "Sudah solat {prayer}",
+  "widgetLogComplete": "Solat hari ini lengkap",
+  "widgetLogNext": "Seterusnya",
+  "widgetLogStreak": "Hari lengkap berturut-turut: {n}",
+  "widgetLogStreakShort": "{n} berturut-turut",
+  "widgetShowTimes": "Waktu solat",
+  "widgetShowWeek": "Minggu dan rentetan"
 }

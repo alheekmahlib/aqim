@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "بەرواری کۆچی",
   "widgetShowOccasion": "بۆنەی داهاتوو",
   "widgetShowGregorian": "بەرواری زایینی",
-  "widgetShowWhiteDays": "ڕۆژانی بیض"
+  "widgetShowWhiteDays": "ڕۆژانی بیض",
+  "widgetLogTitle": "تۆماری نوێژەکان",
+  "widgetLogShort": "نوێژەکانم",
+  "widgetLogCount": "{n} لە {of}",
+  "widgetLogPrayedButton": "{prayer}م کرد",
+  "widgetLogComplete": "نوێژەکانی ئەمڕۆ تەواو بوون",
+  "widgetLogNext": "داهاتوو",
+  "widgetLogStreak": "ڕۆژی تەواو بە دوای یەکدا: {n}",
+  "widgetLogStreakShort": "{n} بە دوای یەکدا",
+  "widgetShowTimes": "کاتەکانی نوێژ",
+  "widgetShowWeek": "هەفتە و زنجیرە"
 }

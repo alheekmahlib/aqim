@@ -1829,5 +1829,15 @@
   "widgetHijriTitle": "التاريخ الهجري",
   "widgetShowOccasion": "المناسبة القادمة",
   "widgetShowGregorian": "التاريخ الميلادي",
-  "widgetShowWhiteDays": "أيام البيض"
+  "widgetShowWhiteDays": "أيام البيض",
+  "widgetLogTitle": "سجلّ الصلوات",
+  "widgetLogShort": "صلواتي",
+  "widgetLogCount": "{n} من {of}",
+  "widgetLogPrayedButton": "صلّيت {prayer}",
+  "widgetLogComplete": "اكتملت صلوات اليوم",
+  "widgetLogNext": "القادمة",
+  "widgetLogStreak": "أيام مكتملة على التوالي: {n}",
+  "widgetLogStreakShort": "{n} على التوالي",
+  "widgetShowTimes": "أوقات الصلوات",
+  "widgetShowWeek": "الأسبوع والسلسلة"
 }

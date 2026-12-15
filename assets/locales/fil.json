@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "Petsang Hijri",
   "widgetShowOccasion": "Susunod na okasyon",
   "widgetShowGregorian": "Petsang Gregorian",
-  "widgetShowWhiteDays": "Mga puting araw"
+  "widgetShowWhiteDays": "Mga puting araw",
+  "widgetLogTitle": "Talaan ng dasal",
+  "widgetLogShort": "Mga dasal",
+  "widgetLogCount": "{n} sa {of}",
+  "widgetLogPrayedButton": "Naidasal ang {prayer}",
+  "widgetLogComplete": "Kumpleto ang dasal ngayon",
+  "widgetLogNext": "Susunod",
+  "widgetLogStreak": "Sunod-sunod na kumpletong araw: {n}",
+  "widgetLogStreakShort": "{n} sunod-sunod",
+  "widgetShowTimes": "Oras ng dasal",
+  "widgetShowWeek": "Linggo at sunod-sunod"
 }

@@ -1612,5 +1612,15 @@
   "widgetHijriTitle": "Tanggal Hijriah",
   "widgetShowOccasion": "Momen berikutnya",
   "widgetShowGregorian": "Tanggal Masehi",
-  "widgetShowWhiteDays": "Ayyamul Bidh"
+  "widgetShowWhiteDays": "Ayyamul Bidh",
+  "widgetLogTitle": "Catatan salat",
+  "widgetLogShort": "Salatku",
+  "widgetLogCount": "{n} dari {of}",
+  "widgetLogPrayedButton": "Sudah salat {prayer}",
+  "widgetLogComplete": "Salat hari ini lengkap",
+  "widgetLogNext": "Berikutnya",
+  "widgetLogStreak": "Hari lengkap berturut-turut: {n}",
+  "widgetLogStreakShort": "{n} berturut-turut",
+  "widgetShowTimes": "Waktu salat",
+  "widgetShowWeek": "Pekan dan rangkaian"
 }
