@@ -8,12 +8,49 @@
 import WidgetKit
 import AppIntents
 
+/// نمط عرض الودجت؛ يُختار من «تعديل الأداة» لكل نسخة على حدة.
+@available(iOS 17.0, *)
+enum PrayerWidgetStyle: String, AppEnum {
+    case standard
+    case fajr
+    case minimal
+    case countdown
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "نمط العرض" }
+
+    static var caseDisplayRepresentations: [PrayerWidgetStyle: DisplayRepresentation] {
+        [
+            .standard: "قياسي",
+            .fajr: "الفجر",
+            .minimal: "مبسّط",
+            .countdown: "عدّاد كبير",
+        ]
+    }
+}
+
 @available(iOS 17.0, *)
 struct ConfigurationAppIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource { "Configuration" }
-    static var description: IntentDescription { "This is an example widget." }
+    static var title: LocalizedStringResource { "أوقات الصلاة" }
+    static var description: IntentDescription { "اختر ما تعرضه الأداة." }
 
-    // An example configurable parameter.
-    @Parameter(title: "Favorite Emoji", default: "😃")
-    var favoriteEmoji: String
+    @Parameter(title: "نمط العرض", default: .standard)
+    var style: PrayerWidgetStyle
+
+    @Parameter(title: "العدّ التنازلي", default: true)
+    var showCountdown: Bool
+
+    @Parameter(title: "التاريخ الهجري", default: true)
+    var showHijri: Bool
+
+    @Parameter(title: "الشروق وأوقات الليل", default: true)
+    var showExtraTimes: Bool
+
+    init() {}
+
+    init(style: PrayerWidgetStyle, showCountdown: Bool = true, showHijri: Bool = true, showExtraTimes: Bool = true) {
+        self.style = style
+        self.showCountdown = showCountdown
+        self.showHijri = showHijri
+        self.showExtraTimes = showExtraTimes
+    }
 }

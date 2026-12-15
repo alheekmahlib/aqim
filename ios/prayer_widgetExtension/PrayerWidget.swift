@@ -14,27 +14,14 @@ struct prayer_widget: Widget {
 
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: Provider()) { entry in
-            prayer_widgetExtensionEntryView(entry: entry, smallLayout: .standard)
+            prayer_widgetExtensionEntryView(entry: entry)
         }
         .configurationDisplayName("أوقات الصلاة")
-        .description("ابقَ على اطلاع بمواقيت الصلاة اليومية بدقة مع تحديث تلقائي حسب موقعك.")
+        .description("الصلاة القادمة والعدّ التنازلي وأوقات اليوم. اختر نمط العرض من «تعديل الأداة».")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline
         ])
     }
 }
 
-// Widget إضافي (صغير) بتصميم مختلف للفجر فقط
-@available(iOS 17.0, *)
-struct prayer_widget_small_fajr: Widget {
-    let kind: String = "prayerWidgetSmallFajr"
-
-    var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: Provider()) { entry in
-            prayer_widgetExtensionEntryView(entry: entry, smallLayout: .fajr)
-        }
-        .configurationDisplayName("أوقات الصلاة (الفجر)")
-        .description("ودجت صغير بتصميم مخصص للفجر.")
-        .supportedFamilies([.systemSmall])
-    }
-}
+// ودجت الفجر صارت نمط عرض («الفجر») داخل prayerWidget، فلا kind مستقل لها.

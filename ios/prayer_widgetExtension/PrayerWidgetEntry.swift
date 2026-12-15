@@ -33,4 +33,6 @@ struct PrayerWidgetEntry: TimelineEntry {
     let appLanguage: String
     let displaySize: CGSize
     let prayerTimes: [(name: String, time: String)]
+    let configuration: ConfigurationAppIntent
+    let appearance: WidgetAppearance
 }
