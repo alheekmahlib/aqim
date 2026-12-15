@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../../utils/constants/string_constants.dart';
+import 'prayer_widget_reload.dart';
 
 /// لون التمييز في الودجات. القيم عقد مع `WidgetAppearance.Accent` في WidgetTheme.swift.
 enum WidgetAccent {
@@ -33,10 +34,11 @@ enum WidgetThemeMode {
   String get labelKey => 'widgetTheme_$name';
 }
 
-/// يحفظ اختيار «مظهر الودجات» ويكتبه في App Group لودجت iOS.
+/// يحفظ اختيار «مظهر الودجات» ويكتبه في مخزن الودجت المشترك.
 ///
 /// المفتاحان `widgetAccent` و`widgetTheme` يقرؤهما `WidgetAppearance.load` في
-/// WidgetTheme.swift؛ و`widgetTheme` يقبل system | dark | light فقط.
+/// WidgetTheme.swift و`WidgetPalette` في أندرويد؛ و`widgetTheme` يقبل system | dark | light فقط.
+/// `widgetBackground` (solid | clear) لأندرويد وحده: iOS يتحكم في شفافية الودجت بنفسه.
 class WidgetAppearanceService {
   WidgetAppearanceService._();
 
@@ -44,12 +46,20 @@ class WidgetAppearanceService {
   static const String _themeKey = 'widgetTheme';
   static const String _storedAccent = 'WIDGET_ACCENT';
   static const String _storedThemeMode = 'WIDGET_THEME_MODE';
+  static const String _backgroundKey = 'widgetBackground';
+  static const String _storedClearBackground = 'WIDGET_CLEAR_BACKGROUND';
 
   static final GetStorage _box = GetStorage();
 
-  /// ودجت التطبيق تقرأ هذه المفاتيح على iOS فقط حتى الآن.
-  static bool get isSupported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get isSupported => prayerWidgetsSupported;
+
+  /// الخلفية الشفافة متاحة في أندرويد فقط.
+  static bool get supportsClearBackground =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static bool get clearBackground =>
+      supportsClearBackground &&
+      (_box.read<bool>(_storedClearBackground) ?? false);
 
   static WidgetAccent get accent => WidgetAccent.values.firstWhere(
     (a) => a.name == _box.read<String>(_storedAccent),
@@ -91,6 +101,14 @@ class WidgetAppearanceService {
     await sync(appIsDark: appIsDark);
   }
 
+  static Future<void> setClearBackground(
+    bool value, {
+    required bool appIsDark,
+  }) async {
+    await _box.write(_storedClearBackground, value);
+    await sync(appIsDark: appIsDark);
+  }
+
   static Future<void> _pending = Future.value();
 
   /// يكتب الاختيار الحالي في App Group، ولا يطلب إعادة رسم الودجت إلا إذا تغيّر شيء.
@@ -103,15 +121,23 @@ class WidgetAppearanceService {
 
   static Future<void> _write({required bool appIsDark}) async {
     final theme = resolvedTheme(themeMode, appIsDark: appIsDark);
-    final accentName = accent.name;
+    final values = <String, String>{
+      _themeKey: theme,
+      _accentKey: accent.name,
+      if (supportsClearBackground)
+        _backgroundKey: clearBackground ? 'clear' : 'solid',
+    };
     try {
       await HomeWidget.setAppGroupId(StringConstants.groupId);
-      final currentTheme = await HomeWidget.getWidgetData<String>(_themeKey);
-      final currentAccent = await HomeWidget.getWidgetData<String>(_accentKey);
-      if (currentTheme == theme && currentAccent == accentName) return;
-      await HomeWidget.saveWidgetData<String>(_themeKey, theme);
-      await HomeWidget.saveWidgetData<String>(_accentKey, accentName);
-      await HomeWidget.updateWidget(iOSName: StringConstants.iosPrayersWidget);
+      var changed = false;
+      for (final entry in values.entries) {
+        if (await HomeWidget.getWidgetData<String>(entry.key) == entry.value) {
+          continue;
+        }
+        await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
+        changed = true;
+      }
+      if (changed) await reloadPrayerWidgets();
     } catch (e) {
       log('Widget appearance sync failed: $e', name: 'WidgetAppearance');
     }

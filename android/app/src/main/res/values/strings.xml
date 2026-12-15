@@ -4,4 +4,17 @@
     <string name="widget_small_label">ويدجت الصلوات - صغير</string>
     <string name="widget_large_label">ويدجت الصلوات - كبير</string>
     <string name="prayer_silence_rule_name">تصميت الصلاة</string>
+    <!-- معاينة منتقي الودجت. -->
+    <string name="widget_preview_next">Next</string>
+    <string name="widget_preview_fajr">Fajr</string>
+    <string name="widget_preview_dhuhr">Dhuhr</string>
+    <string name="widget_preview_asr">Asr</string>
+    <string name="widget_preview_maghrib">Maghrib</string>
+    <string name="widget_preview_isha">Isha</string>
+    <string name="widget_preview_fajr_time">5:12 AM</string>
+    <string name="widget_preview_dhuhr_time">12:04 PM</string>
+    <string name="widget_preview_asr_time">3:15 PM</string>
+    <string name="widget_preview_maghrib_time">5:47 PM</string>
+    <string name="widget_preview_isha_time">7:05 PM</string>
+    <string name="widget_description">Next prayer with a countdown. Long-press the widget to change its style.</string>
 </resources>

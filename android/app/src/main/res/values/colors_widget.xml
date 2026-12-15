@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ألوان الأشكال الثابتة فقط: معاينة منتقي الودجت وما يظهر قبل أول رسم. -->
+<resources>
+    <color name="widget_static_bg">#F4F6F2</color>
+    <color name="widget_static_primary">#0B1F24</color>
+    <color name="widget_static_secondary">#4A5F62</color>
+    <color name="widget_static_accent">#2F6B4F</color>
+    <color name="widget_static_track">#1A0B1F24</color>
+    <color name="widget_static_highlight">#1F2F6B4F</color>
+    <color name="widget_config_bg">#F4F6F2</color>
+</resources>

@@ -1,11 +1,11 @@
 import 'dart:developer';
 
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../../utils/constants/string_constants.dart';
+import 'prayer_widget_reload.dart';
 
 /// مقاسات الودجت التي يُختار محتواها من التطبيق.
 enum WidgetSize {
@@ -127,7 +127,7 @@ class WidgetLayout {
       WidgetLayout(main: main ?? this.main, items: items ?? this.items);
 }
 
-/// يحفظ محتوى نمط «مخصّص» لكل مقاس ويكتبه في App Group لودجت iOS، مع البيانات
+/// يحفظ محتوى نمط «مخصّص» لكل مقاس ويكتبه في مخزن الودجت المشترك (iOS وأندرويد)، مع البيانات
 /// التي لا تصل إليها الودجت من مفاتيح الصلاة: المدينة وإزاحات الإقامة.
 class WidgetContentService {
   WidgetContentService._();
@@ -135,8 +135,7 @@ class WidgetContentService {
   static final GetStorage _box = GetStorage();
   static Future<void> _pending = Future.value();
 
-  static bool get isSupported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get isSupported => prayerWidgetsSupported;
 
   static String _storageKey(WidgetSize size) =>
       'WIDGET_LAYOUT_${size.name.toUpperCase()}';
@@ -183,11 +182,7 @@ class WidgetContentService {
         await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
         changed = true;
       }
-      if (changed) {
-        await HomeWidget.updateWidget(
-          iOSName: StringConstants.iosPrayersWidget,
-        );
-      }
+      if (changed) await reloadPrayerWidgets();
     } catch (e) {
       log('Widget content sync failed: $e', name: 'WidgetContent');
     }

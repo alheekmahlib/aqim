@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' as intl;
 import '/core/services/location/locations.dart';
 import '/core/utils/constants/extensions/convert_number_extension.dart';
 import '/core/utils/helpers/date_formatter.dart';
+import '/core/widgets/custom_switch_widget.dart';
 import '/core/widgets/home_widget/widget_appearance_service.dart';
 import '/core/widgets/home_widget/widget_content_service.dart';
 import '/presentation/prayers/prayers.dart';
@@ -31,6 +32,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   };
   WidgetThemeMode _mode = WidgetAppearanceService.themeMode;
   WidgetAccent _accent = WidgetAppearanceService.accent;
+  bool _clear = WidgetAppearanceService.clearBackground;
   late final Timer _ticker;
 
   WidgetLayout get _layout => _layouts[_size]!;
@@ -92,6 +94,14 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
     WidgetAppearanceService.setAccent(accent, appIsDark: _appIsDark);
   }
 
+  void _setClear(bool value) {
+    setState(() => _clear = value);
+    WidgetAppearanceService.setClearBackground(value, appIsDark: _appIsDark);
+  }
+
+  /// طريقة الوصول إلى إعداد الودجت تختلف بين النظامين، وكذلك ما يتحكم فيه النظام.
+  bool get _isAndroid => WidgetAppearanceService.supportsClearBackground;
+
   @override
   Widget build(BuildContext context) {
     final resolved = WidgetAppearanceService.resolvedTheme(
@@ -135,10 +145,13 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
               layout: _layout,
               isDark: previewIsDark,
               accent: _accent,
+              clear: _clear,
             ),
           ),
           const Gap(12),
-          _Hint('widgetCustomHint'.tr),
+          _Hint(
+            (_isAndroid ? 'widgetCustomHintAndroid' : 'widgetCustomHint').tr,
+          ),
           const Gap(20),
           _SectionTitle('widgetMainTitle'.tr),
           const Gap(8),
@@ -249,8 +262,21 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
                 ),
             ],
           ),
+          if (_isAndroid) ...[
+            const Gap(16),
+            _SwitchRow(
+              label: 'widgetClearBackground'.tr,
+              value: _clear,
+              onChanged: _setClear,
+            ),
+          ],
           const Gap(24),
-          _Hint('widgetAppearanceNote'.tr),
+          _Hint(
+            (_isAndroid
+                    ? 'widgetAppearanceNoteAndroid'
+                    : 'widgetAppearanceNote')
+                .tr,
+          ),
           const Gap(32),
         ],
       ),
@@ -305,6 +331,57 @@ class _ChoiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Wrap(spacing: 8, runSpacing: 8, children: children);
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.theme.colorScheme.inversePrimary;
+    // مفتاح التطبيق نفسه (CustomSwitch): الدائرة في البداية عند الإيقاف وفي النهاية عند
+    // التفعيل حسب اتجاه اللغة. ولأنه لا يعلن حالته، يُعلَن الصف كله مفتاحاً واحداً.
+    return Semantics(
+      toggled: value,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => onChanged(!value),
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        borderRadius: BorderRadius.circular(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontFamily: 'cairo',
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+            CustomSwitch(
+              value: value,
+              onChanged: onChanged,
+              activeColor: color,
+              inactiveTrackColor: color.withValues(alpha: .18),
+              thumbColor: context.theme.colorScheme.surface,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ChoiceChip extends StatelessWidget {
@@ -523,12 +600,16 @@ class _WidgetPreview extends StatelessWidget {
     required this.layout,
     required this.isDark,
     required this.accent,
+    this.clear = false,
   });
 
   final WidgetSize size;
   final WidgetLayout layout;
   final bool isDark;
   final WidgetAccent accent;
+
+  /// خلفية أندرويد الشفافة: الأرضية نفسها بشفافية ٤٠٪، كما في PrayerWidget.kt.
+  final bool clear;
 
   Size get _dimensions => switch (size) {
     WidgetSize.small => const Size(170, 170),
@@ -551,7 +632,7 @@ class _WidgetPreview extends StatelessWidget {
           height: dimensions.height,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: palette.background,
+            color: palette.background.withValues(alpha: clear ? .6 : 1),
             borderRadius: BorderRadius.circular(28),
             // تفصل المعاينة الداكنة عن خلفية الصفحة حين يكون التطبيق داكناً.
             border: Border.all(color: palette.primary.withValues(alpha: .12)),

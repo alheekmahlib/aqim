@@ -19,4 +19,24 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- شاشة اختيار نمط ودجت الصلاة، بألوان الودجت نفسها. -->
+    <style name="WidgetConfigTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#2F6B4F</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#CFE5D2</item>
+        <item name="colorOnPrimaryContainer">#0B2A1A</item>
+        <item name="colorSecondary">#2F6B4F</item>
+        <item name="android:colorBackground">#F4F6F2</item>
+        <item name="colorSurface">#F4F6F2</item>
+        <item name="colorOnSurface">#0B1F24</item>
+        <item name="colorOnBackground">#0B1F24</item>
+        <item name="colorSurfaceVariant">#E3E9E2</item>
+        <item name="colorOnSurfaceVariant">#4A5F62</item>
+        <item name="android:textColorSecondary">#4A5F62</item>
+        <item name="android:windowBackground">@color/widget_config_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>

@@ -99,6 +99,13 @@ class PrayersWidgetConfig {
       final lastThirdOfTheNightName =
           adhanCtrl.prayerNameList[7]['title'] as String;
 
+      // بيانات نمط «مخصّص» التي لا تحملها مفاتيح الصلاة (iOS وأندرويد).
+      unawaited(
+        WidgetContentService.sync(
+          city: Location.instance.city,
+          iqamaOffsets: adhanCtrl.state.iqamaOffsets.values,
+        ),
+      );
       if (Platform.isMacOS) {
         // macOS: لا تستدعي HomeWidget (غير مدعوم) — ادفع البيانات عبر قناة Swift فقط.
         await MacOSWidgetService.instance.updatePrayerData(
@@ -138,13 +145,6 @@ class PrayersWidgetConfig {
         );
       } else if (Platform.isIOS) {
         // iOS: استخدم HomeWidget كما هو.
-        // بيانات نمط «مخصّص» التي لا تحملها مفاتيح الصلاة.
-        unawaited(
-          WidgetContentService.sync(
-            city: Location.instance.city,
-            iqamaOffsets: adhanCtrl.state.iqamaOffsets.values,
-          ),
-        );
         await HomeWidget.saveWidgetData('fajrTime', '$fajrTime');
         await HomeWidget.saveWidgetData('dhuhrTime', '$dhuhrTime');
         await HomeWidget.saveWidgetData('asrTime', '$asrTime');

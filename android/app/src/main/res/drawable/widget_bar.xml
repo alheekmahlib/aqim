@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- شريط الفترة الحالية؛ يلوّنه setProgressTintList في أندرويد ١٢ فأحدث. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <corners android:radius="10dp" />
-            <solid android:color="#274945" />
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="2dp" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
-                <corners android:radius="10dp" />
-                <solid android:color="#517B65" />
+                <solid android:color="#FFFFFFFF" />
+                <corners android:radius="2dp" />
             </shape>
         </clip>
     </item>
