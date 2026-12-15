@@ -12,33 +12,16 @@ struct Provider: AppIntentTimelineProvider {
     typealias Intent = ConfigurationAppIntent
 
     func placeholder(in context: Context) -> PrayerWidgetEntry {
-        let lang = "ar"
-        return PrayerWidgetEntry(
-            date: Date(), fajrName: "Fajir", fajrDate: "0",
-            sunriseName: "Sunrise", sunriseDate: "0", dhuhrName: "Dhuhr",
-            dhuhrDate: "0", asrName: "Asr", asrDate: "0",
-            maghribName: "Maghrib", maghribDate: "0", ishaName: "Isha",
-            ishaDate: "0",
-            middleOfTheNightName: "Maghrib", middleOfTheNightDate: "0",
-            lastThirdOfTheNightName: "Isha",
-            lastThirdOfTheNightDate: "0",
-            hijriDay: convertNumbers("1", languageCode: lang),
-            hijriDayName: "الجمعة",
-            hijriMonth: "1",
-            hijriYear: convertNumbers("1446", languageCode: lang),
-            nextPrayerDate: Date().addingTimeInterval(3600),
-            currentPrayerTime: Date().addingTimeInterval(3600),
-            appLanguage: lang,
-            displaySize: context.displaySize, prayerTimes: [])
+        createEntry(configuration: ConfigurationAppIntent())
     }
 
     func snapshot(for configuration: ConfigurationAppIntent, in context: Context) async -> PrayerWidgetEntry {
-        return createEntry()
+        return createEntry(configuration: configuration)
     }
 
     func timeline(for configuration: ConfigurationAppIntent, in context: Context) async -> Timeline<PrayerWidgetEntry> {
         let now = Date()
-        let firstEntry = createEntry(date: now)
+        let firstEntry = createEntry(date: now, configuration: configuration)
         let cal = Calendar.current
 
         // وقت الصلاة القادمة و منتصف الليل القادم - Next prayer & midnight
@@ -63,7 +46,7 @@ struct Provider: AppIntentTimelineProvider {
             // تحديث دقيق لكل دقيقة حتى الهدف
             var cursor = now.addingTimeInterval(oneMinute)
             while cursor <= targetDate {
-                entries.append(createEntry(date: cursor))
+                entries.append(createEntry(date: cursor, configuration: configuration))
                 cursor = cursor.addingTimeInterval(oneMinute)
             }
         } else {
@@ -71,13 +54,13 @@ struct Provider: AppIntentTimelineProvider {
             let minutePhaseStart = targetDate.addingTimeInterval(-switchToMinuteThreshold)
             var cursor = now.addingTimeInterval(fiveMinutes)
             while cursor < minutePhaseStart {
-                entries.append(createEntry(date: cursor))
+                entries.append(createEntry(date: cursor, configuration: configuration))
                 cursor = cursor.addingTimeInterval(fiveMinutes)
             }
             // مرحلة ثانية: آخر ساعة دقيقةً بدقيقة
             cursor = minutePhaseStart
             while cursor <= targetDate {
-                entries.append(createEntry(date: cursor))
+                entries.append(createEntry(date: cursor, configuration: configuration))
                 cursor = cursor.addingTimeInterval(oneMinute)
             }
         }
@@ -87,7 +70,7 @@ struct Provider: AppIntentTimelineProvider {
         return Timeline(entries: entries, policy: .after(targetDate))
     }
 
-    func createEntry(date: Date = Date()) -> PrayerWidgetEntry {
+    func createEntry(date: Date = Date(), configuration: ConfigurationAppIntent) -> PrayerWidgetEntry {
         // استخدام UserDefaults للوصول إلى بيانات التطبيق - Use UserDefaults to access app data
         let userDefaults = UserDefaults(suiteName: "group.alheekmah.aqimApp.prayerWidget")
         #if DEBUG
@@ -302,7 +285,9 @@ struct Provider: AppIntentTimelineProvider {
             currentPrayerTime: currentDate,
             appLanguage: appLanguage,
             displaySize: CGSize(width: 300, height: 300),
-            prayerTimes: mainPrayers // استخدام الصلوات الخمس فقط - Use only five prayers
+            prayerTimes: mainPrayers, // استخدام الصلوات الخمس فقط - Use only five prayers
+            configuration: configuration,
+            appearance: WidgetAppearance.load(from: userDefaults)
         )
     }
 }
