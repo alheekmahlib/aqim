@@ -48,16 +48,22 @@ struct prayer_widgetExtensionEntryView: View {
             case .minimal: SmallMinimalView(schedule: s, palette: p)
             case .countdown: SmallCountdownView(schedule: s, palette: p)
             case .standard: SmallStandardView(schedule: s, palette: p, showCountdown: config.showCountdown)
+            case .custom: CustomSmallView(schedule: s, palette: p, layout: entry.content.small, content: entry.content)
             }
         case .systemMedium:
             switch config.style {
             case .minimal: MediumMinimalView(schedule: s, palette: p)
             case .countdown: MediumCountdownView(schedule: s, palette: p)
             case .standard, .fajr: MediumStandardView(schedule: s, palette: p, showCountdown: config.showCountdown)
+            case .custom: CustomMediumView(schedule: s, palette: p, layout: entry.content.medium, content: entry.content)
             }
         case .systemLarge, .systemExtraLarge:
-            LargeView(schedule: s, palette: p, showCountdown: config.showCountdown,
-                      showHijri: config.showHijri, showExtraTimes: config.showExtraTimes)
+            if config.style == .custom {
+                CustomLargeView(schedule: s, palette: p, layout: entry.content.large, content: entry.content)
+            } else {
+                LargeView(schedule: s, palette: p, showCountdown: config.showCountdown,
+                          showHijri: config.showHijri, showExtraTimes: config.showExtraTimes)
+            }
         case .accessoryRectangular:
             if config.style == .minimal {
                 RectangularRestOfDayView(schedule: s)
@@ -76,12 +82,12 @@ struct prayer_widgetExtensionEntryView: View {
 
 // MARK: - مكوّنات مشتركة
 
-private func timeText(_ date: Date, _ lang: String, period: Bool = true) -> String {
+func timeText(_ date: Date, _ lang: String, period: Bool = true) -> String {
     formatPrayerTime(date, lang: lang, withPeriod: period)
 }
 
 /// «بعد ١:٢٤:٣٧»؛ عدّاد حيّ يحدّثه النظام دون مدخلات في الخط الزمني.
-private func countdownText(to date: Date, lang: String, prefix: Bool = true) -> Text {
+func countdownText(to date: Date, lang: String, prefix: Bool = true) -> Text {
     let timer = Text(date, style: .timer)
     return prefix ? Text(WidgetText.inPrefix.localized(lang) + " ") + timer : timer
 }
@@ -91,7 +97,7 @@ private func countdownText(to date: Date, lang: String, prefix: Bool = true) -> 
 /// لا يُستعمل ProgressView(timerInterval:) هنا: GeometryReader الداخلي فيه يتلقّى عرضاً غير
 /// منتهٍ في بعض تخطيطات الاتجاه من اليمين لليسار (المتوسطة)، فيسقط WidgetRenderer على النظام كله.
 /// يتقدّم الشريط مع مدخلات الخط الزمني (كل ٥ دقائق، وكل دقيقة في الساعة الأخيرة).
-private struct IntervalBar: View {
+struct IntervalBar: View {
     let schedule: PrayerSchedule
     let palette: WidgetPalette
 
@@ -104,7 +110,7 @@ private struct IntervalBar: View {
 
 /// مسار وجزء مملوء منه يبدأ من جهة البداية (اليمين في العربية).
 /// الموضع تتولاه ZStack(alignment: .leading) فتعكسه SwiftUI مع الاتجاه، والعرض يحسبه FractionWidthLayout.
-private struct FractionBar<Track: ShapeStyle, Fill: ShapeStyle>: View {
+struct FractionBar<Track: ShapeStyle, Fill: ShapeStyle>: View {
     var fraction: Double
     var track: Track
     var fill: Fill
@@ -124,7 +130,7 @@ private struct FractionBar<Track: ShapeStyle, Fill: ShapeStyle>: View {
 
 /// يأخذ نسبة من العرض المقترح؛ يتجاهل القيم غير المنتهية بدل أن يُسقط WidgetRenderer.
 /// يحتاج حاوية تقترح عرضاً محدداً (VStack بمحاذاة leading)؛ مع المحاذاة الوسطى يصله عرض غير محدد.
-private struct FractionWidthLayout: Layout {
+struct FractionWidthLayout: Layout {
     var fraction: Double
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -142,7 +148,7 @@ private struct FractionWidthLayout: Layout {
     }
 }
 
-private struct PrayerSymbol: View {
+struct PrayerSymbol: View {
     let kind: PrayerKind
     let palette: WidgetPalette
     var font: Font = .footnote.weight(.semibold)
@@ -341,7 +347,7 @@ private struct MediumStandardView: View {
     }
 }
 
-private struct PrayerCell: View {
+struct PrayerCell: View {
     let item: ScheduleItem
     let schedule: PrayerSchedule
     let palette: WidgetPalette
@@ -528,7 +534,7 @@ private struct LargeView: View {
     }
 }
 
-private struct PrayerRow: View {
+struct PrayerRow: View {
     let item: ScheduleItem
     let schedule: PrayerSchedule
     let palette: WidgetPalette

@@ -1,0 +1,1055 @@
+import 'dart:async';
+
+import 'package:adhan/adhan.dart';
+import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '/core/services/location/locations.dart';
+import '/core/utils/constants/extensions/convert_number_extension.dart';
+import '/core/utils/helpers/date_formatter.dart';
+import '/core/widgets/home_widget/widget_appearance_service.dart';
+import '/core/widgets/home_widget/widget_content_service.dart';
+import '/presentation/prayers/prayers.dart';
+import '/presentation/ramadan/events.dart';
+import '../../controllers/theme_controller.dart';
+
+/// صفحة «تخصيص الودجات»: محتوى كل مقاس (لنمط «مخصّص»)، والمظهر ولون التمييز لكل الودجات.
+class WidgetCustomizeSheet extends StatefulWidget {
+  const WidgetCustomizeSheet({super.key});
+
+  @override
+  State<WidgetCustomizeSheet> createState() => _WidgetCustomizeSheetState();
+}
+
+class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
+  WidgetSize _size = WidgetSize.small;
+  late final Map<WidgetSize, WidgetLayout> _layouts = {
+    for (final size in WidgetSize.values)
+      size: WidgetContentService.layout(size),
+  };
+  WidgetThemeMode _mode = WidgetAppearanceService.themeMode;
+  WidgetAccent _accent = WidgetAppearanceService.accent;
+  late final Timer _ticker;
+
+  WidgetLayout get _layout => _layouts[_size]!;
+
+  bool get _appIsDark => ThemeController.instance.isDarkMode;
+
+  @override
+  void initState() {
+    super.initState();
+    // العدّاد في المعاينة يتحرك كما في الودجت.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  void _updateLayout(WidgetLayout layout) {
+    setState(() => _layouts[_size] = layout);
+    WidgetContentService.setLayout(_size, layout);
+  }
+
+  void _selectMain(WidgetMainElement main) {
+    final items = _layout.items
+        .where((item) => item.availableIn(_size, main))
+        .toList();
+    _updateLayout(WidgetLayout(main: main, items: items));
+  }
+
+  void _addItem(WidgetItem item) =>
+      _updateLayout(_layout.copyWith(items: [..._layout.items, item]));
+
+  void _removeItem(WidgetItem item) => _updateLayout(
+    _layout.copyWith(items: _layout.items.where((i) => i != item).toList()),
+  );
+
+  void _reorder(int oldIndex, int newIndex) {
+    final items = [..._layout.items];
+    items.insert(newIndex, items.removeAt(oldIndex));
+    _updateLayout(_layout.copyWith(items: items));
+  }
+
+  void _resetLayout() {
+    setState(() => _layouts[_size] = WidgetLayout.fallback(_size));
+    WidgetContentService.reset(_size);
+  }
+
+  void _selectMode(WidgetThemeMode mode) {
+    setState(() => _mode = mode);
+    WidgetAppearanceService.setThemeMode(mode, appIsDark: _appIsDark);
+  }
+
+  void _selectAccent(WidgetAccent accent) {
+    setState(() => _accent = accent);
+    WidgetAppearanceService.setAccent(accent, appIsDark: _appIsDark);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = WidgetAppearanceService.resolvedTheme(
+      _mode,
+      appIsDark: _appIsDark,
+    );
+    final previewIsDark = switch (resolved) {
+      'dark' => true,
+      'light' => false,
+      _ => MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+    };
+    final available = WidgetItem.values
+        .where(
+          (item) =>
+              item.availableIn(_size, _layout.main) &&
+              !_layout.items.contains(item),
+        )
+        .toList();
+    final free = _size.capacity - _layout.usedWeight;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(8),
+          _ChoiceRow(
+            children: [
+              for (final size in WidgetSize.values)
+                _ChoiceChip(
+                  label: size.labelKey.tr,
+                  selected: size == _size,
+                  onTap: () => setState(() => _size = size),
+                ),
+            ],
+          ),
+          const Gap(16),
+          Center(
+            child: _WidgetPreview(
+              size: _size,
+              layout: _layout,
+              isDark: previewIsDark,
+              accent: _accent,
+            ),
+          ),
+          const Gap(12),
+          _Hint('widgetCustomHint'.tr),
+          const Gap(20),
+          _SectionTitle('widgetMainTitle'.tr),
+          const Gap(8),
+          _ChoiceRow(
+            children: [
+              for (final main in WidgetMainElement.values)
+                _ChoiceChip(
+                  label: main.labelKey.tr,
+                  selected: main == _layout.main,
+                  onTap: () => _selectMain(main),
+                ),
+            ],
+          ),
+          const Gap(20),
+          Row(
+            children: [
+              Expanded(child: _SectionTitle('widgetItemsTitle'.tr)),
+              Text(
+                'widgetItemsCount'.trParams({
+                  'used': '${_layout.usedWeight}',
+                  'total': '${_size.capacity}',
+                }).convertNumbersToCurrentLang(),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontFamily: 'cairo',
+                  color: context.theme.colorScheme.inversePrimary.withValues(
+                    alpha: .7,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(8),
+          if (_layout.items.isNotEmpty)
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              onReorderItem: _reorder,
+              children: [
+                for (final (index, item) in _layout.items.indexed)
+                  _ItemTile(
+                    key: ValueKey(item),
+                    label: item.labelKey.tr,
+                    selected: true,
+                    enabled: true,
+                    onTap: () => _removeItem(item),
+                    dragIndex: index,
+                  ),
+              ],
+            ),
+          if (available.isNotEmpty) ...[
+            const Gap(12),
+            _SectionTitle('widgetItemsMore'.tr, small: true),
+            const Gap(6),
+            for (final item in available)
+              _ItemTile(
+                key: ValueKey('add_${item.name}'),
+                label: item.labelKey.tr,
+                selected: false,
+                enabled: item.weight <= free,
+                onTap: () => _addItem(item),
+              ),
+            if (free < 1) ...[const Gap(4), _Hint('widgetItemsFull'.tr)],
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _resetLayout,
+              icon: Icon(
+                Icons.restart_alt,
+                color: context.theme.colorScheme.inversePrimary,
+              ),
+              label: Text(
+                'widgetResetLayout'.tr,
+                style: TextStyle(
+                  fontFamily: 'cairo',
+                  color: context.theme.colorScheme.inversePrimary,
+                ),
+              ),
+            ),
+          ),
+          const Gap(16),
+          _SectionTitle('widgetThemeTitle'.tr),
+          const Gap(8),
+          _ChoiceRow(
+            children: [
+              for (final mode in WidgetThemeMode.values)
+                _ChoiceChip(
+                  label: mode.labelKey.tr,
+                  selected: mode == _mode,
+                  onTap: () => _selectMode(mode),
+                ),
+            ],
+          ),
+          const Gap(24),
+          _SectionTitle('widgetAccentTitle'.tr),
+          const Gap(8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (final accent in WidgetAccent.values)
+                _AccentSwatch(
+                  accent: accent,
+                  isDark: previewIsDark,
+                  selected: accent == _accent,
+                  onTap: () => _selectAccent(accent),
+                ),
+            ],
+          ),
+          const Gap(24),
+          _Hint('widgetAppearanceNote'.tr),
+          const Gap(32),
+        ],
+      ),
+    );
+  }
+}
+
+// MARK: - عناصر الصفحة
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text, {this.small = false});
+
+  final String text;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      fontSize: small ? 13 : 15,
+      fontFamily: 'cairo',
+      fontWeight: FontWeight.bold,
+      color: context.theme.colorScheme.inversePrimary.withValues(
+        alpha: small ? .7 : 1,
+      ),
+    ),
+  );
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      fontSize: 13,
+      fontFamily: 'cairo',
+      height: 1.5,
+      color: context.theme.colorScheme.inversePrimary.withValues(alpha: .7),
+    ),
+  );
+}
+
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) =>
+      Wrap(spacing: 8, runSpacing: 8, children: children);
+}
+
+class _ChoiceChip extends StatelessWidget {
+  const _ChoiceChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.theme.colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? scheme.inversePrimary
+                : scheme.surface.withValues(alpha: .3),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: scheme.inversePrimary.withValues(alpha: .25),
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'cairo',
+              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+              color: selected ? scheme.primaryContainer : scheme.inversePrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// عنصر في القائمة: المختار يُحذف بالنقر ويُسحب من مقبضه، والمتاح يُضاف بالنقر.
+class _ItemTile extends StatelessWidget {
+  const _ItemTile({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+    this.dragIndex,
+  });
+
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+  final int? dragIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.theme.colorScheme.inversePrimary;
+    final action = (selected ? 'widgetItemRemove' : 'widgetItemAdd').tr;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Opacity(
+        opacity: enabled ? 1 : .4,
+        child: Material(
+          color: context.theme.colorScheme.surface.withValues(
+            alpha: selected ? .35 : .15,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Expanded(
+                  // زرّ واحد يُقرأ «إضافة الشروق» أو «حذف الشروق»؛ مقبض السحب خارجه.
+                  child: Semantics(
+                    button: true,
+                    enabled: enabled,
+                    label: '$action $label',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: enabled ? onTap : null,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Row(
+                          children: [
+                            const Gap(12),
+                            Icon(
+                              selected
+                                  ? Icons.remove_circle
+                                  : Icons.add_circle_outline,
+                              size: 22,
+                              color: color,
+                            ),
+                            const Gap(10),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'cairo',
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (dragIndex != null)
+                  ReorderableDragStartListener(
+                    index: dragIndex!,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(
+                        Icons.drag_handle,
+                        color: color.withValues(alpha: .7),
+                        semanticLabel: '${'widgetItemReorder'.tr} $label',
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccentSwatch extends StatelessWidget {
+  const _AccentSwatch({
+    required this.accent,
+    required this.isDark,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final WidgetAccent accent;
+  final bool isDark;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = context.theme.colorScheme.inversePrimary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: accent.labelKey.tr,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 44,
+                height: 44,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? ring : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isDark ? accent.dark : accent.light,
+                  ),
+                ),
+              ),
+              const Gap(4),
+              Text(
+                accent.labelKey.tr,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontFamily: 'cairo',
+                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                  color: ring,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// MARK: - المعاينة
+
+/// نسخة من نمط «مخصّص» (CustomWidgetViews.swift) بألوان WidgetPalette في WidgetTheme.swift.
+class _WidgetPreview extends StatelessWidget {
+  const _WidgetPreview({
+    required this.size,
+    required this.layout,
+    required this.isDark,
+    required this.accent,
+  });
+
+  final WidgetSize size;
+  final WidgetLayout layout;
+  final bool isDark;
+  final WidgetAccent accent;
+
+  Size get _dimensions => switch (size) {
+    WidgetSize.small => const Size(170, 170),
+    WidgetSize.medium => const Size(360, 170),
+    WidgetSize.large => const Size(360, 378),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = _Palette(isDark: isDark, accent: accent);
+    final data = _PreviewData.load();
+    final dimensions = _dimensions;
+    return Semantics(
+      label: 'widgetCustomize'.tr,
+      excludeSemantics: true,
+      child: FittedBox(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: dimensions.width,
+          height: dimensions.height,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: palette.background,
+            borderRadius: BorderRadius.circular(28),
+            // تفصل المعاينة الداكنة عن خلفية الصفحة حين يكون التطبيق داكناً.
+            border: Border.all(color: palette.primary.withValues(alpha: .12)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .18),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: DefaultTextStyle(
+            style: TextStyle(color: palette.primary, height: 1.25),
+            child: data == null
+                ? const SizedBox.shrink()
+                : _PreviewBody(
+                    size: size,
+                    layout: layout,
+                    palette: palette,
+                    data: data,
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Palette {
+  _Palette({required this.isDark, required WidgetAccent accent})
+    : background = isDark ? const Color(0xFF001A23) : const Color(0xFFF4F6F2),
+      primary = isDark ? const Color(0xFFF2F5F1) : const Color(0xFF0B1F24),
+      secondary = isDark ? const Color(0xFFA9BDB5) : const Color(0xFF4A5F62),
+      tertiary = isDark ? const Color(0xFF7F9690) : const Color(0xFF5F716D),
+      accent = isDark ? accent.dark : accent.light;
+
+  final bool isDark;
+  final Color background;
+  final Color primary;
+  final Color secondary;
+  final Color tertiary;
+  final Color accent;
+
+  Color get track => primary.withValues(alpha: isDark ? .14 : .1);
+  Color get highlight => accent.withValues(alpha: isDark ? .16 : .12);
+}
+
+class _PreviewTime {
+  const _PreviewTime(this.name, this.time);
+
+  final String name;
+  final DateTime time;
+}
+
+/// بيانات اليوم من AdhanController كما تراها الودجت.
+class _PreviewData {
+  _PreviewData({
+    required this.now,
+    required this.prayers,
+    required this.sunrise,
+    required this.midnight,
+    required this.lastThird,
+    required this.next,
+    required this.nextIndex,
+    required this.intervalStart,
+    required this.iqama,
+  });
+
+  final DateTime now;
+  final List<_PreviewTime> prayers;
+  final _PreviewTime sunrise;
+  final _PreviewTime midnight;
+  final _PreviewTime lastThird;
+  final _PreviewTime next;
+  final int nextIndex;
+  final DateTime intervalStart;
+  final DateTime iqama;
+
+  static _PreviewData? load() {
+    final adhan = AdhanController.instance;
+    final times = adhan.state.prayerTimes;
+    final sunnah = adhan.state.sunnahTimes;
+    if (times == null || sunnah == null) return null;
+    final now = DateTime.now();
+    final offsets = adhan.state.iqamaOffsets;
+    final prayers = [
+      (Prayer.fajr, offsets.fajr),
+      (Prayer.dhuhr, offsets.dhuhr),
+      (Prayer.asr, offsets.asr),
+      (Prayer.maghrib, offsets.maghrib),
+      (Prayer.isha, offsets.isha),
+    ];
+    final list = [
+      for (final (prayer, _) in prayers)
+        _PreviewTime(
+          adhan.prayerNameFromEnum(prayer).tr,
+          times.timeForPrayer(prayer)!.toLocal(),
+        ),
+    ];
+    var nextIndex = list.indexWhere((p) => p.time.isAfter(now));
+    late _PreviewTime next;
+    late DateTime start;
+    if (nextIndex == -1) {
+      nextIndex = 0;
+      next = _PreviewTime(
+        list[0].name,
+        list[0].time.add(const Duration(days: 1)),
+      );
+      start = list[4].time;
+    } else {
+      next = list[nextIndex];
+      start = nextIndex == 0
+          ? list[4].time.subtract(const Duration(days: 1))
+          : list[nextIndex - 1].time;
+    }
+    return _PreviewData(
+      now: now,
+      prayers: list,
+      sunrise: _PreviewTime('Sunrise'.tr, times.sunrise.toLocal()),
+      midnight: _PreviewTime(
+        'middleOfTheNight'.tr,
+        sunnah.middleOfTheNight.toLocal(),
+      ),
+      lastThird: _PreviewTime(
+        'lastThirdOfTheNight'.tr,
+        sunnah.lastThirdOfTheNight.toLocal(),
+      ),
+      next: next,
+      nextIndex: nextIndex,
+      intervalStart: start,
+      iqama: next.time.add(Duration(minutes: prayers[nextIndex].$2)),
+    );
+  }
+
+  double get progress {
+    final total = next.time.difference(intervalStart).inSeconds;
+    if (total <= 0) return 0;
+    return (now.difference(intervalStart).inSeconds / total).clamp(0, 1);
+  }
+
+  bool get isInLastThird => now.isAfter(lastThird.time) && nextIndex == 0;
+
+  String get countdown {
+    final left = next.time.difference(now);
+    final h = left.inHours;
+    final m = (left.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (left.inSeconds % 60).toString().padLeft(2, '0');
+    return (h > 0 ? '$h:$m:$s' : '$m:$s').convertNumbersToCurrentLang();
+  }
+
+  static String time(DateTime t) =>
+      DateFormatter.formatPrayerTime(t).convertNumbersToCurrentLang();
+
+  String get hijri {
+    final h = EventController.instance.hijriNow;
+    return '${h.hDay} ${h.getLongMonthName().tr} ${h.hYear}'
+        .convertNumbersToCurrentLang();
+  }
+
+  String get weekday =>
+      intl.DateFormat('EEEE', Get.locale?.languageCode).format(now);
+
+  String get gregorian => intl.DateFormat(
+    'd MMMM',
+    Get.locale?.languageCode,
+  ).format(now).convertNumbersToCurrentLang();
+}
+
+class _PreviewBody extends StatelessWidget {
+  const _PreviewBody({
+    required this.size,
+    required this.layout,
+    required this.palette,
+    required this.data,
+  });
+
+  final WidgetSize size;
+  final WidgetLayout layout;
+  final _Palette palette;
+  final _PreviewData data;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (size) {
+      case WidgetSize.small:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _main(compact: false),
+            const Spacer(),
+            for (final item in layout.items) ..._item(item, spacing: 4),
+          ],
+        );
+      case WidgetSize.medium:
+        final rows = layout.items.where((i) => !_isBlock(i)).toList();
+        final blocks = layout.items.where(_isBlock).toList();
+        final compact = blocks.contains(WidgetItem.prayers);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: blocks.isEmpty
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _main(compact: compact)),
+                if (rows.isNotEmpty) ...[
+                  const Gap(12),
+                  SizedBox(
+                    width: 170,
+                    child: Column(
+                      children: [
+                        for (final item in rows) ..._item(item, spacing: 4),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (blocks.isEmpty)
+              const SizedBox.shrink()
+            else if (!compact)
+              const Spacer()
+            else
+              const Gap(8),
+            for (final item in blocks) ..._item(item, spacing: 8),
+          ],
+        );
+      case WidgetSize.large:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _main(compact: false),
+            for (final item in layout.items) ..._item(item, spacing: 8),
+            const Spacer(),
+          ],
+        );
+    }
+  }
+
+  bool _isBlock(WidgetItem item) =>
+      item == WidgetItem.progress || item == WidgetItem.prayers;
+
+  double get _nameSize => switch (size) {
+    WidgetSize.small => 30,
+    WidgetSize.medium => 30,
+    WidgetSize.large => 34,
+  };
+
+  double get _timerSize => switch (size) {
+    WidgetSize.small => 32,
+    WidgetSize.medium => 40,
+    WidgetSize.large => 48,
+  };
+
+  double get _rowSize => switch (size) {
+    WidgetSize.small => 13,
+    WidgetSize.medium => 14,
+    WidgetSize.large => 15,
+  };
+
+  Widget _main({required bool compact}) {
+    final secondary = TextStyle(fontSize: 13, color: palette.secondary);
+    switch (layout.main) {
+      case WidgetMainElement.next:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!compact)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.nightlight_outlined,
+                      size: 14,
+                      color: palette.accent,
+                    ),
+                    const Gap(6),
+                    Text('widgetNextLabel'.tr, style: secondary),
+                  ],
+                ),
+              ),
+            _fit(
+              Text(
+                data.next.name,
+                style: TextStyle(
+                  fontSize: compact ? 24 : _nameSize,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              _PreviewData.time(data.next.time),
+              style: secondary.copyWith(fontSize: 15),
+            ),
+          ],
+        );
+      case WidgetMainElement.countdown:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${data.next.name} ${_PreviewData.time(data.next.time)}',
+              style: secondary,
+            ),
+            _fit(
+              Text(
+                data.countdown,
+                style: TextStyle(
+                  fontSize: compact ? 28 : _timerSize,
+                  fontWeight: FontWeight.w600,
+                  color: palette.accent,
+                ),
+              ),
+            ),
+          ],
+        );
+      case WidgetMainElement.hijri:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(data.weekday, style: secondary),
+            _fit(
+              Text(
+                data.hijri,
+                style: TextStyle(
+                  fontSize: (compact ? 24 : _nameSize) - 4,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(data.gregorian, style: secondary.copyWith(fontSize: 15)),
+          ],
+        );
+    }
+  }
+
+  Widget _fit(Widget child) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: child,
+  );
+
+  List<Widget> _item(WidgetItem item, {required double spacing}) {
+    final widget = switch (item) {
+      WidgetItem.progress => _bar(),
+      WidgetItem.prayers =>
+        size == WidgetSize.large ? _prayerRows() : _prayerCells(),
+      WidgetItem.countdown => _row(
+        Icons.hourglass_bottom,
+        'widgetRemaining'.tr,
+        data.countdown,
+        valueColor: palette.accent,
+      ),
+      WidgetItem.hijri => _row(Icons.dark_mode_outlined, data.hijri, null),
+      WidgetItem.date => _row(
+        Icons.calendar_today_outlined,
+        '${data.weekday} ${data.gregorian}',
+        null,
+      ),
+      WidgetItem.sunrise => _row(
+        Icons.wb_twilight,
+        data.sunrise.name,
+        _PreviewData.time(data.sunrise.time),
+      ),
+      WidgetItem.midnight => _row(
+        Icons.dark_mode_outlined,
+        data.midnight.name,
+        _PreviewData.time(data.midnight.time),
+      ),
+      WidgetItem.lastThird => _row(
+        Icons.nights_stay_outlined,
+        data.lastThird.name,
+        _PreviewData.time(data.lastThird.time),
+        highlighted: data.isInLastThird,
+      ),
+      WidgetItem.iqama => _row(
+        Icons.schedule,
+        '${'iqama'.tr} ${data.next.name}',
+        _PreviewData.time(data.iqama),
+      ),
+      WidgetItem.city =>
+        Location.instance.city.isEmpty
+            ? null
+            : _row(Icons.location_on, Location.instance.city, null),
+    };
+    if (widget == null) return const [];
+    return [Gap(spacing), widget];
+  }
+
+  Widget _row(
+    IconData icon,
+    String label,
+    String? value, {
+    Color? valueColor,
+    bool highlighted = false,
+  }) {
+    final labelColor = highlighted ? palette.accent : palette.secondary;
+    return Row(
+      children: [
+        Icon(icon, size: _rowSize, color: palette.accent),
+        const Gap(6),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: _rowSize, color: labelColor),
+          ),
+        ),
+        if (value != null)
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: _rowSize,
+              color: highlighted
+                  ? palette.accent
+                  : (valueColor ?? palette.primary),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _bar() => ClipRRect(
+    borderRadius: BorderRadius.circular(2),
+    child: LinearProgressIndicator(
+      value: data.progress,
+      minHeight: 4,
+      backgroundColor: palette.track,
+      valueColor: AlwaysStoppedAnimation(palette.accent),
+    ),
+  );
+
+  Widget _prayerCells() => Row(
+    children: [
+      for (final (index, prayer) in data.prayers.indexed)
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: index == data.nextIndex ? palette.highlight : null,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  prayer.name,
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 12, color: _prayerColor(index)),
+                ),
+                Text(
+                  _PreviewData.time(prayer.time).split(' ').first,
+                  style: TextStyle(fontSize: 15, color: _prayerColor(index)),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _prayerRows() => Column(
+    children: [
+      for (final (index, prayer) in data.prayers.indexed)
+        Container(
+          height: 24,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: index == data.nextIndex ? palette.highlight : null,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Text(
+                prayer.name,
+                style: TextStyle(fontSize: 15, color: _prayerColor(index)),
+              ),
+              const Spacer(),
+              Text(
+                _PreviewData.time(prayer.time),
+                style: TextStyle(fontSize: 15, color: _prayerColor(index)),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  Color _prayerColor(int index) {
+    if (index == data.nextIndex) return palette.primary;
+    final passed = data.prayers[index].time.isBefore(data.now);
+    return passed ? palette.tertiary : palette.primary;
+  }
+}

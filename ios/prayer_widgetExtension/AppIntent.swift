@@ -15,6 +15,8 @@ enum PrayerWidgetStyle: String, AppEnum {
     case fajr
     case minimal
     case countdown
+    /// العناصر التي اختارها المستخدم لهذا المقاس من صفحة «تخصيص الودجات» في التطبيق.
+    case custom
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "نمط العرض" }
 
@@ -24,6 +26,7 @@ enum PrayerWidgetStyle: String, AppEnum {
             .fajr: "الفجر",
             .minimal: "مبسّط",
             .countdown: "عدّاد كبير",
+            .custom: "مخصّص",
         ]
     }
 }

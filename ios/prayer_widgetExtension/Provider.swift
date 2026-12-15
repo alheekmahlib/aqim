@@ -287,7 +287,8 @@ struct Provider: AppIntentTimelineProvider {
             displaySize: CGSize(width: 300, height: 300),
             prayerTimes: mainPrayers, // استخدام الصلوات الخمس فقط - Use only five prayers
             configuration: configuration,
-            appearance: WidgetAppearance.load(from: userDefaults)
+            appearance: WidgetAppearance.load(from: userDefaults),
+            content: WidgetContent.load(from: userDefaults)
         )
     }
 }

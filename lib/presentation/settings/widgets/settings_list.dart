@@ -16,7 +16,7 @@ import '../../controllers/theme_controller.dart';
 import '../../home/home.dart';
 import 'language_list.dart';
 import 'theme_change.dart';
-import 'widget_appearance_sheet.dart';
+import 'widget_customize_sheet.dart';
 
 class SettingsList extends StatelessWidget {
   SettingsList({super.key});
@@ -34,12 +34,12 @@ class SettingsList extends StatelessWidget {
     Get.toNamed(route);
   }
 
-  void _openWidgetAppearance(BuildContext context) {
+  void _openWidgetCustomize(BuildContext context) {
     HomeController.instance.floatyMenuController.close();
     context.customFamilyBottomSheet(
       containerColor: context.theme.colorScheme.primaryContainer,
-      textTitle: 'widgetAppearance',
-      child: const WidgetAppearanceSheet(),
+      textTitle: 'widgetCustomize',
+      child: const WidgetCustomizeSheet(),
     );
   }
 
@@ -70,9 +70,9 @@ class SettingsList extends StatelessWidget {
                     if (WidgetAppearanceService.isSupported) ...[
                       _customButtonWidget(
                         context,
-                        title: 'widgetAppearance',
+                        title: 'widgetCustomize',
                         icon: Icons.widgets_outlined,
-                        onTap: () => _openWidgetAppearance(context),
+                        onTap: () => _openWidgetCustomize(context),
                       ),
                       const Gap(4),
                     ],
