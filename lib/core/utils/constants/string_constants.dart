@@ -5,6 +5,7 @@ class StringConstants {
   static const String androidHijriWidget = 'HijriWidget';
   // تحذير: يجب أن تتطابق مع kind في PrayerLogWidget.swift
   static const String iosPrayerLogWidget = 'prayerLogWidget';
+  static const String androidPrayerLogWidget = 'PrayerLogWidget';
   // تحذير: يجب أن تتطابق مع kind في prayer_widgetExtension.swift
   // WARNING: Must match 'kind' in prayer_widgetExtension.swift
   static const String iosPrayersWidget = 'prayerWidget';

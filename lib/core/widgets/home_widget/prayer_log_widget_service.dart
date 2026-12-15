@@ -13,7 +13,7 @@ import 'prayer_widget_reload.dart';
 
 /// يزامن سجلّ الصلوات مع ودجت «سجلّ الصلوات»، وهي تعدّله بلمسة دون فتح التطبيق.
 ///
-/// عقد مع `PrayerLogStore` في PrayerLogStore.swift و`PrayerLogData` في Android:
+/// عقد مع `PrayerLogStore` في PrayerLogStore.swift و`PrayerLogStore` في PrayerLogData.kt على أندرويد:
 /// `{"v":1,"days":{"2026-12-14":3},"stamps":{"2026-12-14":<ms>},"streak":{"until":"2026-12-13","days":3}}`.
 /// لكل يوم ختم بوقت آخر تعديل؛ والدمج يأخذ الأحدث في كل يوم وحده.
 /// `prayer_log_v1` يبقى مصدر السجلّ كاملاً بصيغته، وهذا المفتاح نافذة على آخر أيامه.

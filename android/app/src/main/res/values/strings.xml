@@ -24,4 +24,9 @@
     <string name="widget_hijri_preview_day">5</string>
     <string name="widget_hijri_preview_month">Rajab 1448</string>
     <string name="widget_hijri_preview_next">Ramadan in 56 days</string>
+    <!-- ودجت «سجلّ الصلوات». -->
+    <string name="widget_log_label">سجلّ الصلوات</string>
+    <string name="widget_log_description">Log each prayer with a tap after you pray, and follow your day and week.</string>
+    <string name="widget_log_preview_title">My prayers today</string>
+    <string name="widget_log_preview_count">2 of 5</string>
 </resources>

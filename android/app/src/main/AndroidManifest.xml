@@ -136,6 +136,33 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hijri_widget_info" />
         </receiver>
+        <!-- ودجت «سجلّ الصلوات»: لمسة الصلاة بثّ صريح إلى المزوّد نفسه، وخياراتها لكل نسخة. -->
+        <activity
+            android:name="com.alheekmah.alheekmahLibrary.PrayerLogWidgetConfigureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/WidgetConfigTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="com.alheekmah.alheekmahLibrary.PrayerLogWidget"
+            android:exported="false"
+            android:label="@string/widget_log_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_log_widget_info" />
+        </receiver>
         <receiver
             android:name=".AdhanAlarmReceiver"
             android:exported="false" />
