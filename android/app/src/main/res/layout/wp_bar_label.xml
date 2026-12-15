@@ -15,7 +15,8 @@
         android:maxLines="1"
         android:textSize="12sp" />
 
-    <FrameLayout
+    <!-- RelativeLayout لا FrameLayout: الخلفية تأخذ حدود النص، إذ لا يعيد FrameLayout قياس ابن وحيد بـ match_parent فتنكمش الصورة إلى صفر. -->
+    <RelativeLayout
         android:id="@+id/chip"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -24,8 +25,12 @@
 
         <ImageView
             android:id="@+id/chip_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignStart="@id/chip_t"
+            android:layout_alignTop="@id/chip_t"
+            android:layout_alignEnd="@id/chip_t"
+            android:layout_alignBottom="@id/chip_t"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
             android:src="@drawable/widget_highlight" />
@@ -37,12 +42,12 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:paddingStart="7dp"
-            android:paddingTop="2dp"
+            android:paddingTop="3dp"
             android:paddingEnd="7dp"
-            android:paddingBottom="2dp"
+            android:paddingBottom="3dp"
             android:textSize="11sp"
             android:textStyle="bold" />
-    </FrameLayout>
+    </RelativeLayout>
 
     <FrameLayout
         android:layout_width="0dp"

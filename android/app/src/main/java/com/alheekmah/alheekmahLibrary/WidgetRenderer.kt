@@ -32,6 +32,8 @@ class WidgetRenderer(
 
     private companion object {
         const val HIGHLIGHT_ALPHA = 0.18f
+        /** شارة «العشر الأواخر» أصغر من الخانات، فخلفيتها أوضح قليلاً لتُقرأ شارةً لا نصاً ملوّناً. */
+        const val CHIP_ALPHA = 0.26f
         const val TRACK_ALPHA = 0.14f
     }
     private val next = schedule.next
@@ -473,7 +475,7 @@ class WidgetRenderer(
             setViewVisibility(R.id.chip, View.VISIBLE)
             setTextViewText(R.id.chip_t, chip)
             paint(this, R.id.chip_t, "setTextColor", palette.accent)
-            fill(this, R.id.chip_bg, palette.accent, HIGHLIGHT_ALPHA)
+            fill(this, R.id.chip_bg, palette.accent, CHIP_ALPHA)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
