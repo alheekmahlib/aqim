@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "টানা সম্পূর্ণ দিন: {n}",
   "widgetLogStreakShort": "টানা {n}",
   "widgetShowTimes": "নামাজের সময়",
-  "widgetShowWeek": "সপ্তাহ ও ধারাবাহিকতা"
+  "widgetShowWeek": "সপ্তাহ ও ধারাবাহিকতা",
+  "widgetSuhoor": "সেহরি",
+  "widgetUntilFormat": "{t} পর্যন্ত",
+  "widgetRamadanDayFormat": "রমজান {n}",
+  "widgetRamadanNightFormat": "রমজান {n}-এর রাত",
+  "widgetRamadanMode": "রমজান মোড",
+  "widgetHijriAdjustHint": "অ্যাপ ও উইজেটে প্রযোজ্য। আপনার দেশে মাস ভিন্ন দিনে শুরু হলে সমন্বয় করুন।"
 }

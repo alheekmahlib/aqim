@@ -2,6 +2,8 @@ package com.alheekmah.alheekmahLibrary
 
 import android.content.SharedPreferences
 import org.json.JSONObject
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Calendar
 
 /** الأوقات الستة بالترتيب. نظير `PrayerKind` في PrayerSchedule.swift. */
@@ -30,7 +32,17 @@ class PrayerSchedule private constructor(
     val lastThird: NightItem?,
     private val tomorrowFajr: Long,
     private val yesterdayIsha: Long,
+    /** حالة رمضان إن كان الوضع مفعّلاً في هذه النسخة، وإلا null. */
+    val ramadan: RamadanState?,
+    private val strings: HijriStrings?,
+    /** تعديل المستخدم للتاريخ الهجري (`widgetHijriAdjust`). */
+    private val hijriAdjust: Int,
 ) {
+    /** لحظة تُنسَّق هجرياً لتعطي تاريخ اليوم بعد تعديل المستخدم، كما في iOS. */
+    val hijriMillis: Long
+        get() = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
+            .plusDays(hijriAdjust.toLong()).widgetMillis()
+
     val prayers: List<ScheduleItem> get() = items.filter { it.kind.isPrayer }
 
     val fajr: ScheduleItem get() = items[0]
@@ -44,25 +56,53 @@ class PrayerSchedule private constructor(
     val intervalStart: Long =
         prayers.lastOrNull { it.time <= now }?.time ?: yesterdayIsha
 
+    /**
+     * الموعد الأبرز في الودجت: الصلاة القادمة، أو الإفطار نهار رمضان، أو السحور (حتى الفجر) ليلاً.
+     * [next] يبقى الصلاة القادمة فعلاً، لتمييز الخانات والإقامة.
+     */
+    val headline: ScheduleItem = when (ramadan?.window) {
+        RamadanWindow.FAST -> items[4]
+        RamadanWindow.NIGHT -> ScheduleItem(PrayerKind.FAJR, strings?.suhoor ?: next.name, next.time)
+        else -> next
+    }
+
+    /** بداية فترة الشريط: الفجر للصيام، وإلا الصلاة السابقة. */
+    private val headlineStart: Long =
+        if (ramadan?.window == RamadanWindow.FAST) fajr.time else intervalStart
+
     fun isNext(item: ScheduleItem) = item.kind == next.kind
 
     fun isPassed(item: ScheduleItem) = !isNext(item) && item.time <= now
 
     val progress: Float
         get() {
-            val total = next.time - intervalStart
+            val total = headline.time - headlineStart
             if (total <= 0) return 0f
-            return ((now - intervalStart).toFloat() / total).coerceIn(0f, 1f)
+            return ((now - headlineStart).toFloat() / total).coerceIn(0f, 1f)
         }
 
     /** اسم الصلاة السابقة، طرف الشريط الأول. */
     val previousName: String
         get() {
+            if (ramadan?.window == RamadanWindow.FAST) return fajr.name
             val list = prayers
             val index = list.indexOfFirst { it.kind == next.kind }
             if (index < 0) return ""
             return list[(index + list.size - 1) % list.size].name
         }
+
+    /** وقت الموعد الأبرز نصّاً: «٥:٤٤ م»، و«حتى ٥:٤٥ ص» للسحور. */
+    fun headlineTime(text: WidgetText): String {
+        val time = text.time(headline.time)
+        val s = strings
+        return if (ramadan?.window == RamadanWindow.NIGHT && s != null) s.until(time) else time
+    }
+
+    /** «١١ رمضان» أو «ليلة ١٢ رمضان» مكان «القادمة». */
+    val ramadanLabel: String? get() = ramadan?.let { strings?.ramadanDay(it) }
+
+    /** «العشر الأواخر» من ليلة ٢١. */
+    val lastTenLabel: String? get() = if (ramadan?.isLastTen == true) strings?.name(Occasion.LAST_TEN) else null
 
     val nextFajrTime: Long get() = if (fajr.time > now) fajr.time else tomorrowFajr
 
@@ -99,10 +139,28 @@ class PrayerSchedule private constructor(
     companion object {
         private const val DAY = 86_400_000L
 
-        fun load(prefs: SharedPreferences, now: Long = System.currentTimeMillis()): PrayerSchedule? {
+        /**
+         * [strings] يفعّل أسماء رمضان (الإفطار والسحور)؛ و[ramadanMode] إعداد النسخة لوضع رمضان.
+         * ودجت سجل الصلوات لا تمرّرهما فتبقى الأسماء كما هي.
+         */
+        fun load(
+            prefs: SharedPreferences,
+            now: Long = System.currentTimeMillis(),
+            strings: HijriStrings? = null,
+            ramadanMode: Boolean = false,
+        ): PrayerSchedule? {
             val today = Calendar.getInstance().apply { timeInMillis = now }
             val parts = dayParts(prefs, today) ?: return null
-            val names = PrayerKind.values().map { prefs.getString(it.nameKey, null) ?: defaultName(it) }
+            val adjust = HijriAdjustment.load(prefs)
+            val isRamadanDay = strings != null && RamadanState.isRamadanDay(now, adjust)
+            val names = PrayerKind.values().map {
+                when {
+                    it == PrayerKind.MAGHRIB && strings != null ->
+                        if (isRamadanDay) strings.iftar
+                        else strings.maghrib ?: prefs.getString(it.nameKey, null) ?: defaultName(it)
+                    else -> prefs.getString(it.nameKey, null) ?: defaultName(it)
+                }
+            }
             val items = PrayerKind.values().mapIndexed { i, kind ->
                 ScheduleItem(kind, names[i], at(today, parts[i]))
             }
@@ -121,6 +179,10 @@ class PrayerSchedule private constructor(
                 ),
                 tomorrowFajr = tomorrowFajr,
                 yesterdayIsha = yesterdayIsha,
+                ramadan = if (strings != null && ramadanMode)
+                    RamadanState.at(now, items[0].time, items[4].time, items[5].time, adjust) else null,
+                strings = strings,
+                hijriAdjust = adjust,
             )
         }
 

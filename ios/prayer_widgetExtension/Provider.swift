@@ -289,7 +289,9 @@ struct Provider: AppIntentTimelineProvider {
             prayerTimes: mainPrayers, // استخدام الصلوات الخمس فقط - Use only five prayers
             configuration: configuration,
             appearance: WidgetAppearance.load(from: userDefaults),
-            content: WidgetContent.load(from: userDefaults)
+            content: WidgetContent.load(from: userDefaults),
+            hijriAdjust: HijriAdjustment.load(from: userDefaults),
+            strings: HijriStrings.load(from: userDefaults, lang: appLanguage)
         )
     }
 }

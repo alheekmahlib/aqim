@@ -130,7 +130,7 @@ class HijriStrings(prefs: SharedPreferences, private val text: WidgetText) {
 
     val lang: String get() = text.lang
 
-    private fun value(key: String, ar: String, en: String): String =
+    internal fun value(key: String, ar: String, en: String): String =
         values.optString(key, "").ifEmpty { text[key, if (lang == "ar") ar else en] }
 
     val today: String get() = value("widgetToday", "اليوم", "Today")

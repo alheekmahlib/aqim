@@ -48,6 +48,10 @@ struct ConfigurationAppIntent: WidgetConfigurationIntent {
     @Parameter(title: "الشروق وأوقات الليل", default: true)
     var showExtraTimes: Bool
 
+    /// يتبدّل وحده في رمضان: الإفطار نهاراً والسحور ليلاً. يُطفأ لهذه النسخة وحدها.
+    @Parameter(title: "نمط رمضان", default: true)
+    var ramadanMode: Bool
+
     init() {}
 
     init(style: PrayerWidgetStyle, showCountdown: Bool = true, showHijri: Bool = true, showExtraTimes: Bool = true) {

@@ -36,6 +36,12 @@ class WidgetRenderer(
     }
     private val next = schedule.next
 
+    /** الموعد الأبرز: الصلاة القادمة، أو الإفطار والسحور في وضع رمضان. */
+    private val head = schedule.headline
+    private val headTime = schedule.headlineTime(text)
+    private val ramadanLabel = schedule.ramadanLabel
+    private val isSuhoor = schedule.ramadan?.window == RamadanWindow.NIGHT
+
     fun render(size: WidgetSize): RemoteViews {
         val root = RemoteViews(pkg, R.layout.widget_root)
         root.setInt(R.id.widget_root, "setLayoutDirection",
@@ -58,7 +64,8 @@ class WidgetRenderer(
             }
             else -> when (size) {
                 WidgetSize.SMALL -> when (config.style) {
-                    WidgetStyle.FAJR -> smallFajr()
+                    // في رمضان يغني الإفطار والسحور عن نمط الفجر.
+                    WidgetStyle.FAJR -> if (schedule.ramadan != null) smallStandard() else smallFajr()
                     WidgetStyle.MINIMAL -> smallMinimal()
                     WidgetStyle.COUNTDOWN -> smallCountdown()
                     else -> smallStandard()
@@ -82,13 +89,13 @@ class WidgetRenderer(
     // MARK: - الأنماط الجاهزة
 
     private fun smallStandard() = buildList {
-        add(label(next.kind.icon, text["widgetNextLabel", "Next"]))
+        add(headLabel())
         add(spacer())
-        add(title(Title.L, next.name))
-        add(body(text.time(next.time)))
+        add(title(Title.L, head.name))
+        add(body(headTime))
         add(spacer())
         if (config.showCountdown) {
-            add(timer(Timer.S, next.time, prefixed = true))
+            add(timer(Timer.S, head.time, prefixed = true))
             add(gap())
         }
         add(bar(schedule.progress))
@@ -110,34 +117,36 @@ class WidgetRenderer(
     }
 
     private fun smallMinimal() = buildList {
-        add(icon(next.kind.icon))
+        add(ramadanLabel?.let { label(R.drawable.ic_w_moon, it) } ?: icon(next.kind.icon))
         add(spacer())
-        add(title(Title.XL, next.name))
-        add(timeLarge(text.time(next.time)))
+        add(title(Title.XL, head.name))
+        add(headTimeLarge())
     }
 
     private fun smallCountdown() = buildList {
-        add(caption("${next.name} ${text.time(next.time)}"))
+        add(caption("${head.name} $headTime"))
+        ramadanLabel?.let { add(caption(it, palette.tertiary)) }
         add(spacer())
-        add(timer(Timer.L, next.time))
+        add(timer(Timer.L, head.time))
         add(spacer())
         add(bar(schedule.progress))
     }
 
     private fun mediumStandard() = buildList {
         add(split(
-            left = listOf(title(Title.M, next.name), body(text.time(next.time))),
-            right = if (config.showCountdown) listOf(timer(Timer.S, next.time, prefixed = true, end = true)) else emptyList(),
+            left = listOf(title(Title.M, head.name), body(headTime)),
+            right = if (config.showCountdown) listOf(timer(Timer.S, head.time, prefixed = true, end = true)) else emptyList(),
         ))
         add(spacer())
-        add(bar(schedule.progress))
+        add(ramadanLabel?.let { barLabel(it, schedule.lastTenLabel, schedule.progress) } ?: bar(schedule.progress))
         add(gap())
         add(cells())
     }
 
     private fun mediumMinimal(): List<RemoteViews> {
         val view = RemoteViews(pkg, R.layout.wp_split_fill)
-        listOf(icon(next.kind.icon), spacer(), title(Title.XL, next.name), timeLarge(text.time(next.time)))
+        listOf(ramadanLabel?.let { label(R.drawable.ic_w_moon, it) } ?: icon(next.kind.icon),
+            spacer(), title(Title.XL, head.name), headTimeLarge())
             .forEach { view.addView(R.id.left, it) }
         val prayers = schedule.prayers
         val index = prayers.indexOfFirst { it.kind == next.kind }
@@ -148,25 +157,27 @@ class WidgetRenderer(
     }
 
     private fun mediumCountdown() = buildList {
-        add(caption("${next.name} · ${text.time(next.time)}"))
+        add(caption(listOfNotNull(head.name, headTime, ramadanLabel).joinToString(" · ")))
         add(spacer())
-        add(timer(Timer.XL, next.time))
+        add(timer(Timer.XL, head.time))
         add(spacer())
         add(bar(schedule.progress))
     }
 
     private fun large() = buildList {
         val now = schedule.now
-        val day = if (config.showHijri) "${text.weekday(now)} ${text.hijri(now)}" else text.weekday(now)
+        val weekday = if (config.showHijri) "${text.weekday(now)} ${text.hijri(schedule.hijriMillis)}"
+        else listOfNotNull(text.weekday(now), ramadanLabel).joinToString(" · ")
+        val day = listOfNotNull(weekday, schedule.lastTenLabel).joinToString(" · ")
         add(pair(day, text.gregorianDayMonth(now), palette.secondary, palette.tertiary))
         add(gap())
         add(split(
-            left = listOf(title(Title.XL, next.name), body(text.time(next.time))),
-            right = if (config.showCountdown) listOf(timer(Timer.S, next.time, prefixed = true, end = true)) else emptyList(),
+            left = listOf(title(Title.XL, head.name), body(headTime)),
+            right = if (config.showCountdown) listOf(timer(Timer.S, head.time, prefixed = true, end = true)) else emptyList(),
         ))
         add(gap())
         add(bar(schedule.progress))
-        add(pair(schedule.previousName, next.name, palette.secondary, palette.secondary, top = 4))
+        add(pair(schedule.previousName, head.name, palette.secondary, palette.secondary, top = 4))
         add(gap())
         add(rows(includeSunrise = config.showExtraTimes))
         val midnight = schedule.midnight
@@ -211,24 +222,24 @@ class WidgetRenderer(
 
     private fun main(main: MainElement, size: CustomSize): List<RemoteViews> = when (main) {
         MainElement.NEXT -> buildList {
-            if (size != CustomSize.MEDIUM_COMPACT) add(label(next.kind.icon, text["widgetNextLabel", "Next"]))
+            if (size != CustomSize.MEDIUM_COMPACT) add(headLabel())
             add(title(when (size) {
                 CustomSize.MEDIUM_COMPACT -> Title.M
                 CustomSize.LARGE -> Title.XL
                 else -> Title.L
-            }, next.name))
-            add(body(text.time(next.time)))
+            }, head.name))
+            add(body(headTime))
         }
         MainElement.COUNTDOWN -> listOf(
-            caption("${next.name} ${text.time(next.time)}"),
+            caption(listOfNotNull("${head.name} $headTime", ramadanLabel).joinToString(" · ")),
             timer(when (size) {
                 CustomSize.SMALL, CustomSize.MEDIUM_COMPACT -> Timer.L
                 else -> Timer.XL
-            }, next.time),
+            }, head.time),
         )
         MainElement.HIJRI -> listOf(
             caption(text.weekday(schedule.now)),
-            title(if (size == CustomSize.LARGE) Title.L else Title.M, text.hijri(schedule.now)),
+            title(if (size == CustomSize.LARGE) Title.L else Title.M, text.hijri(schedule.hijriMillis)),
             body(text.gregorianDayMonth(schedule.now)),
         )
     }
@@ -247,9 +258,9 @@ class WidgetRenderer(
             ContentItem.PRAYERS ->
                 listOf(gap(), if (size == CustomSize.LARGE) rows(includeSunrise = false) else cells())
             ContentItem.COUNTDOWN -> listOf(
-                row(R.drawable.ic_w_hourglass, text["widgetRemaining", "left"], null, fontSize, timerTo = next.time)
+                row(R.drawable.ic_w_hourglass, text["widgetRemaining", "left"], null, fontSize, timerTo = head.time)
             )
-            ContentItem.HIJRI -> listOf(row(R.drawable.ic_w_moon, text.hijri(schedule.now), null, fontSize))
+            ContentItem.HIJRI -> listOf(row(R.drawable.ic_w_moon, text.hijri(schedule.hijriMillis), null, fontSize))
             ContentItem.DATE -> listOf(row(R.drawable.ic_w_calendar,
                 "${text.weekday(schedule.now)} ${text.gregorianDayMonth(schedule.now)}", null, fontSize))
             ContentItem.SUNRISE -> listOf(timeRow(PrayerKind.SUNRISE.icon, schedule.sunrise.name, schedule.sunrise.time))
@@ -296,6 +307,15 @@ class WidgetRenderer(
         paint(this, R.id.i, "setColorFilter", palette.accent)
         setTextViewText(R.id.t, value)
         paint(this, R.id.t, "setTextColor", palette.secondary)
+    }
+
+    /** «القادمة» برمز الصلاة، أو «١١ رمضان» بهلال في وضع رمضان. */
+    private fun headLabel() =
+        ramadanLabel?.let { label(R.drawable.ic_w_moon, it) } ?: label(next.kind.icon, text["widgetNextLabel", "Next"])
+
+    /** وقت الموعد بخط كبير؛ «حتى ٥:٤٥ ص» أطول فيصغر قليلاً كما في iOS. */
+    private fun headTimeLarge() = timeLarge(headTime).apply {
+        if (isSuhoor) setTextViewTextSize(R.id.t, TypedValue.COMPLEX_UNIT_SP, 20f)
     }
 
     private fun icon(icon: Int) = RemoteViews(pkg, R.layout.wp_icon).apply {
@@ -434,6 +454,27 @@ class WidgetRenderer(
     }
 
     private fun bar(fraction: Float) = RemoteViews(pkg, R.layout.wp_bar).apply {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setViewVisibility(R.id.pb, View.VISIBLE)
+            setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)
+            tint(this, R.id.pb, "setProgressTintList", palette.accent)
+            tint(this, R.id.pb, "setProgressBackgroundTintList", palette.track)
+        } else {
+            setViewVisibility(R.id.pi, View.VISIBLE)
+            setImageViewBitmap(R.id.pi, drawBar(fraction))
+        }
+    }
+
+    /** «١١ رمضان» وشارة «العشر الأواخر» قبل الشريط في سطر واحد. */
+    private fun barLabel(label: String, chip: String?, fraction: Float) = RemoteViews(pkg, R.layout.wp_bar_label).apply {
+        setTextViewText(R.id.l, label)
+        paint(this, R.id.l, "setTextColor", palette.secondary)
+        if (chip != null) {
+            setViewVisibility(R.id.chip, View.VISIBLE)
+            setTextViewText(R.id.chip_t, chip)
+            paint(this, R.id.chip_t, "setTextColor", palette.accent)
+            fill(this, R.id.chip_bg, palette.accent, HIGHLIGHT_ALPHA)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)

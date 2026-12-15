@@ -19,6 +19,8 @@ data class InstanceConfig(
     val showExtraTimes: Boolean = true,
     /** ألوان النظام (Material You) بدل لون التمييز، في أندرويد ١٢ فأحدث. */
     val systemColors: Boolean = false,
+    /** وضع رمضان: الإفطار والسحور مكان الصلاة القادمة في رمضان. نظير `ramadanMode` في AppIntent.swift. */
+    val ramadanMode: Boolean = true,
 )
 
 object WidgetConfigStore {
@@ -36,6 +38,7 @@ object WidgetConfigStore {
             showHijri = p.getBoolean("hijri_$id", default.showHijri),
             showExtraTimes = p.getBoolean("extra_$id", default.showExtraTimes),
             systemColors = p.getBoolean("system_colors_$id", default.systemColors),
+            ramadanMode = p.getBoolean("ramadan_$id", default.ramadanMode),
         )
     }
 
@@ -46,13 +49,14 @@ object WidgetConfigStore {
             .putBoolean("hijri_$id", config.showHijri)
             .putBoolean("extra_$id", config.showExtraTimes)
             .putBoolean("system_colors_$id", config.systemColors)
+            .putBoolean("ramadan_$id", config.ramadanMode)
             .apply()
     }
 
     fun delete(context: Context, ids: IntArray) {
         val editor = prefs(context).edit()
         for (id in ids) {
-            listOf("style_", "countdown_", "hijri_", "extra_", "system_colors_").forEach { editor.remove("$it$id") }
+            listOf("style_", "countdown_", "hijri_", "extra_", "system_colors_", "ramadan_").forEach { editor.remove("$it$id") }
         }
         editor.apply()
     }

@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "Maalmo dhammaystiran oo xiriir ah: {n}",
   "widgetLogStreakShort": "{n} xiriir ah",
   "widgetShowTimes": "Waqtiyada salaadda",
-  "widgetShowWeek": "Toddobaadka iyo xiriirka"
+  "widgetShowWeek": "Toddobaadka iyo xiriirka",
+  "widgetSuhoor": "Suxuur",
+  "widgetUntilFormat": "ilaa {t}",
+  "widgetRamadanDayFormat": "Ramadaan {n}",
+  "widgetRamadanNightFormat": "Habeenka {n} Ramadaan",
+  "widgetRamadanMode": "Habka Ramadaan",
+  "widgetHijriAdjustHint": "Waxay khusaysaa app-ka iyo widget-yada. Hagaaji haddii bishu dalkaaga maalin kale ku bilaabatay."
 }

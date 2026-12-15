@@ -156,7 +156,7 @@ struct HijriStrings {
         return HijriStrings(values: values, lang: lang)
     }
 
-    private func value(_ key: String, ar: String, en: String) -> String {
+    func value(_ key: String, ar: String, en: String) -> String {
         if let text = values[key], !text.isEmpty { return text }
         return lang == "ar" ? ar : en
     }

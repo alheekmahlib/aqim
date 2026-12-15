@@ -45,26 +45,12 @@ class EventController extends GetxController {
       return hijri;
     });
 
-    var currentHijri = HijriDate.now();
-    var adjustedDay = currentHijri.hDay + adjustHijriDays.value;
-    var adjustedMonth = currentHijri.hMonth;
-    var adjustedYear = currentHijri.hYear;
-
-    // Ensure days do not exceed the month length
-    var daysInMonth = currentHijri.getDaysInMonth(
-      currentHijri.hYear,
-      currentHijri.hMonth,
+    // اليوم الميلادي مزاحاً بالتعديل، كما في الودجات ولوحة الصلاة: يعبر الشهر في
+    // الاتجاهين، فلا ينتج يوماً صفراً عند التعديل بالسالب في أول الشهر.
+    final now = DateTime.now();
+    hijriNow = HijriDate.fromDate(
+      DateTime(now.year, now.month, now.day + adjustHijriDays.value),
     );
-    if (adjustedDay > daysInMonth) {
-      adjustedDay -= daysInMonth;
-      adjustedMonth++;
-      if (adjustedMonth > 12) {
-        adjustedMonth = 1;
-        adjustedYear++;
-      }
-    }
-
-    hijriNow = HijriDate.fromHijri(adjustedYear, adjustedMonth, adjustedDay);
     hijriNow.lengthOfMonth = hijriNow.getDaysInMonth(
       hijriNow.hYear,
       hijriNow.hMonth,

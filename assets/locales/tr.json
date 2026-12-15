@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "Art arda tamamlanan gün: {n}",
   "widgetLogStreakShort": "{n} gün art arda",
   "widgetShowTimes": "Namaz vakitleri",
-  "widgetShowWeek": "Hafta ve seri"
+  "widgetShowWeek": "Hafta ve seri",
+  "widgetSuhoor": "Sahur",
+  "widgetUntilFormat": "bitiş {t}",
+  "widgetRamadanDayFormat": "{n} Ramazan",
+  "widgetRamadanNightFormat": "Ramazan'ın {n}. gecesi",
+  "widgetRamadanMode": "Ramazan modu",
+  "widgetHijriAdjustHint": "Uygulama ve widget'lar için geçerlidir. Ay ülkenizde farklı bir günde başladıysa ayarlayın."
 }

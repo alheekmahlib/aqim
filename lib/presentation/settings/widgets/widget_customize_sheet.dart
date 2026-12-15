@@ -4,6 +4,7 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:hijri_date/hijri_date.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '/core/services/location/locations.dart';
@@ -33,6 +34,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   WidgetThemeMode _mode = WidgetAppearanceService.themeMode;
   WidgetAccent _accent = WidgetAppearanceService.accent;
   bool _clear = WidgetAppearanceService.clearBackground;
+  int _hijriAdjust = EventController.instance.adjustHijriDays.value;
   late final Timer _ticker;
 
   WidgetLayout get _layout => _layouts[_size]!;
@@ -97,6 +99,17 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   void _setClear(bool value) {
     setState(() => _clear = value);
     WidgetAppearanceService.setClearBackground(value, appIsDark: _appIsDark);
+  }
+
+  /// يوم واحد في كل لمسة، وحتى يومين في كل اتجاه: يكفي اختلاف بداية الشهر بين البلدان.
+  static const _maxHijriAdjust = 2;
+
+  void _stepHijriAdjust(int delta) {
+    final events = EventController.instance;
+    if ((events.adjustHijriDays.value + delta).abs() > _maxHijriAdjust) return;
+    // يحفظ التعديل ويكتبه للودجات (HijriWidgetService) ويعيد رسمها.
+    delta > 0 ? events.increaseDay() : events.decreaseDay();
+    setState(() => _hijriAdjust = events.adjustHijriDays.value);
   }
 
   /// طريقة الوصول إلى إعداد الودجت تختلف بين النظامين، وكذلك ما يتحكم فيه النظام.
@@ -271,6 +284,18 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
             ),
           ],
           const Gap(24),
+          _SectionTitle('editHijriDay'.tr),
+          const Gap(8),
+          _HijriAdjustRow(
+            date: _PreviewData.hijriDate(_hijriAdjust),
+            adjust: _hijriAdjust,
+            canDecrease: _hijriAdjust > -_maxHijriAdjust,
+            canIncrease: _hijriAdjust < _maxHijriAdjust,
+            onStep: _stepHijriAdjust,
+          ),
+          const Gap(4),
+          _Hint('widgetHijriAdjustHint'.tr),
+          const Gap(24),
           _Hint(
             (_isAndroid
                     ? 'widgetAppearanceNoteAndroid'
@@ -380,6 +405,65 @@ class _SwitchRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// تاريخ اليوم الهجري وزرّا تعديله.
+class _HijriAdjustRow extends StatelessWidget {
+  const _HijriAdjustRow({
+    required this.date,
+    required this.adjust,
+    required this.canDecrease,
+    required this.canIncrease,
+    required this.onStep,
+  });
+
+  final String date;
+  final int adjust;
+  final bool canDecrease;
+  final bool canIncrease;
+  final ValueChanged<int> onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.theme.colorScheme.inversePrimary;
+    final value = adjust == 0
+        ? '0'
+        : '${adjust > 0 ? '+' : '−'}${adjust.abs()}';
+    Widget step(IconData icon, int delta, bool enabled) => IconButton(
+      onPressed: enabled ? () => onStep(delta) : null,
+      icon: Icon(icon, size: 20),
+      color: color,
+      disabledColor: color.withValues(alpha: .3),
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      tooltip: '${'editHijriDay'.tr} ${delta > 0 ? '+1' : '−1'}',
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            date,
+            style: TextStyle(
+              fontSize: 15,
+              fontFamily: 'cairo',
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ),
+        step(Icons.remove, -1, canDecrease),
+        SizedBox(
+          width: 32,
+          child: Text(
+            value.convertNumbersToCurrentLang(),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(fontSize: 15, fontFamily: 'cairo', color: color),
+          ),
+        ),
+        step(Icons.add, 1, canIncrease),
+      ],
     );
   }
 }
@@ -699,6 +783,9 @@ class _PreviewData {
     required this.nextIndex,
     required this.intervalStart,
     required this.iqama,
+    required this.headline,
+    required this.headlineStart,
+    this.ramadan,
   });
 
   final DateTime now;
@@ -710,6 +797,11 @@ class _PreviewData {
   final int nextIndex;
   final DateTime intervalStart;
   final DateTime iqama;
+
+  /// الموعد الأبرز: الصلاة القادمة، أو الإفطار نهار رمضان، أو السحور ليلاً.
+  final _PreviewTime headline;
+  final DateTime headlineStart;
+  final _PreviewRamadan? ramadan;
 
   static _PreviewData? load() {
     final adhan = AdhanController.instance;
@@ -725,10 +817,14 @@ class _PreviewData {
       (Prayer.maghrib, offsets.maghrib),
       (Prayer.isha, offsets.isha),
     ];
+    final adjust = EventController.instance.adjustHijriDays.value;
+    final isRamadanDay = _hijriAt(now, adjust).hMonth == 9;
     final list = [
       for (final (prayer, _) in prayers)
         _PreviewTime(
-          adhan.prayerNameFromEnum(prayer).tr,
+          prayer == Prayer.maghrib && isRamadanDay
+              ? 'ramadanMaghribName'.tr
+              : adhan.prayerNameFromEnum(prayer).tr,
           times.timeForPrayer(prayer)!.toLocal(),
         ),
     ];
@@ -748,6 +844,25 @@ class _PreviewData {
           ? list[4].time.subtract(const Duration(days: 1))
           : list[nextIndex - 1].time;
     }
+    // قواعد وضع رمضان كما في RamadanMode.swift؛ المعاينة تعرضه مفعَّلاً كالافتراضي.
+    final ramadan = _PreviewRamadan.at(
+      now: now,
+      fajr: list[0].time,
+      maghrib: list[3].time,
+      isha: list[4].time,
+      adjust: adjust,
+    );
+    var headline = next;
+    var headlineStart = start;
+    switch (ramadan?.window) {
+      case _RamadanWindow.fast:
+        headline = list[3];
+        headlineStart = list[0].time;
+      case _RamadanWindow.night:
+        headline = _PreviewTime('widgetSuhoor'.tr, next.time);
+      case _RamadanWindow.evening || null:
+        break;
+    }
     return _PreviewData(
       now: now,
       prayers: list,
@@ -764,19 +879,45 @@ class _PreviewData {
       nextIndex: nextIndex,
       intervalStart: start,
       iqama: next.time.add(Duration(minutes: prayers[nextIndex].$2)),
+      headline: headline,
+      headlineStart: headlineStart,
+      ramadan: ramadan,
     );
   }
 
+  static HijriDate _hijriAt(DateTime day, int adjust) =>
+      HijriDate.fromDate(DateTime(day.year, day.month, day.day + adjust));
+
   double get progress {
-    final total = next.time.difference(intervalStart).inSeconds;
+    final total = headline.time.difference(headlineStart).inSeconds;
     if (total <= 0) return 0;
-    return (now.difference(intervalStart).inSeconds / total).clamp(0, 1);
+    return (now.difference(headlineStart).inSeconds / total).clamp(0, 1);
+  }
+
+  /// «٥:٤٤ م»، و«حتى ٥:٤٥ ص» للسحور.
+  String get headlineTime {
+    final t = time(headline.time);
+    return ramadan?.window == _RamadanWindow.night
+        ? 'widgetUntilFormat'.tr.replaceAll('{t}', t)
+        : t;
+  }
+
+  /// «١١ رمضان» نهاراً، و«ليلة ١٢ رمضان» بعد المغرب.
+  String? get ramadanLabel {
+    final r = ramadan;
+    if (r == null) return null;
+    final format = r.window == _RamadanWindow.fast
+        ? 'widgetRamadanDayFormat'
+        : 'widgetRamadanNightFormat';
+    return format.tr
+        .replaceAll('{n}', '${r.day}')
+        .convertNumbersToCurrentLang();
   }
 
   bool get isInLastThird => now.isAfter(lastThird.time) && nextIndex == 0;
 
   String get countdown {
-    final left = next.time.difference(now);
+    final left = headline.time.difference(now);
     final h = left.inHours;
     final m = (left.inMinutes % 60).toString().padLeft(2, '0');
     final s = (left.inSeconds % 60).toString().padLeft(2, '0');
@@ -786,8 +927,14 @@ class _PreviewData {
   static String time(DateTime t) =>
       DateFormatter.formatPrayerTime(t).convertNumbersToCurrentLang();
 
-  String get hijri {
-    final h = EventController.instance.hijriNow;
+  String get hijri => hijriDate(EventController.instance.adjustHijriDays.value);
+
+  /// تاريخ اليوم الهجري بعد تعديل المستخدم، كما تحسبه الودجت: اليوم الميلادي مزاحاً بالتعديل.
+  static String hijriDate(int adjust) {
+    final now = DateTime.now();
+    final h = HijriDate.fromDate(
+      DateTime(now.year, now.month, now.day + adjust),
+    );
     return '${h.hDay} ${h.getLongMonthName().tr} ${h.hYear}'
         .convertNumbersToCurrentLang();
   }
@@ -799,6 +946,43 @@ class _PreviewData {
     'd MMMM',
     Get.locale?.languageCode,
   ).format(now).convertNumbersToCurrentLang();
+}
+
+enum _RamadanWindow { fast, evening, night }
+
+/// نسخة المعاينة من RamadanState في الودجت.
+class _PreviewRamadan {
+  const _PreviewRamadan(this.window, this.day);
+
+  final _RamadanWindow window;
+  final int day;
+
+  /// من مغرب آخر شعبان إلى مغرب آخر رمضان؛ ليلة العيد خارجه.
+  static _PreviewRamadan? at({
+    required DateTime now,
+    required DateTime fajr,
+    required DateTime maghrib,
+    required DateTime isha,
+    required int adjust,
+  }) {
+    if (now.isBefore(maghrib)) {
+      final today = _PreviewData._hijriAt(now, adjust);
+      if (today.hMonth != 9) return null;
+      return _PreviewRamadan(
+        now.isBefore(fajr) ? _RamadanWindow.night : _RamadanWindow.fast,
+        today.hDay,
+      );
+    }
+    final tomorrow = _PreviewData._hijriAt(
+      DateTime(now.year, now.month, now.day + 1),
+      adjust,
+    );
+    if (tomorrow.hMonth != 9) return null;
+    return _PreviewRamadan(
+      now.isBefore(isha) ? _RamadanWindow.evening : _RamadanWindow.night,
+      tomorrow.hDay,
+    );
+  }
 }
 
 class _PreviewBody extends StatelessWidget {
@@ -914,23 +1098,23 @@ class _PreviewBody extends StatelessWidget {
                       color: palette.accent,
                     ),
                     const Gap(6),
-                    Text('widgetNextLabel'.tr, style: secondary),
+                    Text(
+                      data.ramadanLabel ?? 'widgetNextLabel'.tr,
+                      style: secondary,
+                    ),
                   ],
                 ),
               ),
             _fit(
               Text(
-                data.next.name,
+                data.headline.name,
                 style: TextStyle(
                   fontSize: compact ? 24 : _nameSize,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            Text(
-              _PreviewData.time(data.next.time),
-              style: secondary.copyWith(fontSize: 15),
-            ),
+            Text(data.headlineTime, style: secondary.copyWith(fontSize: 15)),
           ],
         );
       case WidgetMainElement.countdown:
@@ -939,7 +1123,12 @@ class _PreviewBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '${data.next.name} ${_PreviewData.time(data.next.time)}',
+              [
+                '${data.headline.name} ${data.headlineTime}',
+                ?data.ramadanLabel,
+              ].join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: secondary,
             ),
             _fit(

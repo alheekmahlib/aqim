@@ -41,8 +41,14 @@ struct PrayerSchedule {
     let lastThird: ScheduleItem?
     /// الصلاة القادمة؛ تاريخها غداً إن كانت فجر الغد.
     let next: ScheduleItem
-    /// بداية الفترة الحالية (وقت الصلاة السابقة).
+    /// الموعد الأبرز: الصلاة القادمة، أو الإفطار أو السحور في وضع رمضان.
+    let headline: ScheduleItem
+    /// بداية الشريط: الصلاة السابقة، أو الفجر نهار رمضان، أو العشاء ليلته.
     let intervalStart: Date
+    let intervalStartName: String
+    /// حالة رمضان إن كان الوضع مفعّلاً لهذه النسخة ونحن فيه.
+    let ramadan: RamadanState?
+    let strings: HijriStrings
 
     init(entry: PrayerWidgetEntry) {
         let now = entry.date
@@ -50,12 +56,17 @@ struct PrayerSchedule {
         self.lang = entry.appLanguage
 
         let calendar = Calendar.current
+        let strings = entry.strings
+        self.strings = strings
+        // المغرب يُسمّى «الإفطار» في رمضان كما في التطبيق، ولو لم يُفتح التطبيق منذ بدأ الشهر.
+        let isRamadanDay = HijriDay(now, adjust: entry.hijriAdjust).month == 9
+        let maghribName = isRamadanDay ? strings.iftar : (strings.maghrib ?? entry.maghribName)
         let raw: [(PrayerKind, String, String)] = [
             (.fajr, entry.fajrName, entry.fajrDate),
             (.sunrise, entry.sunriseName, entry.sunriseDate),
             (.dhuhr, entry.dhuhrName, entry.dhuhrDate),
             (.asr, entry.asrName, entry.asrDate),
-            (.maghrib, entry.maghribName, entry.maghribDate),
+            (.maghrib, maghribName, entry.maghribDate),
             (.isha, entry.ishaName, entry.ishaDate),
         ]
         let items = raw.map { kind, name, time in
@@ -79,11 +90,32 @@ struct PrayerSchedule {
                                 date: calendar.date(byAdding: .day, value: 1, to: fajr.date) ?? fajr.date)
         }
 
-        if let previous = prayers.last(where: { $0.date <= now }) {
+        let isha = prayers[prayers.count - 1]
+        let maghrib = items[4]
+        let previous = prayers.last(where: { $0.date <= now })
+            ?? ScheduleItem(kind: .isha, name: isha.name,
+                            date: calendar.date(byAdding: .day, value: -1, to: isha.date) ?? isha.date)
+
+        let ramadan = entry.configuration.ramadanMode
+            ? RamadanState.at(now: now, fajr: fajr.date, maghrib: maghrib.date, isha: isha.date,
+                              adjust: entry.hijriAdjust, calendar: calendar)
+            : nil
+        self.ramadan = ramadan
+
+        switch ramadan?.window {
+        case .fast:
+            headline = maghrib
+            intervalStart = fajr.date
+            intervalStartName = fajr.name
+        case .night:
+            // ينتهي السحور بأذان الفجر؛ لا وقت إمساك في التطبيق.
+            headline = ScheduleItem(kind: .fajr, name: strings.suhoor, date: next.date)
             intervalStart = previous.date
-        } else {
-            let isha = prayers[prayers.count - 1]
-            intervalStart = calendar.date(byAdding: .day, value: -1, to: isha.date) ?? isha.date
+            intervalStartName = isha.name
+        case .evening, nil:
+            headline = next
+            intervalStart = previous.date
+            intervalStartName = previous.name
         }
     }
 
@@ -93,21 +125,38 @@ struct PrayerSchedule {
 
     func isPassed(_ item: ScheduleItem) -> Bool { !isNext(item) && item.date <= now }
 
+    /// تقدّم الشريط من بدايته إلى الموعد الأبرز.
     var progress: Double {
-        let total = next.date.timeIntervalSince(intervalStart)
+        let total = headline.date.timeIntervalSince(intervalStart)
         guard total > 0 else { return 0 }
         return min(max(now.timeIntervalSince(intervalStart) / total, 0), 1)
     }
 
     var progressRange: ClosedRange<Date> {
-        intervalStart < next.date ? intervalStart...next.date : now...now.addingTimeInterval(60)
+        intervalStart < headline.date ? intervalStart...headline.date : now...now.addingTimeInterval(60)
     }
 
-    /// اسم الصلاة السابقة وطرف الشريط الأول.
-    var previousName: String {
-        let prayers = self.prayers
-        guard let index = prayers.firstIndex(where: { $0.kind == next.kind }) else { return "" }
-        return prayers[(index + prayers.count - 1) % prayers.count].name
+    /// طرف الشريط الأول: اسم الصلاة السابقة، أو الفجر نهار رمضان.
+    var previousName: String { intervalStartName }
+
+    // MARK: وضع رمضان
+
+    /// وقت الموعد الأبرز نصّاً: «٥:٤٤ م»، و«حتى ٥:٤٥ ص» للسحور.
+    var headlineTime: String {
+        let time = timeText(headline.date, lang)
+        return ramadan?.window == .night ? strings.until(time) : time
+    }
+
+    var headlineSymbol: String {
+        ramadan?.window == .night ? "moon.stars" : headline.kind.symbol
+    }
+
+    /// «١١ رمضان» أو «ليلة ١٢ رمضان» مكان «القادمة».
+    var ramadanLabel: String? { ramadan.map(strings.ramadanDay) }
+
+    /// «العشر الأواخر» من ليلة ٢١.
+    var lastTenLabel: String? {
+        ramadan?.isLastTen == true ? strings.name(.lastTen) : nil
     }
 
     // MARK: نمط الفجر

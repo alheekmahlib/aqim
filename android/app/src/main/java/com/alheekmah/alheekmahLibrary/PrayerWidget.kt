@@ -150,7 +150,7 @@ open class PrayerWidget : HomeWidgetProvider() {
             val lang = prefs.getString("app_language", null) ?: Locale.getDefault().language
             val text = WidgetText(context, lang)
             val palette = WidgetPalette.make(context, prefs, config)
-            val schedule = PrayerSchedule.load(prefs)
+            val schedule = PrayerSchedule.load(prefs, strings = HijriStrings(prefs, text), ramadanMode = config.ramadanMode)
             val views = if (schedule != null) {
                 WidgetRenderer(context, schedule, palette, text, WidgetContent(prefs), config, size.contentWidthDp)
                     .render(size.size)
