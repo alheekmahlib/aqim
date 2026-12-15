@@ -13,6 +13,8 @@ import '/core/services/macos_widget_service.dart';
 import '/core/utils/constants/extensions/convert_number_extension.dart';
 import '/core/utils/constants/string_constants.dart';
 import '/core/utils/helpers/app_router.dart';
+import '/core/services/location/locations.dart';
+import '/core/widgets/home_widget/widget_content_service.dart';
 import '../../../presentation/home/home.dart';
 import '../../../presentation/prayers/prayers.dart';
 import '../../../presentation/ramadan/events.dart';

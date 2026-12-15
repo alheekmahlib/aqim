@@ -138,6 +138,13 @@ class PrayersWidgetConfig {
         );
       } else if (Platform.isIOS) {
         // iOS: استخدم HomeWidget كما هو.
+        // بيانات نمط «مخصّص» التي لا تحملها مفاتيح الصلاة.
+        unawaited(
+          WidgetContentService.sync(
+            city: Location.instance.city,
+            iqamaOffsets: adhanCtrl.state.iqamaOffsets.values,
+          ),
+        );
         await HomeWidget.saveWidgetData('fajrTime', '$fajrTime');
         await HomeWidget.saveWidgetData('dhuhrTime', '$dhuhrTime');
         await HomeWidget.saveWidgetData('asrTime', '$asrTime');

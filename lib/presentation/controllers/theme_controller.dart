@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:home_widget/home_widget.dart';
 
 import '../../core/utils/constants/shared_preferences_constants.dart';
-import '../../core/utils/constants/string_constants.dart';
 import '../../core/utils/helpers/app_themes.dart';
+import '../../core/widgets/home_widget/widget_appearance_service.dart';
 
 enum AppTheme { blue, dark, liquidGlass }
 
@@ -72,29 +69,9 @@ class ThemeController extends GetxController {
 
     // Save theme preference
     box.write(SET_THEME, theme.toString());
-    unawaited(_syncWidgetTheme(theme));
+    unawaited(WidgetAppearanceService.sync(appIsDark: theme == AppTheme.dark));
     update();
     Get.forceAppUpdate();
-  }
-
-  /// مفتاح مشترك مع ودجت iOS (WidgetAppearance في WidgetTheme.swift): system | dark | light.
-  static const String _widgetThemeKey = 'widgetTheme';
-
-  /// يجعل ودجت iOS تتبع مظهر التطبيق: الداكن ← داكنة دائماً، والأزرق والزجاجي ← تتبع
-  /// مظهر الجهاز. يُستدعى عند كل setTheme (ومنها التشغيل)، ولا يطلب تحديث الودجت
-  /// إلا إذا تغيّرت القيمة. يحلّ محلّه لاحقاً اختيار صريح من صفحة «مظهر الودجات».
-  Future<void> _syncWidgetTheme(AppTheme theme) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
-    final value = theme == AppTheme.dark ? 'dark' : 'system';
-    try {
-      await HomeWidget.setAppGroupId(StringConstants.groupId);
-      final current = await HomeWidget.getWidgetData<String>(_widgetThemeKey);
-      if (current == value) return;
-      await HomeWidget.saveWidgetData<String>(_widgetThemeKey, value);
-      await HomeWidget.updateWidget(iOSName: StringConstants.iosPrayersWidget);
-    } catch (e) {
-      log('Widget theme sync failed: $e', name: 'ThemeController');
-    }
   }
 
   ThemeData get currentThemeData {

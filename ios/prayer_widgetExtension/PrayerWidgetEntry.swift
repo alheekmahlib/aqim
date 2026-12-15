@@ -35,4 +35,5 @@ struct PrayerWidgetEntry: TimelineEntry {
     let prayerTimes: [(name: String, time: String)]
     let configuration: ConfigurationAppIntent
     let appearance: WidgetAppearance
+    let content: WidgetContent
 }

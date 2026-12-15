@@ -4,16 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
+import '/core/utils/constants/extensions/bottom_sheet_extension.dart';
 import '/core/utils/constants/extensions/extensions.dart';
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '../../../core/utils/constants/svg_constants.dart';
 import '../../../core/utils/helpers/app_router.dart';
+import '../../../core/widgets/home_widget/widget_appearance_service.dart';
 import '../../../core/widgets/container_button_widget.dart';
 import '../../controllers/general/general_controller.dart';
 import '../../controllers/theme_controller.dart';
 import '../../home/home.dart';
 import 'language_list.dart';
 import 'theme_change.dart';
+import 'widget_customize_sheet.dart';
 
 class SettingsList extends StatelessWidget {
   SettingsList({super.key});
@@ -29,6 +32,15 @@ class SettingsList extends StatelessWidget {
       log('floatyMenuController opened');
     }
     Get.toNamed(route);
+  }
+
+  void _openWidgetCustomize(BuildContext context) {
+    HomeController.instance.floatyMenuController.close();
+    context.customFamilyBottomSheet(
+      containerColor: context.theme.colorScheme.primaryContainer,
+      textTitle: 'widgetCustomize',
+      child: const WidgetCustomizeSheet(),
+    );
   }
 
   @override
@@ -55,6 +67,15 @@ class SettingsList extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
+                    if (WidgetAppearanceService.isSupported) ...[
+                      _customButtonWidget(
+                        context,
+                        title: 'widgetCustomize',
+                        icon: Icons.widgets_outlined,
+                        onTap: () => _openWidgetCustomize(context),
+                      ),
+                      const Gap(4),
+                    ],
                     _customButtonWidget(
                       context,
                       title: 'ourApps',
@@ -82,8 +103,9 @@ class SettingsList extends StatelessWidget {
   Widget _customButtonWidget(
     BuildContext context, {
     required VoidCallback onTap,
-    required String svgPath,
     required String title,
+    String? svgPath,
+    IconData? icon,
     double? iconWidth,
   }) {
     return SizedBox(
@@ -99,11 +121,17 @@ class SettingsList extends StatelessWidget {
           children: [
             Expanded(
               flex: 2,
-              child: customSvgWithColor(
-                svgPath,
-                width: (iconWidth ?? 60.0),
-                color: Theme.of(context).colorScheme.surface,
-              ),
+              child: svgPath != null
+                  ? customSvgWithColor(
+                      svgPath,
+                      width: (iconWidth ?? 60.0),
+                      color: Theme.of(context).colorScheme.surface,
+                    )
+                  : Icon(
+                      icon,
+                      size: 24,
+                      color: Theme.of(context).colorScheme.surface,
+                    ),
             ),
             context.vDivider(height: 20.0),
             Expanded(

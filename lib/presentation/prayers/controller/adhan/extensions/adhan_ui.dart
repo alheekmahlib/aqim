@@ -150,6 +150,9 @@ extension AdhanUi on AdhanController {
       isAdding ? iqamaOffsetStep : -iqamaOffsetStep,
     );
     update(['init_athan']);
+    unawaited(
+      WidgetContentService.sync(iqamaOffsets: state.iqamaOffsets.values),
+    );
     // تحديث إشعارات الإقامة إن كانت مفعلة (نافذة قصيرة — عملية رخيصة).
     if (state.iqamaNotificationsEnabled.value) {
       try {
