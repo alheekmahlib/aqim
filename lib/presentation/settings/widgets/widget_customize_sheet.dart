@@ -619,7 +619,7 @@ class _WidgetPreview extends StatelessWidget {
           height: dimensions.height,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: palette.background.withValues(alpha: clear ? .4 : 1),
+            color: palette.background.withValues(alpha: clear ? .6 : 1),
             borderRadius: BorderRadius.circular(28),
             // تفصل المعاينة الداكنة عن خلفية الصفحة حين يكون التطبيق داكناً.
             border: Border.all(color: palette.primary.withValues(alpha: .12)),

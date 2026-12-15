@@ -1,5 +1,7 @@
 package com.alheekmah.alheekmahLibrary
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -160,17 +162,36 @@ class WidgetPalette(
             else -> if (isDark) 0xFF9CC5A1 else 0xFF2F6B4F
         }.toInt()
 
+        /** شفافية الأرضية حين تكون «خلفية شفافة»: تُظهر ورق الجدران وتبقي النص مقروءاً فوق الأجزاء المتباينة منه. */
+        const val CLEAR_ALPHA = 0.6f
+
+        /** هل ورق الجدران فاتح يناسبه نص داكن؟ لا يحتاج إذناً؛ ويعدّه داكناً إن تعذّرت معرفته. */
+        private fun wallpaperIsLight(context: Context): Boolean = try {
+            val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            when {
+                colors == null -> false
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                    colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
+                else -> colors.primaryColor.luminance() > 0.5f
+            }
+        } catch (_: Exception) {
+            false
+        }
+
         fun make(context: Context, prefs: SharedPreferences, config: InstanceConfig): WidgetPalette {
             val theme = prefs.getString("widgetTheme", "system")
             val systemIsDark = (context.resources.configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val followsSystem = theme != "dark" && theme != "light"
-            val isDarkNow = when (theme) {
-                "dark" -> true
-                "light" -> false
+            val clear = prefs.getString("widgetBackground", "solid") == "clear"
+            // على الخلفية الشفافة يظهر ورق الجدران من خلفها، فلون النص يتبعه لا المظهر:
+            // نص داكن على ورق فاتح، ونص فاتح على ورق داكن.
+            val followsSystem = !clear && theme != "dark" && theme != "light"
+            val isDarkNow = when {
+                clear -> !wallpaperIsLight(context)
+                theme == "dark" -> true
+                theme == "light" -> false
                 else -> systemIsDark
             }
-            val clear = prefs.getString("widgetBackground", "solid") == "clear"
 
             fun pick(index: Int): Tone = when {
                 followsSystem -> Tone(light[index], dark[index])

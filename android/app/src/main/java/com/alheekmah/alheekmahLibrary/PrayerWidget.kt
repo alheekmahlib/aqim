@@ -163,6 +163,8 @@ open class PrayerWidget : HomeWidgetProvider() {
         private fun emptyState(context: Context, text: WidgetText, palette: WidgetPalette): RemoteViews {
             val root = RemoteViews(context.packageName, R.layout.widget_root)
             root.setInt(R.id.widget_bg, "setColorFilter", palette.now(palette.background))
+            root.setInt(R.id.widget_bg, "setImageAlpha",
+                if (palette.clearBackground) (WidgetPalette.CLEAR_ALPHA * 255).toInt() else 255)
             root.setInt(R.id.widget_root, "setLayoutDirection",
                 if (text.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
             val message = RemoteViews(context.packageName, R.layout.wp_caption_center)
