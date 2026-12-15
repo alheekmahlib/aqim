@@ -1608,5 +1608,9 @@
   "widgetOcc_tashreeq": "ڕۆژانی تەشریق",
   "widgetOcc_newYear": "سەری ساڵی کۆچی",
   "widgetOcc_ashura": "عاشورا",
-  "widgetOcc_whiteDays": "ڕۆژانی بیض"
+  "widgetOcc_whiteDays": "ڕۆژانی بیض",
+  "widgetHijriTitle": "بەرواری کۆچی",
+  "widgetShowOccasion": "بۆنەی داهاتوو",
+  "widgetShowGregorian": "بەرواری زایینی",
+  "widgetShowWhiteDays": "ڕۆژانی بیض"
 }

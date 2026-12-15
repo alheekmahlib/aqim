@@ -1608,5 +1608,9 @@
   "widgetOcc_tashreeq": "Maalmaha Tashriiq",
   "widgetOcc_newYear": "Sanadka cusub ee Hijriga",
   "widgetOcc_ashura": "Caashuuro",
-  "widgetOcc_whiteDays": "Maalmaha cadcad"
+  "widgetOcc_whiteDays": "Maalmaha cadcad",
+  "widgetHijriTitle": "Taariikhda Hijriga",
+  "widgetShowOccasion": "Munaasabadda xigta",
+  "widgetShowGregorian": "Taariikhda Miilaadiga",
+  "widgetShowWhiteDays": "Maalmaha cadcad"
 }

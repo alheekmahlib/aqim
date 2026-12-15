@@ -17,4 +17,11 @@
     <string name="widget_preview_maghrib_time">5:47 PM</string>
     <string name="widget_preview_isha_time">7:05 PM</string>
     <string name="widget_description">Next prayer with a countdown. Long-press the widget to change its style.</string>
+    <!-- ودجت «التاريخ الهجري». -->
+    <string name="widget_hijri_label">التاريخ الهجري</string>
+    <string name="widget_hijri_description">Today\'s Hijri date and the next occasion before it arrives.</string>
+    <string name="widget_hijri_preview_weekday">Monday, December 14</string>
+    <string name="widget_hijri_preview_day">5</string>
+    <string name="widget_hijri_preview_month">Rajab 1448</string>
+    <string name="widget_hijri_preview_next">Ramadan in 56 days</string>
 </resources>
