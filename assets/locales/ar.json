@@ -1809,5 +1809,21 @@
   "widgetConfigDone": "تم",
   "widgetCustomStyleNote": "تختار ما يُعرض فيه من التطبيق: الإعدادات ← تخصيص الودجات.",
   "widgetInFormat": "بعد %s",
-  "widgetNoData": "افتح التطبيق لتحميل مواقيت الصلاة"
+  "widgetNoData": "افتح التطبيق لتحميل مواقيت الصلاة",
+  "widgetToday": "اليوم",
+  "widgetTomorrow": "غداً",
+  "widgetNextOccasion": "المناسبة القادمة",
+  "widgetDayOfFormat": "اليوم {n} من {of}",
+  "widgetDayInFormat": "اليوم {n} من {of}",
+  "widgetDaysFormat": "{n} يوماً",
+  "widgetOcc_ramadan": "رمضان",
+  "widgetOcc_lastTen": "العشر الأواخر",
+  "widgetOcc_eidFitr": "عيد الفطر",
+  "widgetOcc_dhulHijjahTen": "عشر ذي الحجة",
+  "widgetOcc_arafah": "يوم عرفة",
+  "widgetOcc_eidAdha": "عيد الأضحى",
+  "widgetOcc_tashreeq": "أيام التشريق",
+  "widgetOcc_newYear": "رأس السنة الهجرية",
+  "widgetOcc_ashura": "عاشوراء",
+  "widgetOcc_whiteDays": "أيام البيض"
 }

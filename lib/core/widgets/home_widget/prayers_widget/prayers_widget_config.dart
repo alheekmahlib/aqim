@@ -26,6 +26,8 @@ class PrayersWidgetConfig {
   Future<void> updatePrayersDate() async {
     try {
       await _ensureAppGroupId();
+      // ودجت التاريخ الهجري لا تحتاج مواقيت الصلاة، فتُزامَن أولاً.
+      await HijriWidgetService.sync();
       if (!adhanCtrl.state.isPrayerTimesInitialized.value ||
           adhanCtrl.state.prayerTimes == null ||
           adhanCtrl.state.sunnahTimes == null) {
@@ -329,6 +331,11 @@ class PrayersWidgetConfig {
           qualifiedAndroidName:
               'com.alheekmah.alheekmahLibrary.PrayerWidgetSmall',
         );
+        if (Platform.isIOS) {
+          await HomeWidget.updateWidget(
+            iOSName: StringConstants.iosHijriWidget,
+          );
+        }
       }
       _scheduleNextUpdate();
       lastUpdateSucceeded = true;
@@ -647,6 +654,11 @@ class PrayersWidgetConfig {
           qualifiedAndroidName:
               'com.alheekmah.alheekmahLibrary.PrayerWidgetSmall',
         );
+        if (Platform.isIOS) {
+          await HomeWidget.updateWidget(
+            iOSName: StringConstants.iosHijriWidget,
+          );
+        }
       }
 
       log(
@@ -755,9 +767,25 @@ class PrayersWidgetConfig {
     }
   }
 
+  /// لمس ودجت «التاريخ الهجري» (`aqim://hijri`) يفتح تقويم المناسبات.
+  static bool _openHijriCalendar(Uri? uri) {
+    if (uri?.host != 'hijri' || Get.context == null) return false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = Get.context;
+      if (context == null) return;
+      BottomSheetExtension(null).customBottomSheet(
+        containerColor: context.theme.colorScheme.primaryContainer,
+        child: RamadanScreen(),
+      );
+    });
+    return true;
+  }
+
   static Future<void> onPrayerWidgetClicked() async {
+    // التشغيل من الودجت والتطبيق مغلق: لا يمرّ بـ widgetClicked.
+    HomeWidget.initiallyLaunchedFromHomeWidget().then(_openHijriCalendar);
     HomeWidget.widgetClicked.listen((event) {
-      if (event == null) return;
+      if (event == null || _openHijriCalendar(event)) return;
       final eventString = event.toString();
       if (eventString == StringConstants.iosPrayersWidget ||
           eventString == StringConstants.androidPrayersWidget) {

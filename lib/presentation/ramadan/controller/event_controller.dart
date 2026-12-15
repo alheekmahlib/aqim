@@ -276,6 +276,7 @@ class EventController extends GetxController {
     box.write('adjustHijriDays', adjustHijriDays.value);
     initializeMonths();
     update();
+    HijriWidgetService.sync(reload: true);
   }
 
   void decreaseDay() {
@@ -283,6 +284,7 @@ class EventController extends GetxController {
     box.write('adjustHijriDays', adjustHijriDays.value);
     initializeMonths();
     update();
+    HijriWidgetService.sync(reload: true);
   }
 
   void resetDate() {

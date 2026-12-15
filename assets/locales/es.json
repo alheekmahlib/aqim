@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "Listo",
   "widgetCustomStyleNote": "Elige qué muestra en la app: Ajustes → Personalizar widgets.",
   "widgetInFormat": "en %s",
-  "widgetNoData": "Abre la app para cargar los horarios de oración"
+  "widgetNoData": "Abre la app para cargar los horarios de oración",
+  "widgetToday": "Hoy",
+  "widgetTomorrow": "mañana",
+  "widgetNextOccasion": "Próxima ocasión",
+  "widgetDayOfFormat": "Día {n} de {of}",
+  "widgetDayInFormat": "Día {n} de {of}",
+  "widgetDaysFormat": "{n} días",
+  "widgetOcc_ramadan": "Ramadán",
+  "widgetOcc_lastTen": "Últimas diez noches",
+  "widgetOcc_eidFitr": "Eid al-Fitr",
+  "widgetOcc_dhulHijjahTen": "Primeros diez días de Dhul-Hijjah",
+  "widgetOcc_arafah": "Día de Arafah",
+  "widgetOcc_eidAdha": "Eid al-Adha",
+  "widgetOcc_tashreeq": "Días de Tashriq",
+  "widgetOcc_newYear": "Año Nuevo islámico",
+  "widgetOcc_ashura": "Ashura",
+  "widgetOcc_whiteDays": "Días blancos"
 }

@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "Tapos na",
   "widgetCustomStyleNote": "Piliin sa app kung ano ang ipapakita: Settings → I-customize ang mga widget.",
   "widgetInFormat": "sa loob ng %s",
-  "widgetNoData": "Buksan ang app para i-load ang mga oras ng salah"
+  "widgetNoData": "Buksan ang app para i-load ang mga oras ng salah",
+  "widgetToday": "Ngayon",
+  "widgetTomorrow": "bukas",
+  "widgetNextOccasion": "Susunod na okasyon",
+  "widgetDayOfFormat": "Araw {n} ng {of}",
+  "widgetDayInFormat": "Araw {n} ng {of}",
+  "widgetDaysFormat": "{n} araw",
+  "widgetOcc_ramadan": "Ramadan",
+  "widgetOcc_lastTen": "Huling sampung gabi",
+  "widgetOcc_eidFitr": "Eid al-Fitr",
+  "widgetOcc_dhulHijjahTen": "Unang sampung araw ng Dhul-Hijjah",
+  "widgetOcc_arafah": "Araw ng Arafah",
+  "widgetOcc_eidAdha": "Eid al-Adha",
+  "widgetOcc_tashreeq": "Mga araw ng Tashreeq",
+  "widgetOcc_newYear": "Bagong Taon ng Islam",
+  "widgetOcc_ashura": "Ashura",
+  "widgetOcc_whiteDays": "Mga puting araw"
 }

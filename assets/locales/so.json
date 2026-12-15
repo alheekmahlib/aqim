@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "Dhammaad",
   "widgetCustomStyleNote": "Ka dooro abka waxa uu muujinayo: Dejinta → Habee widget-yada.",
   "widgetInFormat": "%s kadib",
-  "widgetNoData": "Fur abka si aad u soo dejiso waqtiyada salaadda"
+  "widgetNoData": "Fur abka si aad u soo dejiso waqtiyada salaadda",
+  "widgetToday": "Maanta",
+  "widgetTomorrow": "berri",
+  "widgetNextOccasion": "Munaasabadda xigta",
+  "widgetDayOfFormat": "Maalinta {n} ee {of}",
+  "widgetDayInFormat": "Maalinta {n} ee {of}",
+  "widgetDaysFormat": "{n} maalmood",
+  "widgetOcc_ramadan": "Ramadaan",
+  "widgetOcc_lastTen": "Tobanka habeen ee u dambeeya",
+  "widgetOcc_eidFitr": "Ciidul Fidri",
+  "widgetOcc_dhulHijjahTen": "Tobanka hore ee Dul Xijja",
+  "widgetOcc_arafah": "Maalinta Carafo",
+  "widgetOcc_eidAdha": "Ciidul Adxa",
+  "widgetOcc_tashreeq": "Maalmaha Tashriiq",
+  "widgetOcc_newYear": "Sanadka cusub ee Hijriga",
+  "widgetOcc_ashura": "Caashuuro",
+  "widgetOcc_whiteDays": "Maalmaha cadcad"
 }

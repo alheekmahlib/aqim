@@ -1657,5 +1657,21 @@
   "widgetConfigDone": "Done",
   "widgetCustomStyleNote": "Choose what it shows in the app: Settings → Customize widgets.",
   "widgetInFormat": "in %s",
-  "widgetNoData": "Open the app to load prayer times"
+  "widgetNoData": "Open the app to load prayer times",
+  "widgetToday": "Today",
+  "widgetTomorrow": "tomorrow",
+  "widgetNextOccasion": "Next occasion",
+  "widgetDayOfFormat": "Day {n} of {of}",
+  "widgetDayInFormat": "Day {n} of {of}",
+  "widgetDaysFormat": "{n} days",
+  "widgetOcc_ramadan": "Ramadan",
+  "widgetOcc_lastTen": "Last ten nights",
+  "widgetOcc_eidFitr": "Eid al-Fitr",
+  "widgetOcc_dhulHijjahTen": "First ten of Dhul-Hijjah",
+  "widgetOcc_arafah": "Day of Arafah",
+  "widgetOcc_eidAdha": "Eid al-Adha",
+  "widgetOcc_tashreeq": "Days of Tashreeq",
+  "widgetOcc_newYear": "Islamic New Year",
+  "widgetOcc_ashura": "Ashura",
+  "widgetOcc_whiteDays": "White days"
 }
