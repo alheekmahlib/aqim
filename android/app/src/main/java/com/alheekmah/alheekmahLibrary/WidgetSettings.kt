@@ -1,0 +1,210 @@
+package com.alheekmah.alheekmahLibrary
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
+
+/** نمط العرض لكل ودجت. نظير `PrayerWidgetStyle` في AppIntent.swift. */
+enum class WidgetStyle { STANDARD, FAJR, MINIMAL, COUNTDOWN, CUSTOM }
+
+/** إعداد نسخة الودجت، يُختار من PrayerWidgetConfigureActivity ويُحفظ بمعرّفها. */
+data class InstanceConfig(
+    val style: WidgetStyle = WidgetStyle.STANDARD,
+    val showCountdown: Boolean = true,
+    val showHijri: Boolean = true,
+    val showExtraTimes: Boolean = true,
+    /** ألوان النظام (Material You) بدل لون التمييز، في أندرويد ١٢ فأحدث. */
+    val systemColors: Boolean = false,
+)
+
+object WidgetConfigStore {
+    private const val FILE = "aqim_prayer_widget_config"
+
+    private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun load(context: Context, id: Int): InstanceConfig {
+        val p = prefs(context)
+        val default = InstanceConfig()
+        return InstanceConfig(
+            style = p.getString("style_$id", null)
+                ?.let { name -> WidgetStyle.values().firstOrNull { it.name == name } } ?: default.style,
+            showCountdown = p.getBoolean("countdown_$id", default.showCountdown),
+            showHijri = p.getBoolean("hijri_$id", default.showHijri),
+            showExtraTimes = p.getBoolean("extra_$id", default.showExtraTimes),
+            systemColors = p.getBoolean("system_colors_$id", default.systemColors),
+        )
+    }
+
+    fun save(context: Context, id: Int, config: InstanceConfig) {
+        prefs(context).edit()
+            .putString("style_$id", config.style.name)
+            .putBoolean("countdown_$id", config.showCountdown)
+            .putBoolean("hijri_$id", config.showHijri)
+            .putBoolean("extra_$id", config.showExtraTimes)
+            .putBoolean("system_colors_$id", config.systemColors)
+            .apply()
+    }
+
+    fun delete(context: Context, ids: IntArray) {
+        val editor = prefs(context).edit()
+        for (id in ids) {
+            listOf("style_", "countdown_", "hijri_", "extra_", "system_colors_").forEach { editor.remove("$it$id") }
+        }
+        editor.apply()
+    }
+}
+
+// MARK: - المحتوى المخصّص (عقد مع WidgetContent.swift وwidget_content_service.dart)
+
+enum class WidgetSize(val key: String) { SMALL("small"), MEDIUM("medium"), LARGE("large") }
+
+enum class MainElement(val key: String) { NEXT("next"), COUNTDOWN("countdown"), HIJRI("hijri") }
+
+enum class ContentItem(val key: String) {
+    COUNTDOWN("countdown"), PROGRESS("progress"), HIJRI("hijri"), DATE("date"), SUNRISE("sunrise"),
+    MIDNIGHT("midnight"), LAST_THIRD("lastThird"), IQAMA("iqama"), CITY("city"), PRAYERS("prayers");
+
+    /** يأخذ عرض الودجت كاملاً في المتوسطة بدل عمود الأسطر. */
+    val isBlock: Boolean get() = this == PROGRESS || this == PRAYERS
+}
+
+data class ContentLayout(val main: MainElement, val items: List<ContentItem>) {
+    companion object {
+        fun fallback(size: WidgetSize) = when (size) {
+            WidgetSize.SMALL -> ContentLayout(MainElement.NEXT, listOf(ContentItem.COUNTDOWN, ContentItem.PROGRESS))
+            WidgetSize.MEDIUM -> ContentLayout(
+                MainElement.NEXT, listOf(ContentItem.COUNTDOWN, ContentItem.PROGRESS, ContentItem.PRAYERS)
+            )
+            WidgetSize.LARGE -> ContentLayout(
+                MainElement.NEXT,
+                listOf(ContentItem.COUNTDOWN, ContentItem.PROGRESS, ContentItem.HIJRI, ContentItem.PRAYERS, ContentItem.LAST_THIRD),
+            )
+        }
+
+        /** "main:item,item"؛ يُسقط المجهول والمكرر وما يكرر العنصر البارز، والصلوات في الصغيرة. */
+        fun parse(raw: String?, size: WidgetSize): ContentLayout {
+            if (raw.isNullOrEmpty()) return fallback(size)
+            val parts = raw.split(":", limit = 2)
+            val main = MainElement.values().firstOrNull { it.key == parts[0] } ?: return fallback(size)
+            val items = mutableListOf<ContentItem>()
+            parts.getOrNull(1)?.split(",")?.forEach { key ->
+                val item = ContentItem.values().firstOrNull { it.key == key } ?: return@forEach
+                when {
+                    item in items -> {}
+                    item == ContentItem.COUNTDOWN && main == MainElement.COUNTDOWN -> {}
+                    item == ContentItem.HIJRI && main == MainElement.HIJRI -> {}
+                    item == ContentItem.PRAYERS && size == WidgetSize.SMALL -> {}
+                    else -> items += item
+                }
+            }
+            return ContentLayout(main, items)
+        }
+    }
+}
+
+class WidgetContent(prefs: SharedPreferences) {
+    val small = ContentLayout.parse(prefs.getString("widgetLayout_small", null), WidgetSize.SMALL)
+    val medium = ContentLayout.parse(prefs.getString("widgetLayout_medium", null), WidgetSize.MEDIUM)
+    val large = ContentLayout.parse(prefs.getString("widgetLayout_large", null), WidgetSize.LARGE)
+    val city: String = prefs.getString("widgetCity", null).orEmpty()
+    val iqamaLabel: String = prefs.getString("widgetIqamaLabel", null).orEmpty()
+    val iqamaOffsets: List<Int> = prefs.getString("widgetIqamaOffsets", null)
+        ?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size == 5 }
+        ?: listOf(25, 15, 15, 10, 15)
+
+    fun layout(size: WidgetSize) = when (size) {
+        WidgetSize.SMALL -> small
+        WidgetSize.MEDIUM -> medium
+        WidgetSize.LARGE -> large
+    }
+}
+
+// MARK: - الألوان (نظير WidgetPalette في WidgetTheme.swift)
+
+/** لون بنسختين: نهارية وليلية. في المظهر الثابت تتساويان. */
+data class Tone(val day: Int, val night: Int) {
+    constructor(color: Int) : this(color, color)
+
+    fun withAlpha(alpha: Float) = Tone(applyAlpha(day, alpha), applyAlpha(night, alpha))
+
+    private fun applyAlpha(color: Int, alpha: Float) =
+        Color.argb((Color.alpha(color) * alpha).toInt(), Color.red(color), Color.green(color), Color.blue(color))
+}
+
+class WidgetPalette(
+    /** حسب الجهاز: يبدّل المشغّل اللونين بنفسه عند تغيّر الوضع الليلي (أندرويد ١٢ فأحدث). */
+    val followsSystem: Boolean,
+    /** الوضع الحالي، للرسم في الصور ولما قبل أندرويد ١٢. */
+    val isDarkNow: Boolean,
+    val background: Tone,
+    val primary: Tone,
+    val secondary: Tone,
+    val tertiary: Tone,
+    val accent: Tone,
+    val clearBackground: Boolean,
+) {
+    val track: Tone get() = primary.withAlpha(0.14f)
+
+    fun now(tone: Tone) = if (isDarkNow) tone.night else tone.day
+
+    companion object {
+        private val dark = listOf(0xFF001A23, 0xFFF2F5F1, 0xFFA9BDB5, 0xFF7F9690).map { it.toInt() }
+        private val light = listOf(0xFFF4F6F2, 0xFF0B1F24, 0xFF4A5F62, 0xFF5F716D).map { it.toInt() }
+
+        private fun accentHex(name: String?, isDark: Boolean): Int = when (name) {
+            "sand" -> if (isDark) 0xFFD8C08A else 0xFF7A5A12
+            "sky" -> if (isDark) 0xFF9DBFE0 else 0xFF2D5E8E
+            "rose" -> if (isDark) 0xFFE3A9A0 else 0xFF9A3F36
+            else -> if (isDark) 0xFF9CC5A1 else 0xFF2F6B4F
+        }.toInt()
+
+        fun make(context: Context, prefs: SharedPreferences, config: InstanceConfig): WidgetPalette {
+            val theme = prefs.getString("widgetTheme", "system")
+            val systemIsDark = (context.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val followsSystem = theme != "dark" && theme != "light"
+            val isDarkNow = when (theme) {
+                "dark" -> true
+                "light" -> false
+                else -> systemIsDark
+            }
+            val clear = prefs.getString("widgetBackground", "solid") == "clear"
+
+            fun pick(index: Int): Tone = when {
+                followsSystem -> Tone(light[index], dark[index])
+                isDarkNow -> Tone(dark[index])
+                else -> Tone(light[index])
+            }
+
+            var background = pick(0)
+            var primary = pick(1)
+            var secondary = pick(2)
+            var tertiary = pick(3)
+            val accentName = prefs.getString("widgetAccent", "sage")
+            var accent = when {
+                followsSystem -> Tone(accentHex(accentName, false), accentHex(accentName, true))
+                else -> Tone(accentHex(accentName, isDarkNow))
+            }
+
+            if (config.systemColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                fun sys(day: Int, night: Int): Tone {
+                    val d = context.getColor(day)
+                    val n = context.getColor(night)
+                    return when {
+                        followsSystem -> Tone(d, n)
+                        isDarkNow -> Tone(n)
+                        else -> Tone(d)
+                    }
+                }
+                background = sys(android.R.color.system_neutral1_50, android.R.color.system_neutral1_900)
+                primary = sys(android.R.color.system_neutral1_900, android.R.color.system_neutral1_50)
+                secondary = sys(android.R.color.system_neutral2_700, android.R.color.system_neutral2_200)
+                tertiary = sys(android.R.color.system_neutral2_500, android.R.color.system_neutral2_400)
+                accent = sys(android.R.color.system_accent1_600, android.R.color.system_accent1_200)
+            }
+            return WidgetPalette(followsSystem, isDarkNow, background, primary, secondary, tertiary, accent, clear)
+        }
+    }
+}

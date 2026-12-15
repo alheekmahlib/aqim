@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_static_bg">#001A23</color>
+    <color name="widget_static_primary">#F2F5F1</color>
+    <color name="widget_static_secondary">#A9BDB5</color>
+    <color name="widget_static_accent">#9CC5A1</color>
+    <color name="widget_static_track">#24F2F5F1</color>
+    <color name="widget_static_highlight">#299CC5A1</color>
+    <color name="widget_config_bg">#001A23</color>
+</resources>

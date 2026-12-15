@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/c"
+    android:layout_width="match_parent"
+    android:layout_height="66dp"
+    android:includeFontPadding="false"
+    android:fontFamily="sans-serif-medium"
+    android:gravity="start|center_vertical"
+    android:textSize="56sp"
+    android:autoSizeTextType="uniform"
+    android:autoSizeMinTextSize="14sp"
+    android:autoSizeMaxTextSize="56sp"
+    android:autoSizeStepGranularity="1sp" />

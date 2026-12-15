@@ -66,6 +66,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- اختيار نمط ودجت الصلاة لكل نسخة. -->
+        <activity
+            android:name="com.alheekmah.alheekmahLibrary.PrayerWidgetConfigureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/WidgetConfigTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name="com.alheekmah.alheekmahLibrary.PrayerWidget"
             android:exported="false"

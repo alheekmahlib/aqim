@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_preview_next">القادمة</string>
+    <string name="widget_preview_fajr">الفجر</string>
+    <string name="widget_preview_dhuhr">الظهر</string>
+    <string name="widget_preview_asr">العصر</string>
+    <string name="widget_preview_maghrib">المغرب</string>
+    <string name="widget_preview_isha">العشاء</string>
+    <string name="widget_preview_fajr_time">٥:١٢ ص</string>
+    <string name="widget_preview_dhuhr_time">١٢:٠٤ م</string>
+    <string name="widget_preview_asr_time">٣:١٥ م</string>
+    <string name="widget_preview_maghrib_time">٥:٤٧ م</string>
+    <string name="widget_preview_isha_time">٧:٠٥ م</string>
+    <string name="widget_description">الصلاة القادمة مع العدّ التنازلي. اضغط مطوّلاً على الودجت لتغيير نمطها.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/t"
+    android:layout_width="match_parent"
+    android:layout_height="34dp"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:ellipsize="end"
+    android:textAlignment="viewStart"
+    android:textDirection="locale"
+    android:textSize="26sp"
+    android:autoSizeTextType="uniform"
+    android:autoSizeMinTextSize="14sp"
+    android:autoSizeStepGranularity="1sp"
+    android:fontFamily="sans-serif-medium"
+    android:autoSizeMaxTextSize="26sp" />
