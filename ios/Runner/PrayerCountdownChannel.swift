@@ -23,6 +23,11 @@ struct PrayerCountdownAttributes: ActivityAttributes {
     var prevAt: Date
     var nextLabel: String?
     var refreshLabel: String?
+    // The segment after nextAt (see the extension's copy).
+    var thenName: String?
+    var thenAt: Date?
+    var thenTimeText: String?
+    var thenLabel: String?
   }
 
   /// نصوص ثابتة مترجمة تمرَّر عند الإنشاء (تتغير فقط مع تغير اللغة).
@@ -39,7 +44,8 @@ enum PrayerCountdownLiveActivityController {
   static func sync(
     nextName: String, nextAt: Date, nextTimeText: String,
     prevName: String, prevAt: Date,
-    nextLabel: String, elapsedLabel: String, refreshLabel: String
+    nextLabel: String, elapsedLabel: String, refreshLabel: String,
+    entries: [[String: Any]]
   ) async {
     let authInfo = ActivityAuthorizationInfo()
     NSLog("PrayerCountdown: sync - areActivitiesEnabled=\(authInfo.areActivitiesEnabled)")
@@ -47,7 +53,7 @@ enum PrayerCountdownLiveActivityController {
       nextLabel: nextLabel,
       elapsedLabel: elapsedLabel
     )
-    let state = PrayerCountdownAttributes.ContentState(
+    var state = PrayerCountdownAttributes.ContentState(
       nextName: nextName,
       nextAt: nextAt,
       nextTimeText: nextTimeText,
@@ -56,6 +62,7 @@ enum PrayerCountdownLiveActivityController {
       nextLabel: nextLabel,
       refreshLabel: refreshLabel
     )
+    state.attachFollowing(from: entries)
     let content = ActivityContent(state: state, staleDate: nextAt)
 
     let existing = Activity<PrayerCountdownAttributes>.activities
@@ -114,7 +121,8 @@ enum PrayerCountdownChannel {
         // يقفز التاريخ ~56 ألف عام للأمام فيظهر العدّ بمئات ملايين الساعات.
         let nextAt = Date(timeIntervalSince1970: ((args["nextAtMillis"] as? NSNumber)?.doubleValue ?? 0) / 1000.0)
         let prevAt = Date(timeIntervalSince1970: ((args["prevAtMillis"] as? NSNumber)?.doubleValue ?? 0) / 1000.0)
-        UserDefaults.standard.set(args["entries"] as? [[String: Any]] ?? [], forKey: "prayerCountdownBoundaries")
+        let entries = args["entries"] as? [[String: Any]] ?? []
+        UserDefaults.standard.set(entries, forKey: "prayerCountdownBoundaries")
         Task {
           await PrayerCountdownLiveActivityController.sync(
             nextName: args["nextName"] as? String ?? "",
@@ -124,7 +132,8 @@ enum PrayerCountdownChannel {
             prevAt: prevAt,
             nextLabel: args["nextLabel"] as? String ?? "",
             elapsedLabel: args["elapsedLabel"] as? String ?? "",
-            refreshLabel: args["refreshLabel"] as? String ?? "Refresh"
+            refreshLabel: args["refreshLabel"] as? String ?? "Refresh",
+            entries: entries
           )
         }
         result(true)

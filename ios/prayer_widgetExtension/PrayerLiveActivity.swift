@@ -12,6 +12,12 @@ struct PrayerCountdownAttributes: ActivityAttributes {
         var prevAt: Date
         var nextLabel: String?
         var refreshLabel: String?
+        // The segment after nextAt, so the activity moves on by itself at the
+        // prayer time instead of freezing on 0:00 until the app runs again.
+        var thenName: String?
+        var thenAt: Date?
+        var thenTimeText: String?
+        var thenLabel: String?
     }
 
     var nextLabel: String
@@ -41,6 +47,37 @@ private func direction(for text: String) -> LayoutDirection {
         }
     }
     return .leftToRight
+}
+
+/// What the activity shows now. Text timers cannot switch targets on their
+/// own, so once the next prayer's time has passed (the stale date), any redraw
+/// (the screen waking, the lock screen reappearing) shows the following
+/// segment instead of a countdown frozen at 0:00, counting up since the
+/// prayer that just started.
+private struct Shown {
+    let label: String
+    let name: String
+    let at: Date
+    let timeText: String
+    let prevName: String
+    let prevAt: Date
+}
+
+private func shown(_ context: ActivityViewContext<PrayerCountdownAttributes>) -> Shown {
+    let state = context.state
+    let label = state.nextLabel ?? context.attributes.nextLabel
+    if context.isStale || Date() >= state.nextAt,
+       let thenName = state.thenName, let thenAt = thenAtAfter(state) {
+        return Shown(label: state.thenLabel ?? label, name: thenName, at: thenAt,
+                     timeText: state.thenTimeText ?? "", prevName: state.nextName, prevAt: state.nextAt)
+    }
+    return Shown(label: label, name: state.nextName, at: state.nextAt,
+                 timeText: state.nextTimeText, prevName: state.prevName, prevAt: state.prevAt)
+}
+
+private func thenAtAfter(_ state: PrayerCountdownAttributes.ContentState) -> Date? {
+    guard let at = state.thenAt, at > state.nextAt else { return nil }
+    return at
 }
 
 private extension Color {
@@ -76,33 +113,35 @@ private struct CountdownTimer: View {
 struct PrayerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PrayerCountdownAttributes.self) { context in
-            lockScreenView(context: context)
+            let shown = shown(context)
+            lockScreenView(context: context, shown: shown)
                 .activityBackgroundTint(.aqimDeepTeal)
                 .activitySystemActionForegroundColor(.aqimWhite)
-                .environment(\.layoutDirection, direction(for: context.state.nextLabel ?? context.attributes.nextLabel))
+                .environment(\.layoutDirection, direction(for: shown.label))
         } dynamicIsland: { context in
-            DynamicIsland {
+            let shown = shown(context)
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(context.state.nextLabel ?? context.attributes.nextLabel)
+                        Text(shown.label)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(Color.aqimWhite.opacity(0.75))
                             .lineLimit(1)
-                        Text(context.state.nextName)
+                        Text(shown.name)
                             .font(.headline)
                             .foregroundStyle(Color.aqimWhite)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
-                    .environment(\.layoutDirection, direction(for: context.state.nextLabel ?? context.attributes.nextLabel))
+                    .environment(\.layoutDirection, direction(for: shown.label))
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 3) {
-                        Text(context.state.nextTimeText)
+                        Text(shown.timeText)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Color.aqimWhite.opacity(0.8))
                             .lineLimit(1)
-                        CountdownTimer(target: context.state.nextAt, size: 17)
+                        CountdownTimer(target: shown.at, size: 17)
                             .foregroundStyle(Color.aqimMint)
                             .frame(width: 76, alignment: .trailing)
                     }
@@ -113,10 +152,10 @@ struct PrayerLiveActivity: Widget {
                             .foregroundStyle(Color.aqimMint)
                             .accessibilityHidden(true)
                         Text(context.attributes.elapsedLabel)
-                        Text(context.state.prevName).fontWeight(.semibold)
+                        Text(shown.prevName).fontWeight(.semibold)
                             .lineLimit(1)
                         Spacer(minLength: 4)
-                        Text(timerInterval: elapsedRange(since: context.state.prevAt, until: context.state.nextAt), countsDown: false)
+                        Text(timerInterval: elapsedRange(since: shown.prevAt, until: shown.at), countsDown: false)
                             .monospacedDigit()
                             .lineLimit(1)
                             .environment(\.layoutDirection, .leftToRight)
@@ -124,12 +163,12 @@ struct PrayerLiveActivity: Widget {
                     .font(.caption)
                     .foregroundStyle(Color.aqimWhite.opacity(0.85))
                     .padding(.top, 5)
-                    .environment(\.layoutDirection, direction(for: context.state.nextLabel ?? context.attributes.nextLabel))
+                    .environment(\.layoutDirection, direction(for: shown.label))
                 }
             } compactLeading: {
                 PrayerMark()
             } compactTrailing: {
-                CountdownTimer(target: context.state.nextAt, size: 12)
+                CountdownTimer(target: shown.at, size: 12)
                     .foregroundStyle(Color.aqimMint)
                     .frame(width: 58, alignment: .center)
             } minimal: {
@@ -138,7 +177,7 @@ struct PrayerLiveActivity: Widget {
         }
     }
 
-    private func lockScreenView(context: ActivityViewContext<PrayerCountdownAttributes>) -> some View {
+    private func lockScreenView(context: ActivityViewContext<PrayerCountdownAttributes>, shown: Shown) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
@@ -149,11 +188,11 @@ struct PrayerLiveActivity: Widget {
                 .frame(width: 38, height: 38)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(context.state.nextLabel ?? context.attributes.nextLabel)
+                    Text(shown.label)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(Color.aqimWhite.opacity(0.76))
                         .lineLimit(1)
-                    Text(context.state.nextName)
+                    Text(shown.name)
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(Color.aqimWhite)
                         .lineLimit(1)
@@ -162,11 +201,11 @@ struct PrayerLiveActivity: Widget {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text(context.state.nextTimeText)
+                    Text(shown.timeText)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.aqimWhite.opacity(0.84))
                         .lineLimit(1)
-                    CountdownTimer(target: context.state.nextAt, size: 25)
+                    CountdownTimer(target: shown.at, size: 25)
                         .foregroundStyle(Color.aqimMint)
                         .frame(width: 110, alignment: .trailing)
                 }
@@ -186,12 +225,12 @@ struct PrayerLiveActivity: Widget {
                     .foregroundStyle(Color.aqimWhite.opacity(0.76))
                     .lineLimit(1)
                     .layoutPriority(1)
-                Text(context.state.prevName)
+                Text(shown.prevName)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.aqimWhite)
                     .lineLimit(1)
                     .layoutPriority(1)
-                Text(timerInterval: elapsedRange(since: context.state.prevAt, until: context.state.nextAt), countsDown: false)
+                Text(timerInterval: elapsedRange(since: shown.prevAt, until: shown.at), countsDown: false)
                     .monospacedDigit()
                     .foregroundStyle(Color.aqimWhite.opacity(0.85))
                     .lineLimit(1)

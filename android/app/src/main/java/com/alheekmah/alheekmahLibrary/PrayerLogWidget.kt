@@ -116,7 +116,9 @@ class PrayerLogWidget : HomeWidgetProvider() {
             val text = WidgetText(context, lang)
             val palette = WidgetPalette.make(context, prefs, InstanceConfig(systemColors = config.systemColors))
             val now = System.currentTimeMillis()
-            val schedule = PrayerSchedule.load(prefs, now)
+            // The Hijri strings name Maghrib by the date («الإفطار» on Ramadan days, as on iOS)
+            // instead of whatever name the app last saved.
+            val schedule = PrayerSchedule.load(prefs, now, strings = HijriStrings(prefs, text))
                 ?: return PrayerWidget.emptyState(context, text, palette)
             val model = PrayerLogModel(
                 now = now,

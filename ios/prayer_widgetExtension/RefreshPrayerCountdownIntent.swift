@@ -19,7 +19,7 @@ struct RefreshPrayerCountdownIntent: LiveActivityIntent {
             return .result()
         }
         for activity in Activity<PrayerCountdownAttributes>.activities {
-            let state = PrayerCountdownAttributes.ContentState(
+            var state = PrayerCountdownAttributes.ContentState(
                 nextName: entry["nextName"] as? String ?? "",
                 nextAt: Date(timeIntervalSince1970: nextAt / 1000),
                 nextTimeText: entry["nextTime"] as? String ?? "",
@@ -28,8 +28,25 @@ struct RefreshPrayerCountdownIntent: LiveActivityIntent {
                 nextLabel: entry["nextLabel"] as? String,
                 refreshLabel: activity.content.state.refreshLabel
             )
+            state.attachFollowing(from: entries)
             await activity.update(ActivityContent(state: state, staleDate: state.nextAt))
         }
         return .result()
+    }
+}
+
+// Compiled into both the app and the extension, each against its own copy of
+// PrayerCountdownAttributes.
+extension PrayerCountdownAttributes.ContentState {
+    /// Fills the segment that starts at nextAt from Flutter's boundary snapshot.
+    mutating func attachFollowing(from entries: [[String: Any]]) {
+        let end = nextAt.timeIntervalSince1970 * 1000
+        guard let entry = entries.first(where: {
+            abs((($0["at"] as? NSNumber)?.doubleValue ?? -.infinity) - end) < 1000
+        }), let at = (entry["nextAt"] as? NSNumber)?.doubleValue else { return }
+        thenName = entry["nextName"] as? String
+        thenAt = Date(timeIntervalSince1970: at / 1000)
+        thenTimeText = entry["nextTime"] as? String
+        thenLabel = entry["nextLabel"] as? String
     }
 }
