@@ -100,6 +100,14 @@
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/config_ramadan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/config_system_colors"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "ڕۆژی تەواو بە دوای یەکدا: {n}",
   "widgetLogStreakShort": "{n} بە دوای یەکدا",
   "widgetShowTimes": "کاتەکانی نوێژ",
-  "widgetShowWeek": "هەفتە و زنجیرە"
+  "widgetShowWeek": "هەفتە و زنجیرە",
+  "widgetSuhoor": "پارشێو",
+  "widgetUntilFormat": "تا {t}",
+  "widgetRamadanDayFormat": "{n}ی ڕەمەزان",
+  "widgetRamadanNightFormat": "شەوی {n}ی ڕەمەزان",
+  "widgetRamadanMode": "دۆخی ڕەمەزان",
+  "widgetHijriAdjustHint": "بۆ ئەپ و ویجێتەکان. ڕێکی بخە ئەگەر مانگەکە لە وڵاتەکەت ڕۆژێکی تر دەستی پێکرد."
 }

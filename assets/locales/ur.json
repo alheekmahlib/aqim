@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "مسلسل مکمل دن: {n}",
   "widgetLogStreakShort": "مسلسل {n}",
   "widgetShowTimes": "نماز کے اوقات",
-  "widgetShowWeek": "ہفتہ اور تسلسل"
+  "widgetShowWeek": "ہفتہ اور تسلسل",
+  "widgetSuhoor": "سحری",
+  "widgetUntilFormat": "{t} تک",
+  "widgetRamadanDayFormat": "{n} رمضان",
+  "widgetRamadanNightFormat": "{n} رمضان کی رات",
+  "widgetRamadanMode": "رمضان موڈ",
+  "widgetHijriAdjustHint": "ایپ اور وجٹس پر لاگو ہوتا ہے۔ اگر آپ کے ملک میں مہینہ مختلف دن شروع ہوا ہو تو درست کریں۔"
 }

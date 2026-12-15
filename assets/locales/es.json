@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "Días completos seguidos: {n}",
   "widgetLogStreakShort": "{n} seguidos",
   "widgetShowTimes": "Horarios de oración",
-  "widgetShowWeek": "Semana y racha"
+  "widgetShowWeek": "Semana y racha",
+  "widgetSuhoor": "Suhur",
+  "widgetUntilFormat": "hasta las {t}",
+  "widgetRamadanDayFormat": "{n} de Ramadán",
+  "widgetRamadanNightFormat": "Noche del {n} de Ramadán",
+  "widgetRamadanMode": "Modo Ramadán",
+  "widgetHijriAdjustHint": "Se aplica a la app y a los widgets. Ajústalo si el mes empezó otro día en tu país."
 }

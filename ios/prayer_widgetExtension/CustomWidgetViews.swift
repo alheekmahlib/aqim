@@ -102,16 +102,22 @@ private struct CustomMainView: View {
     private var lang: String { schedule.lang }
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         switch main {
         case .next:
             VStack(alignment: .leading, spacing: 0) {
                 if size != .mediumCompact {
-                    HStack(spacing: 6) {
-                        PrayerSymbol(kind: next.kind, palette: palette)
-                        Text(WidgetText.next.localized(lang))
-                            .font(.footnote)
-                            .foregroundStyle(palette.secondary)
+                    Group {
+                        if let label = schedule.ramadanLabel {
+                            RamadanDayLabel(label: label, palette: palette)
+                        } else {
+                            HStack(spacing: 6) {
+                                PrayerSymbol(kind: next.kind, palette: palette)
+                                Text(WidgetText.next.localized(lang))
+                                    .font(.footnote)
+                                    .foregroundStyle(palette.secondary)
+                            }
+                        }
                     }
                     .padding(.bottom, 2)
                 }
@@ -120,14 +126,15 @@ private struct CustomMainView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .widgetAccentable()
-                Text(timeText(next.date, lang))
+                Text(schedule.headlineTime)
                     .font(.subheadline)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
             }
         case .countdown:
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(next.name) \(timeText(next.date, lang))")
+                Text([("\(next.name) \(schedule.headlineTime)"), schedule.ramadanLabel]
+                    .compactMap { $0 }.joined(separator: " · "))
                     .font(.footnote)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
@@ -214,7 +221,7 @@ private struct CustomItemView: View {
             }
         case .countdown:
             row(symbol: "hourglass", label: WidgetText.remaining.localized(lang)) {
-                countdownText(to: schedule.next.date, lang: lang, prefix: false)
+                countdownText(to: schedule.headline.date, lang: lang, prefix: false)
                     .monospacedDigit()
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()

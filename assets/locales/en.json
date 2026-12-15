@@ -1687,5 +1687,11 @@
   "widgetLogStreak": "Complete days in a row: {n}",
   "widgetLogStreakShort": "{n} in a row",
   "widgetShowTimes": "Prayer times",
-  "widgetShowWeek": "Week and streak"
+  "widgetShowWeek": "Week and streak",
+  "widgetSuhoor": "Suhoor",
+  "widgetUntilFormat": "until {t}",
+  "widgetRamadanDayFormat": "Ramadan {n}",
+  "widgetRamadanNightFormat": "Night of Ramadan {n}",
+  "widgetRamadanMode": "Ramadan mode",
+  "widgetHijriAdjustHint": "Applies to the app and widgets. Adjust it if the month began on a different day in your country."
 }

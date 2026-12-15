@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "Hari lengkap berturut-turut: {n}",
   "widgetLogStreakShort": "{n} berturut-turut",
   "widgetShowTimes": "Waktu salat",
-  "widgetShowWeek": "Pekan dan rangkaian"
+  "widgetShowWeek": "Pekan dan rangkaian",
+  "widgetSuhoor": "Sahur",
+  "widgetUntilFormat": "hingga {t}",
+  "widgetRamadanDayFormat": "{n} Ramadan",
+  "widgetRamadanNightFormat": "Malam {n} Ramadan",
+  "widgetRamadanMode": "Mode Ramadan",
+  "widgetHijriAdjustHint": "Berlaku untuk aplikasi dan widget. Sesuaikan jika bulan dimulai pada hari berbeda di negara Anda."
 }

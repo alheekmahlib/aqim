@@ -94,6 +94,9 @@ class PrayerWidgetConfigureActivity : AppCompatActivity() {
         bindSwitch(R.id.config_extra, "widgetShowExtraTimes", "Sunrise and night times", config.showExtraTimes) {
             config = config.copy(showExtraTimes = it)
         }
+        bindSwitch(R.id.config_ramadan, "widgetRamadanMode", "Ramadan mode", config.ramadanMode) {
+            config = config.copy(ramadanMode = it)
+        }
         bindSwitch(R.id.config_system_colors, "widgetSystemColors", "System colors", config.systemColors) {
             config = config.copy(systemColors = it)
         }

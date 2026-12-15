@@ -36,4 +36,7 @@ struct PrayerWidgetEntry: TimelineEntry {
     let configuration: ConfigurationAppIntent
     let appearance: WidgetAppearance
     let content: WidgetContent
+    /// تعديل المستخدم للتاريخ الهجري، لوضع رمضان.
+    let hijriAdjust: Int
+    let strings: HijriStrings
 }

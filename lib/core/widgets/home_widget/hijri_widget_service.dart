@@ -9,8 +9,8 @@ import 'package:home_widget/home_widget.dart';
 import '../../utils/constants/string_constants.dart';
 import 'prayer_widget_reload.dart';
 
-/// بيانات ودجت «التاريخ الهجري». الودجت تحسب التاريخ بنفسها، فلا تحتاج من
-/// التطبيق إلا تعديل المستخدم للتاريخ ونصوصها بلغة التطبيق.
+/// بيانات ودجت «التاريخ الهجري» ووضع رمضان في ودجت الصلاة. الودجت تحسب التاريخ
+/// بنفسها، فلا تحتاج من التطبيق إلا تعديل المستخدم للتاريخ ونصوصها بلغة التطبيق.
 class HijriWidgetService {
   HijriWidgetService._();
 
@@ -38,6 +38,13 @@ class HijriWidgetService {
     'widgetOcc_newYear',
     'widgetOcc_ashura',
     'widgetOcc_whiteDays',
+    // وضع رمضان في ودجت الصلاة (RamadanMode.swift).
+    'Maghrib',
+    'ramadanMaghribName',
+    'widgetSuhoor',
+    'widgetUntilFormat',
+    'widgetRamadanDayFormat',
+    'widgetRamadanNightFormat',
   ];
 
   /// يكتب التعديل والنصوص؛ يُستدعى مع كل مزامنة لودجت الصلاة وعند تغيير التعديل.

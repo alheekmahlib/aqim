@@ -1622,5 +1622,11 @@
   "widgetLogStreak": "Sunod-sunod na kumpletong araw: {n}",
   "widgetLogStreakShort": "{n} sunod-sunod",
   "widgetShowTimes": "Oras ng dasal",
-  "widgetShowWeek": "Linggo at sunod-sunod"
+  "widgetShowWeek": "Linggo at sunod-sunod",
+  "widgetSuhoor": "Suhoor",
+  "widgetUntilFormat": "hanggang {t}",
+  "widgetRamadanDayFormat": "Ramadan {n}",
+  "widgetRamadanNightFormat": "Gabi ng Ramadan {n}",
+  "widgetRamadanMode": "Ramadan mode",
+  "widgetHijriAdjustHint": "Para sa app at sa mga widget. Ayusin kung nagsimula ang buwan sa ibang araw sa inyong bansa."
 }

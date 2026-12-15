@@ -44,6 +44,8 @@ struct prayer_widgetExtensionEntryView: View {
         switch family {
         case .systemSmall:
             switch config.style {
+            case .fajr where s.ramadan != nil:
+                SmallStandardView(schedule: s, palette: p, showCountdown: config.showCountdown)
             case .fajr: SmallFajrView(schedule: s, palette: p, showCountdown: config.showCountdown)
             case .minimal: SmallMinimalView(schedule: s, palette: p)
             case .countdown: SmallCountdownView(schedule: s, palette: p)
@@ -162,6 +164,44 @@ struct PrayerSymbol: View {
     }
 }
 
+/// «١١ رمضان» بهلال، مكان «القادمة» في وضع رمضان.
+struct RamadanDayLabel: View {
+    let label: String
+    let palette: WidgetPalette
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "moon")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(palette.accent)
+                .widgetAccentable()
+                .accessibilityHidden(true)
+            Text(label)
+                .font(.footnote)
+                .foregroundStyle(palette.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+    }
+}
+
+/// «العشر الأواخر» بلون التمييز.
+struct LastTenChip: View {
+    let label: String
+    let palette: WidgetPalette
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(palette.accent)
+            .lineLimit(1)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(palette.highlight))
+            .widgetAccentable()
+    }
+}
+
 // MARK: - الصغيرة
 
 private struct SmallStandardView: View {
@@ -170,13 +210,17 @@ private struct SmallStandardView: View {
     let showCountdown: Bool
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                PrayerSymbol(kind: next.kind, palette: palette)
-                Text(WidgetText.next.localized(schedule.lang))
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondary)
+            if let label = schedule.ramadanLabel {
+                RamadanDayLabel(label: label, palette: palette)
+            } else {
+                HStack(spacing: 6) {
+                    PrayerSymbol(kind: next.kind, palette: palette)
+                    Text(WidgetText.next.localized(schedule.lang))
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondary)
+                }
             }
             Spacer(minLength: 4)
             Text(next.name)
@@ -184,9 +228,11 @@ private struct SmallStandardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .widgetAccentable()
-            Text(timeText(next.date, schedule.lang))
+            Text(schedule.headlineTime)
                 .font(.subheadline)
                 .foregroundStyle(palette.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             if showCountdown {
                 countdownText(to: next.date, lang: schedule.lang)
@@ -260,17 +306,21 @@ private struct SmallMinimalView: View {
     let palette: WidgetPalette
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         VStack(alignment: .leading, spacing: 2) {
-            PrayerSymbol(kind: next.kind, palette: palette, font: .title3.weight(.semibold))
+            if let label = schedule.ramadanLabel {
+                RamadanDayLabel(label: label, palette: palette)
+            } else {
+                PrayerSymbol(kind: next.kind, palette: palette, font: .title3.weight(.semibold))
+            }
             Spacer(minLength: 0)
             Text(next.name)
                 .font(.system(size: 34, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .widgetAccentable()
-            Text(timeText(next.date, schedule.lang))
-                .font(.system(size: 24))
+            Text(schedule.headlineTime)
+                .font(.system(size: schedule.ramadan?.window == .night ? 20 : 24))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -284,11 +334,19 @@ private struct SmallCountdownView: View {
     let palette: WidgetPalette
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(next.name) \(timeText(next.date, schedule.lang))")
+            Text("\(next.name) \(schedule.headlineTime)")
                 .font(.footnote)
                 .foregroundStyle(palette.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            if let label = schedule.ramadanLabel {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(palette.tertiary)
+                    .lineLimit(1)
+            }
             Spacer(minLength: 4)
             countdownText(to: next.date, lang: schedule.lang, prefix: false)
                 .font(.system(size: 38, weight: .semibold))
@@ -312,16 +370,17 @@ private struct MediumStandardView: View {
     let showCountdown: Bool
 
     var body: some View {
-        let next = schedule.next
-        VStack(alignment: .leading, spacing: 12) {
+        let next = schedule.headline
+        VStack(alignment: .leading, spacing: schedule.ramadanLabel == nil ? 12 : 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(next.name)
                     .font(.system(size: 26, weight: .semibold))
                     .lineLimit(1)
                     .widgetAccentable()
-                Text(timeText(next.date, schedule.lang))
+                Text(schedule.headlineTime)
                     .font(.subheadline)
                     .foregroundStyle(palette.secondary)
+                    .lineLimit(1)
                 Spacer(minLength: 8)
                 if showCountdown {
                     countdownText(to: next.date, lang: schedule.lang)
@@ -336,7 +395,21 @@ private struct MediumStandardView: View {
                         .frame(width: 118, alignment: .trailing)
                 }
             }
-            IntervalBar(schedule: schedule, palette: palette)
+            if let label = schedule.ramadanLabel {
+                HStack(spacing: 8) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(palette.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                    if let chip = schedule.lastTenLabel {
+                        LastTenChip(label: chip, palette: palette)
+                    }
+                    IntervalBar(schedule: schedule, palette: palette)
+                }
+            } else {
+                IntervalBar(schedule: schedule, palette: palette)
+            }
             HStack(spacing: 4) {
                 ForEach(schedule.prayers, id: \.kind) { item in
                     PrayerCell(item: item, schedule: schedule, palette: palette)
@@ -382,9 +455,9 @@ private struct MediumCountdownView: View {
     let palette: WidgetPalette
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(next.name) · \(timeText(next.date, schedule.lang))")
+            Text([next.name, schedule.headlineTime, schedule.ramadanLabel].compactMap { $0 }.joined(separator: " · "))
                 .font(.subheadline)
                 .foregroundStyle(palette.secondary)
             Spacer(minLength: 4)
@@ -407,20 +480,26 @@ private struct MediumMinimalView: View {
     let palette: WidgetPalette
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         let following = upcoming(after: next)
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                PrayerSymbol(kind: next.kind, palette: palette, font: .title3.weight(.semibold))
+                if let label = schedule.ramadanLabel {
+                    RamadanDayLabel(label: label, palette: palette)
+                } else {
+                    PrayerSymbol(kind: next.kind, palette: palette, font: .title3.weight(.semibold))
+                }
                 Spacer(minLength: 0)
                 Text(next.name)
                     .font(.system(size: 34, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .widgetAccentable()
-                Text(timeText(next.date, schedule.lang))
-                    .font(.system(size: 24))
+                Text(schedule.headlineTime)
+                    .font(.system(size: schedule.ramadan?.window == .night ? 20 : 24))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 6) {
@@ -457,14 +536,18 @@ private struct LargeView: View {
     let showExtraTimes: Bool
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         let lang = schedule.lang
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(showHijri
                      ? "\(formatWeekday(schedule.now, lang: lang)) \(formatHijriDate(schedule.now, lang: lang))"
-                     : formatWeekday(schedule.now, lang: lang))
+                     : schedule.ramadanLabel.map { "\(formatWeekday(schedule.now, lang: lang)) · \($0)" }
+                        ?? formatWeekday(schedule.now, lang: lang))
                     .foregroundStyle(palette.secondary)
+                if let chip = schedule.lastTenLabel {
+                    LastTenChip(label: chip, palette: palette)
+                }
                 Spacer(minLength: 8)
                 Text(formatGregorianDayMonth(schedule.now, lang: lang))
                     .foregroundStyle(palette.tertiary)
@@ -478,7 +561,7 @@ private struct LargeView: View {
                         .font(.system(size: 32, weight: .semibold))
                         .lineLimit(1)
                         .widgetAccentable()
-                    Text(timeText(next.date, lang))
+                    Text(schedule.headlineTime)
                         .font(.subheadline)
                         .foregroundStyle(palette.secondary)
                 }
@@ -567,12 +650,12 @@ private struct RectangularNextView: View {
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: next.kind.symbol).accessibilityHidden(true)
+                Image(systemName: schedule.ramadan == nil ? next.kind.symbol : "moon").accessibilityHidden(true)
                 Text(next.name).fontWeight(.semibold)
-                Text(timeText(next.date, schedule.lang))
+                Text(schedule.headlineTime)
             }
             .font(.headline)
             .lineLimit(1)
@@ -618,9 +701,9 @@ private struct CircularView: View {
     let schedule: PrayerSchedule
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         Gauge(value: schedule.progress) {
-            Image(systemName: next.kind.symbol)
+            Image(systemName: schedule.headlineSymbol)
         } currentValueLabel: {
             VStack(spacing: 0) {
                 Text(next.name)
@@ -642,11 +725,12 @@ private struct InlineView: View {
     let schedule: PrayerSchedule
 
     var body: some View {
-        let next = schedule.next
+        let next = schedule.headline
         Label {
-            Text("\(next.name) \(timeText(next.date, schedule.lang))")
+            Text([("\(next.name) \(schedule.headlineTime)"), schedule.ramadanLabel]
+                .compactMap { $0 }.joined(separator: " · "))
         } icon: {
-            Image(systemName: next.kind.symbol)
+            Image(systemName: schedule.ramadan == nil ? next.kind.symbol : "moon")
         }
     }
 }
