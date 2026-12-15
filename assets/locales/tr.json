@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "Bitti",
   "widgetCustomStyleNote": "Neyin gösterileceğini uygulamadan seçin: Ayarlar → Widget'ları özelleştir.",
   "widgetInFormat": "%s sonra",
-  "widgetNoData": "Namaz vakitlerini yüklemek için uygulamayı açın"
+  "widgetNoData": "Namaz vakitlerini yüklemek için uygulamayı açın",
+  "widgetToday": "Bugün",
+  "widgetTomorrow": "yarın",
+  "widgetNextOccasion": "Sıradaki özel gün",
+  "widgetDayOfFormat": "{n}. gün / {of}",
+  "widgetDayInFormat": "{of} {n}. gün",
+  "widgetDaysFormat": "{n} gün",
+  "widgetOcc_ramadan": "Ramazan",
+  "widgetOcc_lastTen": "Son on gece",
+  "widgetOcc_eidFitr": "Ramazan Bayramı",
+  "widgetOcc_dhulHijjahTen": "Zilhicce'nin ilk on günü",
+  "widgetOcc_arafah": "Arefe günü",
+  "widgetOcc_eidAdha": "Kurban Bayramı",
+  "widgetOcc_tashreeq": "Teşrik günleri",
+  "widgetOcc_newYear": "Hicri Yılbaşı",
+  "widgetOcc_ashura": "Aşure",
+  "widgetOcc_whiteDays": "Eyyam-ı Biyz"
 }

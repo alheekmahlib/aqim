@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "Selesai",
   "widgetCustomStyleNote": "Pilih yang ditampilkan di aplikasi: Pengaturan → Sesuaikan widget.",
   "widgetInFormat": "%s lagi",
-  "widgetNoData": "Buka aplikasi untuk memuat waktu salat"
+  "widgetNoData": "Buka aplikasi untuk memuat waktu salat",
+  "widgetToday": "Hari ini",
+  "widgetTomorrow": "besok",
+  "widgetNextOccasion": "Momen berikutnya",
+  "widgetDayOfFormat": "Hari ke-{n} dari {of}",
+  "widgetDayInFormat": "Hari ke-{n} {of}",
+  "widgetDaysFormat": "{n} hari",
+  "widgetOcc_ramadan": "Ramadan",
+  "widgetOcc_lastTen": "Sepuluh malam terakhir",
+  "widgetOcc_eidFitr": "Idulfitri",
+  "widgetOcc_dhulHijjahTen": "Sepuluh hari pertama Zulhijah",
+  "widgetOcc_arafah": "Hari Arafah",
+  "widgetOcc_eidAdha": "Iduladha",
+  "widgetOcc_tashreeq": "Hari Tasyrik",
+  "widgetOcc_newYear": "Tahun Baru Islam",
+  "widgetOcc_ashura": "Asyura",
+  "widgetOcc_whiteDays": "Ayyamul Bidh"
 }

@@ -254,7 +254,8 @@ struct Provider: AppIntentTimelineProvider {
         var computedHijriMonth = "1"
         var computedHijriYear = "1446"
         var computedHijriDayName = appLanguage == "ar" ? "الجمعة" : "Friday"
-        let hijriComponents = hijriCalendar.dateComponents([.day, .month, .year], from: currentDate)
+        let hijriComponents = hijriCalendar.dateComponents(
+            [.day, .month, .year], from: HijriAdjustment.shifted(currentDate, by: HijriAdjustment.load(from: userDefaults)))
         if let d = hijriComponents.day { computedHijriDay = convertNumbers(String(d), languageCode: appLanguage) }
         if let m = hijriComponents.month { computedHijriMonth = String(m) }
         if let y = hijriComponents.year { computedHijriYear = convertNumbers(String(y), languageCode: appLanguage) }

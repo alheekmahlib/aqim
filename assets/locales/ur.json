@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "ہو گیا",
   "widgetCustomStyleNote": "کیا دکھایا جائے، یہ ایپ میں منتخب کریں: ترتیبات ← ویجیٹس کی تخصیص۔",
   "widgetInFormat": "%s بعد",
-  "widgetNoData": "نماز کے اوقات لوڈ کرنے کے لیے ایپ کھولیں"
+  "widgetNoData": "نماز کے اوقات لوڈ کرنے کے لیے ایپ کھولیں",
+  "widgetToday": "آج",
+  "widgetTomorrow": "کل",
+  "widgetNextOccasion": "اگلا موقع",
+  "widgetDayOfFormat": "{of} میں سے {n}واں دن",
+  "widgetDayInFormat": "{of} کا {n}واں دن",
+  "widgetDaysFormat": "{n} دن",
+  "widgetOcc_ramadan": "رمضان",
+  "widgetOcc_lastTen": "آخری عشرہ",
+  "widgetOcc_eidFitr": "عید الفطر",
+  "widgetOcc_dhulHijjahTen": "ذوالحجہ کا پہلا عشرہ",
+  "widgetOcc_arafah": "یومِ عرفہ",
+  "widgetOcc_eidAdha": "عید الاضحیٰ",
+  "widgetOcc_tashreeq": "ایامِ تشریق",
+  "widgetOcc_newYear": "اسلامی نیا سال",
+  "widgetOcc_ashura": "عاشورہ",
+  "widgetOcc_whiteDays": "ایامِ بیض"
 }

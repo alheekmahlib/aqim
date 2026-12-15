@@ -150,13 +150,13 @@ func formatPrayerTime(_ date: Date, lang: String, withPeriod: Bool = true) -> St
     return convertNumbers(formatter.string(from: date), languageCode: lang)
 }
 
-/// «٥ رجب ١٤٤٨» بتقويم أم القرى.
+/// «٥ رجب ١٤٤٨» بتقويم أم القرى، بعد تعديل المستخدم للتاريخ في التطبيق.
 func formatHijriDate(_ date: Date, lang: String) -> String {
     let formatter = DateFormatter()
-    formatter.calendar = Calendar(identifier: .islamicUmmAlQura)
+    formatter.calendar = hijriCalendar
     formatter.locale = Locale(identifier: lang)
     formatter.dateFormat = "d MMMM y"
-    return convertNumbers(formatter.string(from: date), languageCode: lang)
+    return convertNumbers(formatter.string(from: HijriAdjustment.shifted(date)), languageCode: lang)
 }
 
 func formatWeekday(_ date: Date, lang: String) -> String {

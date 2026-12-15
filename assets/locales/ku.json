@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "تەواو",
   "widgetCustomStyleNote": "لە ئەپەکەدا هەڵبژێرە چی پیشان بدات: ڕێکخستنەکان ← ڕێکخستنی ویجێتەکان.",
   "widgetInFormat": "دوای %s",
-  "widgetNoData": "ئەپەکە بکەرەوە بۆ بارکردنی کاتەکانی نوێژ"
+  "widgetNoData": "ئەپەکە بکەرەوە بۆ بارکردنی کاتەکانی نوێژ",
+  "widgetToday": "ئەمڕۆ",
+  "widgetTomorrow": "سبەی",
+  "widgetNextOccasion": "بۆنەی داهاتوو",
+  "widgetDayOfFormat": "ڕۆژی {n} لە {of}",
+  "widgetDayInFormat": "ڕۆژی {n} لە {of}",
+  "widgetDaysFormat": "{n} ڕۆژ",
+  "widgetOcc_ramadan": "ڕەمەزان",
+  "widgetOcc_lastTen": "دە شەوی کۆتایی",
+  "widgetOcc_eidFitr": "جەژنی ڕەمەزان",
+  "widgetOcc_dhulHijjahTen": "دە ڕۆژی سەرەتای زولحیججە",
+  "widgetOcc_arafah": "ڕۆژی عەرەفە",
+  "widgetOcc_eidAdha": "جەژنی قوربان",
+  "widgetOcc_tashreeq": "ڕۆژانی تەشریق",
+  "widgetOcc_newYear": "سەری ساڵی کۆچی",
+  "widgetOcc_ashura": "عاشورا",
+  "widgetOcc_whiteDays": "ڕۆژانی بیض"
 }

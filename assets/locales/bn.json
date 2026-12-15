@@ -1592,5 +1592,21 @@
   "widgetConfigDone": "সম্পন্ন",
   "widgetCustomStyleNote": "কী দেখাবে তা অ্যাপে বেছে নিন: সেটিংস → উইজেট কাস্টমাইজ।",
   "widgetInFormat": "%s পরে",
-  "widgetNoData": "নামাজের সময় লোড করতে অ্যাপটি খুলুন"
+  "widgetNoData": "নামাজের সময় লোড করতে অ্যাপটি খুলুন",
+  "widgetToday": "আজ",
+  "widgetTomorrow": "আগামীকাল",
+  "widgetNextOccasion": "পরবর্তী উপলক্ষ",
+  "widgetDayOfFormat": "দিন {n} / {of}",
+  "widgetDayInFormat": "{of}: দিন {n}",
+  "widgetDaysFormat": "{n} দিন",
+  "widgetOcc_ramadan": "রমজান",
+  "widgetOcc_lastTen": "শেষ দশ রাত",
+  "widgetOcc_eidFitr": "ঈদুল ফিতর",
+  "widgetOcc_dhulHijjahTen": "জিলহজের প্রথম দশ দিন",
+  "widgetOcc_arafah": "আরাফার দিন",
+  "widgetOcc_eidAdha": "ঈদুল আযহা",
+  "widgetOcc_tashreeq": "তাশরীকের দিনগুলো",
+  "widgetOcc_newYear": "হিজরি নববর্ষ",
+  "widgetOcc_ashura": "আশুরা",
+  "widgetOcc_whiteDays": "আইয়ামে বীয"
 }
