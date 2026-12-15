@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' as intl;
 import '/core/services/location/locations.dart';
 import '/core/utils/constants/extensions/convert_number_extension.dart';
 import '/core/utils/helpers/date_formatter.dart';
+import '/core/widgets/custom_switch_widget.dart';
 import '/core/widgets/home_widget/widget_appearance_service.dart';
 import '/core/widgets/home_widget/widget_content_service.dart';
 import '/presentation/prayers/prayers.dart';
@@ -346,26 +347,38 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.theme.colorScheme.inversePrimary;
-    return MergeSemantics(
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontFamily: 'cairo',
-                fontWeight: FontWeight.bold,
-                color: color,
+    // مفتاح التطبيق نفسه (CustomSwitch): الدائرة في البداية عند الإيقاف وفي النهاية عند
+    // التفعيل حسب اتجاه اللغة. ولأنه لا يعلن حالته، يُعلَن الصف كله مفتاحاً واحداً.
+    return Semantics(
+      toggled: value,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => onChanged(!value),
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        borderRadius: BorderRadius.circular(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontFamily: 'cairo',
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
               ),
             ),
-          ),
-          Switch.adaptive(
-            value: value,
-            onChanged: onChanged,
-            activeTrackColor: color,
-          ),
-        ],
+            CustomSwitch(
+              value: value,
+              onChanged: onChanged,
+              activeColor: color,
+              inactiveTrackColor: color.withValues(alpha: .18),
+              thumbColor: context.theme.colorScheme.surface,
+            ),
+          ],
+        ),
       ),
     );
   }
