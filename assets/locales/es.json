@@ -1533,5 +1533,17 @@
   "country_yt": "Mayotte",
   "country_za": "Sudáfrica",
   "country_zm": "Zambia",
-  "country_zw": "Zimbabue"
+  "country_zw": "Zimbabue",
+  "widgetAppearance": "Apariencia de los widgets",
+  "widgetThemeTitle": "Apariencia",
+  "widgetTheme_app": "Como la app",
+  "widgetTheme_system": "Como el dispositivo",
+  "widgetTheme_light": "Claro",
+  "widgetTheme_dark": "Oscuro",
+  "widgetAccentTitle": "Color de acento",
+  "widgetAccent_sage": "Verde",
+  "widgetAccent_sand": "Arena",
+  "widgetAccent_sky": "Cielo",
+  "widgetAccent_rose": "Rosa",
+  "widgetAppearanceNote": "Se aplica a todos los widgets de Aqim en la pantalla de inicio. Los widgets de la pantalla de bloqueo los dibuja el sistema en un solo color, y el estilo se elige en “Editar widget”."
 }

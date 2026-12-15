@@ -1533,5 +1533,17 @@
   "country_yt": "মায়োত্তে",
   "country_za": "দক্ষিণ আফ্রিকা",
   "country_zm": "জাম্বিয়া",
-  "country_zw": "জিম্বাবোয়ে"
+  "country_zw": "জিম্বাবোয়ে",
+  "widgetAppearance": "উইজেটের চেহারা",
+  "widgetThemeTitle": "চেহারা",
+  "widgetTheme_app": "অ্যাপের মতো",
+  "widgetTheme_system": "ডিভাইসের মতো",
+  "widgetTheme_light": "হালকা",
+  "widgetTheme_dark": "গাঢ়",
+  "widgetAccentTitle": "অ্যাকসেন্ট রং",
+  "widgetAccent_sage": "সবুজ",
+  "widgetAccent_sand": "বালুরঙা",
+  "widgetAccent_sky": "আকাশি",
+  "widgetAccent_rose": "গোলাপি",
+  "widgetAppearanceNote": "হোম স্ক্রিনের সব আকিম উইজেটে প্রযোজ্য। লক স্ক্রিনের উইজেট সিস্টেম একটি রঙে আঁকে, আর প্রদর্শনের ধরন “উইজেট সম্পাদনা” থেকে বেছে নেওয়া হয়।"
 }

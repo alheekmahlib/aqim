@@ -1533,5 +1533,17 @@
   "country_yt": "Mayotte",
   "country_za": "Koonfur Afrika",
   "country_zm": "Saambiya",
-  "country_zw": "Simbaabwe"
+  "country_zw": "Simbaabwe",
+  "widgetAppearance": "Muuqaalka widget-yada",
+  "widgetThemeTitle": "Muuqaal",
+  "widgetTheme_app": "Sida app-ka",
+  "widgetTheme_system": "Sida qalabka",
+  "widgetTheme_light": "Iftiin",
+  "widgetTheme_dark": "Madow",
+  "widgetAccentTitle": "Midabka muuqda",
+  "widgetAccent_sage": "Cagaar",
+  "widgetAccent_sand": "Ciid",
+  "widgetAccent_sky": "Samada",
+  "widgetAccent_rose": "Ubax",
+  "widgetAppearanceNote": "Waxay khuseysaa dhammaan widget-yada Aqim ee Shaashadda Hore. Widget-yada Shaashadda Quful waxaa nidaamku ku sawiraa hal midab, qaabka muujintana waxaa laga doortaa “Wax ka beddel Widget-ka”."
 }

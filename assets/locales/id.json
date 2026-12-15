@@ -1533,5 +1533,17 @@
   "country_yt": "Mayotte",
   "country_za": "Afrika Selatan",
   "country_zm": "Zambia",
-  "country_zw": "Zimbabwe"
+  "country_zw": "Zimbabwe",
+  "widgetAppearance": "Tampilan widget",
+  "widgetThemeTitle": "Tampilan",
+  "widgetTheme_app": "Ikuti aplikasi",
+  "widgetTheme_system": "Ikuti perangkat",
+  "widgetTheme_light": "Terang",
+  "widgetTheme_dark": "Gelap",
+  "widgetAccentTitle": "Warna aksen",
+  "widgetAccent_sage": "Hijau",
+  "widgetAccent_sand": "Pasir",
+  "widgetAccent_sky": "Langit",
+  "widgetAccent_rose": "Mawar",
+  "widgetAppearanceNote": "Berlaku untuk semua widget Aqim di Layar Utama. Widget Layar Kunci digambar oleh sistem dalam satu warna, dan gaya tampilan dipilih dari “Edit Widget”."
 }

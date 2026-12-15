@@ -1598,5 +1598,17 @@
   "country_yt": "Mayotte",
   "country_za": "South Africa",
   "country_zm": "Zambia",
-  "country_zw": "Zimbabwe"
+  "country_zw": "Zimbabwe",
+  "widgetAppearance": "Widget appearance",
+  "widgetThemeTitle": "Appearance",
+  "widgetTheme_app": "Match app",
+  "widgetTheme_system": "Match device",
+  "widgetTheme_light": "Light",
+  "widgetTheme_dark": "Dark",
+  "widgetAccentTitle": "Accent color",
+  "widgetAccent_sage": "Green",
+  "widgetAccent_sand": "Sand",
+  "widgetAccent_sky": "Sky",
+  "widgetAccent_rose": "Rose",
+  "widgetAppearanceNote": "Applies to all Aqim widgets on the Home Screen. Lock Screen widgets are drawn by the system in a single color, and the display style is chosen from “Edit Widget”."
 }

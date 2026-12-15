@@ -1533,5 +1533,17 @@
   "country_yt": "Mayotte",
   "country_za": "Afrika Selatan",
   "country_zm": "Zambia",
-  "country_zw": "Zimbabwe"
+  "country_zw": "Zimbabwe",
+  "widgetAppearance": "Penampilan widget",
+  "widgetThemeTitle": "Penampilan",
+  "widgetTheme_app": "Ikut aplikasi",
+  "widgetTheme_system": "Ikut peranti",
+  "widgetTheme_light": "Cerah",
+  "widgetTheme_dark": "Gelap",
+  "widgetAccentTitle": "Warna aksen",
+  "widgetAccent_sage": "Hijau",
+  "widgetAccent_sand": "Pasir",
+  "widgetAccent_sky": "Langit",
+  "widgetAccent_rose": "Mawar",
+  "widgetAppearanceNote": "Digunakan pada semua widget Aqim di Skrin Utama. Widget Skrin Kunci dilukis oleh sistem dalam satu warna, dan gaya paparan dipilih daripada “Edit Widget”."
 }

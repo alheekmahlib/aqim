@@ -1533,5 +1533,17 @@
   "country_yt": "Mayotte",
   "country_za": "Güney Afrika",
   "country_zm": "Zambiya",
-  "country_zw": "Zimbabve"
+  "country_zw": "Zimbabve",
+  "widgetAppearance": "Widget görünümü",
+  "widgetThemeTitle": "Görünüm",
+  "widgetTheme_app": "Uygulamaya uy",
+  "widgetTheme_system": "Cihaza uy",
+  "widgetTheme_light": "Açık",
+  "widgetTheme_dark": "Koyu",
+  "widgetAccentTitle": "Vurgu rengi",
+  "widgetAccent_sage": "Yeşil",
+  "widgetAccent_sand": "Kum",
+  "widgetAccent_sky": "Gök",
+  "widgetAccent_rose": "Gül",
+  "widgetAppearanceNote": "Ana Ekrandaki tüm Aqim widget'larına uygulanır. Kilit Ekranı widget'ları sistem tarafından tek renkle çizilir; görüntüleme stili “Widget'ı Düzenle” bölümünden seçilir."
 }

@@ -1750,5 +1750,17 @@
   "country_yt": "مايوت",
   "country_za": "جنوب أفريقيا",
   "country_zm": "زامبيا",
-  "country_zw": "زيمبابوي"
+  "country_zw": "زيمبابوي",
+  "widgetAppearance": "مظهر الودجات",
+  "widgetThemeTitle": "المظهر",
+  "widgetTheme_app": "مثل التطبيق",
+  "widgetTheme_system": "حسب الجهاز",
+  "widgetTheme_light": "فاتح",
+  "widgetTheme_dark": "داكن",
+  "widgetAccentTitle": "لون التمييز",
+  "widgetAccent_sage": "أخضر",
+  "widgetAccent_sand": "رملي",
+  "widgetAccent_sky": "سماوي",
+  "widgetAccent_rose": "وردي",
+  "widgetAppearanceNote": "يُطبَّق على كل ودجات أقم في الشاشة الرئيسية. أما ودجات شاشة القفل فيرسمها النظام بلون واحد، ونمط العرض يُختار من «تعديل الأداة»."
 }

@@ -1533,5 +1533,17 @@
   "country_yt": "مایوٹ",
   "country_za": "جنوبی افریقہ",
   "country_zm": "زامبیا",
-  "country_zw": "زمبابوے"
+  "country_zw": "زمبابوے",
+  "widgetAppearance": "ویجیٹس کی ظاہری شکل",
+  "widgetThemeTitle": "ظاہری شکل",
+  "widgetTheme_app": "ایپ کے مطابق",
+  "widgetTheme_system": "ڈیوائس کے مطابق",
+  "widgetTheme_light": "روشن",
+  "widgetTheme_dark": "گہرا",
+  "widgetAccentTitle": "نمایاں رنگ",
+  "widgetAccent_sage": "سبز",
+  "widgetAccent_sand": "ریتلا",
+  "widgetAccent_sky": "آسمانی",
+  "widgetAccent_rose": "گلابی",
+  "widgetAppearanceNote": "یہ ہوم اسکرین پر اقم کے تمام ویجیٹس پر لاگو ہوتا ہے۔ لاک اسکرین کے ویجیٹس سسٹم ایک ہی رنگ میں دکھاتا ہے، اور ڈسپلے کا انداز «ویجیٹ میں ترمیم» سے منتخب کیا جاتا ہے۔"
 }

@@ -1533,5 +1533,17 @@
   "country_yt": "مایۆت",
   "country_za": "ئەفریقای باشوور",
   "country_zm": "زامبیا",
-  "country_zw": "زیمبابوی"
+  "country_zw": "زیمبابوی",
+  "widgetAppearance": "ڕووکاری ویجێتەکان",
+  "widgetThemeTitle": "ڕووکار",
+  "widgetTheme_app": "وەک ئەپەکە",
+  "widgetTheme_system": "وەک ئامێرەکە",
+  "widgetTheme_light": "ڕووناک",
+  "widgetTheme_dark": "تاریک",
+  "widgetAccentTitle": "ڕەنگی جیاکەرەوە",
+  "widgetAccent_sage": "سەوز",
+  "widgetAccent_sand": "لمی",
+  "widgetAccent_sky": "ئاسمانی",
+  "widgetAccent_rose": "پەمەیی",
+  "widgetAppearanceNote": "لەسەر هەموو ویجێتەکانی ئەقیم لە شاشەی سەرەکی جێبەجێ دەکرێت. ویجێتەکانی شاشەی قوفڵ سیستەم بە یەک ڕەنگ دەیانکێشێت، و شێوازی پیشاندان لە «دەستکاریکردنی ویجێت» هەڵدەبژێردرێت."
 }

@@ -1533,5 +1533,17 @@
   "country_yt": "Mayotte",
   "country_za": "South Africa",
   "country_zm": "Zambia",
-  "country_zw": "Zimbabwe"
+  "country_zw": "Zimbabwe",
+  "widgetAppearance": "Itsura ng widget",
+  "widgetThemeTitle": "Itsura",
+  "widgetTheme_app": "Gaya ng app",
+  "widgetTheme_system": "Gaya ng device",
+  "widgetTheme_light": "Maliwanag",
+  "widgetTheme_dark": "Madilim",
+  "widgetAccentTitle": "Kulay ng accent",
+  "widgetAccent_sage": "Berde",
+  "widgetAccent_sand": "Buhangin",
+  "widgetAccent_sky": "Langit",
+  "widgetAccent_rose": "Rosas",
+  "widgetAppearanceNote": "Nalalapat sa lahat ng Aqim widget sa Home Screen. Ang mga widget sa Lock Screen ay iginuguhit ng system sa iisang kulay, at ang istilo ng pagpapakita ay pinipili sa “I-edit ang Widget”."
 }
