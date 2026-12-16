@@ -34,9 +34,12 @@ class LanguageList extends StatelessWidget {
             const Gap(4),
             Container(
               decoration: BoxDecoration(
-                  border: Border.all(
-                      color: context.theme.highlightColor, width: 1.5),
-                  borderRadius: BorderRadius.circular(16)),
+                border: Border.all(
+                  color: context.theme.highlightColor,
+                  width: 1.5,
+                ),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: ExpansionTile(
                 textColor: context.theme.colorScheme.primary,
                 backgroundColor: context.theme.colorScheme.primaryContainer,
@@ -68,40 +71,42 @@ class LanguageList extends StatelessWidget {
                 ),
                 children: <Widget>[
                   OverflowBar(
-                      alignment: MainAxisAlignment.spaceAround,
-                      children:
-                          List.generate(AppConstants.languages.length, (index) {
-                        final lang = AppConstants.languages[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: ButtonWithNewStyle(
-                            onTap: () => localCtrl.changeLangOnTap(index),
-                            controller: localCtrl,
-                            containerHeight: 37,
-                            containerWidth: Get.width,
-                            checkBoxColor: context.theme.colorScheme.surface,
-                            value: 'lang'.tr == lang.languageName,
-                            svgPath: null,
-                            imagePath: null,
-                            child: Center(
-                              child: Text(
-                                lang.languageName,
-                                style: TextStyle(
-                                  color: 'lang'.tr == lang.languageName
-                                      ? context.theme.colorScheme.inversePrimary
-                                      : context.theme.colorScheme.inversePrimary
+                    alignment: MainAxisAlignment.spaceAround,
+                    children: List.generate(AppConstants.languages.length, (
+                      index,
+                    ) {
+                      final lang = AppConstants.languages[index];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: ButtonWithNewStyle(
+                          onTap: () => localCtrl.changeLangOnTap(index),
+                          controller: localCtrl,
+                          containerHeight: 37,
+                          containerWidth: Get.width,
+                          checkBoxColor: context.theme.colorScheme.surface,
+                          value: 'lang'.tr == lang.languageName,
+                          svgPath: null,
+                          imagePath: null,
+                          child: Center(
+                            child: Text(
+                              lang.languageName,
+                              style: TextStyle(
+                                color: 'lang'.tr == lang.languageName
+                                    ? context.theme.colorScheme.inversePrimary
+                                    : context.theme.colorScheme.inversePrimary
                                           .withValues(alpha: .5),
-                                  fontSize: 16,
-                                  fontWeight: 'lang'.tr == lang.languageName
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  fontFamily: 'noto',
-                                ),
+                                fontSize: 16,
+                                fontWeight: 'lang'.tr == lang.languageName
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                fontFamily: 'noto',
                               ),
                             ),
                           ),
-                        );
-                      })),
+                        ),
+                      );
+                    }),
+                  ),
                   const Gap(8),
                 ],
               ),
@@ -114,10 +119,9 @@ class LanguageList extends StatelessWidget {
                   controller: SettingsController.instance,
                   title: 'useEnglishNumbers'.tr,
                   value: SettingsController.instance.isUseEnglishNumbers.value,
-                  topPadding: 8.0,
-                  bottomPadding: 8.0,
-                  startPadding: 8.0,
-                  endPadding: 8.0,
+                  startPadding: 12,
+                  endPadding: 12,
+                  continerColor: context.theme.colorScheme.primaryContainer,
                   onChanged: (_) async =>
                       await SettingsController.instance.toggleEnglishNumbers(),
                 ),
