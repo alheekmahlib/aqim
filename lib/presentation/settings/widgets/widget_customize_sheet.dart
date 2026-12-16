@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:adhan/adhan.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -114,8 +115,17 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
     setState(() => _hijriAdjust = events.adjustHijriDays.value);
   }
 
-  /// طريقة الوصول إلى إعداد الودجت تختلف بين النظامين، وكذلك ما يتحكم فيه النظام.
+  /// طريقة الوصول إلى إعداد الودجت تختلف بين الأنظمة، وكذلك ما يتحكم فيه النظام.
   bool get _isAndroid => WidgetAppearanceService.supportsClearBackground;
+
+  /// نص التلميح بحسب النظام: `<key>` لـ iOS، و`<key>Android`، و`<key>Mac`.
+  String _platformHint(String key) {
+    if (_isAndroid) return '${key}Android'.tr;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+      return '${key}Mac'.tr;
+    }
+    return key.tr;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -164,9 +174,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
             ),
           ),
           const Gap(12),
-          _Hint(
-            (_isAndroid ? 'widgetCustomHintAndroid' : 'widgetCustomHint').tr,
-          ),
+          _Hint(_platformHint('widgetCustomHint')),
           const Gap(20),
           _SectionTitle('widgetMainTitle'.tr),
           const Gap(8),
@@ -298,12 +306,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
           const Gap(4),
           _Hint('widgetHijriAdjustHint'.tr),
           const Gap(24),
-          _Hint(
-            (_isAndroid
-                    ? 'widgetAppearanceNoteAndroid'
-                    : 'widgetAppearanceNote')
-                .tr,
-          ),
+          _Hint(_platformHint('widgetAppearanceNote')),
           const Gap(32),
         ],
       ),
@@ -461,7 +464,11 @@ class _HijriAdjustRow extends StatelessWidget {
             value.convertNumbersToCurrentLang(),
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
-            style: TextStyle(fontSize: 15, fontFamily: AppFonts.current, color: color),
+            style: TextStyle(
+              fontSize: 15,
+              fontFamily: AppFonts.current,
+              color: color,
+            ),
           ),
         ),
         step(Icons.add, 1, canIncrease),

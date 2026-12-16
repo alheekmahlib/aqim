@@ -3,10 +3,9 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:home_widget/home_widget.dart';
 
-import '../../utils/constants/string_constants.dart';
 import 'prayer_widget_reload.dart';
+import 'widget_store.dart';
 
 /// لون التمييز في الودجات. القيم عقد مع `WidgetAppearance.Accent` في WidgetTheme.swift.
 enum WidgetAccent {
@@ -128,13 +127,13 @@ class WidgetAppearanceService {
         _backgroundKey: clearBackground ? 'clear' : 'solid',
     };
     try {
-      await HomeWidget.setAppGroupId(StringConstants.groupId);
+      await WidgetStore.prepare();
       var changed = false;
       for (final entry in values.entries) {
-        if (await HomeWidget.getWidgetData<String>(entry.key) == entry.value) {
+        if (await WidgetStore.read<String>(entry.key) == entry.value) {
           continue;
         }
-        await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
+        await WidgetStore.save<String>(entry.key, entry.value);
         changed = true;
       }
       if (changed) await reloadPrayerWidgets();

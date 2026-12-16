@@ -18,6 +18,17 @@
     <string>أقم - مكتبة الحكمة</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.alheekmah.aqim.widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>aqim</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleVersion</key>

@@ -110,7 +110,7 @@ class PrayersWidgetConfig {
       final lastThirdOfTheNightName =
           adhanCtrl.prayerNameList[7]['title'] as String;
 
-      // بيانات نمط «مخصّص» التي لا تحملها مفاتيح الصلاة (iOS وأندرويد).
+      // بيانات نمط «مخصّص» التي لا تحملها مفاتيح الصلاة (iOS وأندرويد وmacOS).
       unawaited(
         WidgetContentService.sync(
           city: Location.instance.city,
@@ -837,6 +837,10 @@ class PrayersWidgetConfig {
       if (Platform.isMacOS) {
         // HomeWidget قد لا يدعم macOS بالكامل؛ نعتمد على قناة Swift المخصصة.
         await MacOSWidgetService.instance.initialize();
+        // النقرة على ودجت «التاريخ الهجري» تفتح التقويم كما في iOS.
+        await MacOSWidgetService.instance.listenForWidgetClicks(
+          _openHijriCalendar,
+        );
 
         // جرّب تحديث كامل سريعًا (مع آلية retries الموجودة داخل updatePrayersDate).
         Future.delayed(const Duration(seconds: 1), () {

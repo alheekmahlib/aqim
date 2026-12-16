@@ -2,10 +2,9 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:home_widget/home_widget.dart';
 
-import '../../utils/constants/string_constants.dart';
 import 'prayer_widget_reload.dart';
+import 'widget_store.dart';
 
 /// مقاسات الودجت التي يُختار محتواها من التطبيق.
 enum WidgetSize {
@@ -127,7 +126,7 @@ class WidgetLayout {
       WidgetLayout(main: main ?? this.main, items: items ?? this.items);
 }
 
-/// يحفظ محتوى نمط «مخصّص» لكل مقاس ويكتبه في مخزن الودجت المشترك (iOS وأندرويد)، مع البيانات
+/// يحفظ محتوى نمط «مخصّص» لكل مقاس ويكتبه في مخزن الودجت المشترك (iOS وأندرويد وmacOS)، مع البيانات
 /// التي لا تصل إليها الودجت من مفاتيح الصلاة: المدينة وإزاحات الإقامة.
 class WidgetContentService {
   WidgetContentService._();
@@ -174,12 +173,12 @@ class WidgetContentService {
         'widgetIqamaOffsets': iqamaOffsets.join(','),
     };
     try {
-      await HomeWidget.setAppGroupId(StringConstants.groupId);
+      await WidgetStore.prepare();
       var changed = false;
       for (final entry in values.entries) {
-        final current = await HomeWidget.getWidgetData<String>(entry.key);
+        final current = await WidgetStore.read<String>(entry.key);
         if (current == entry.value) continue;
-        await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
+        await WidgetStore.save<String>(entry.key, entry.value);
         changed = true;
       }
       if (changed) await reloadPrayerWidgets();

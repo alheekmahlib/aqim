@@ -11,6 +11,11 @@ class AppDelegate: FlutterAppDelegate {
 
   private let sharedPayloadFileName = "widget_payload.json"
 
+  /// قناة الودجت، لإبلاغ Dart بنقرة على ودجت (`aqim://…`).
+  private var widgetChannel: FlutterMethodChannel?
+  /// رابط نقرة لم تستلمه Dart بعد (التشغيل البارد من الودجت).
+  private var pendingWidgetURL: String?
+
   private func appGroupContainerURL() -> URL? {
     return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupId)
   }
@@ -60,6 +65,7 @@ class AppDelegate: FlutterAppDelegate {
         name: channelName,
         binaryMessenger: controller.engine.binaryMessenger
       )
+      widgetChannel = channel
 
       channel.setMethodCallHandler { [weak self] call, result in
         guard let self else {
@@ -102,6 +108,28 @@ class AppDelegate: FlutterAppDelegate {
           self.storeMonthlyPrayerData(args)
           WidgetCenter.shared.reloadAllTimelines()
           result(nil)
+
+        case "saveWidgetData":
+          // مفاتيح الودجات العامة (المظهر، المحتوى المخصّص، الهجري، سجلّ الصلوات…)
+          // بالأسماء نفسها في iOS؛ والقيمة null تحذف المفتاح.
+          guard let args = call.arguments as? [String: Any] else {
+            result(FlutterError(code: "bad_args", message: "Expected map arguments", details: nil))
+            return
+          }
+          self.storeWidgetValues(args)
+          result(nil)
+
+        case "getWidgetData":
+          guard let args = call.arguments as? [String: Any],
+                let key = args["key"] as? String else {
+            result(FlutterError(code: "bad_args", message: "Expected key", details: nil))
+            return
+          }
+          result(self.readWidgetValue(key))
+
+        case "takeInitialWidgetUrl":
+          result(self.pendingWidgetURL)
+          self.pendingWidgetURL = nil
 
         case "reloadAllTimelines":
           WidgetCenter.shared.reloadAllTimelines()
@@ -150,6 +178,21 @@ class AppDelegate: FlutterAppDelegate {
     }
     // لا يُستدعى super.applicationDidFinishLaunching(_:): FlutterAppDelegate لا
     // يعرّفه (FlutterAppDelegate.mm) فيرمي NSInvalidArgumentException عند كل إقلاع.
+  }
+
+  /// نقرة على ودجت تفتح التطبيق برابط `aqim://…` (widgetURL).
+  override func application(_ application: NSApplication, open urls: [URL]) {
+    super.application(application, open: urls)
+    guard let url = urls.first(where: { $0.scheme == "aqim" }) else { return }
+    MenuBarController.shared.showMainWindow()
+    let link = url.absoluteString
+    pendingWidgetURL = link
+    // إن لم تسجّل Dart معالجها بعد، يبقى الرابط حتى تطلبه بـ takeInitialWidgetUrl.
+    widgetChannel?.invokeMethod("widgetClicked", arguments: link) { [weak self] reply in
+      if reply is FlutterError { return }
+      if let reply = reply as? NSObject, reply === FlutterMethodNotImplemented { return }
+      if self?.pendingWidgetURL == link { self?.pendingWidgetURL = nil }
+    }
   }
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -241,6 +284,35 @@ class AppDelegate: FlutterAppDelegate {
     self.writeSharedPayloadFile(payload)
 
     ud.synchronize()
+  }
+
+  /// يكتب مفاتيح الودجات في UserDefaults المجموعة وملف الـ payload معاً،
+  /// وتقرؤها الودجت من الملف أولاً (WidgetSharedDefaults.swift).
+  private func storeWidgetValues(_ values: [String: Any]) {
+    let ud = UserDefaults(suiteName: appGroupId)
+    var payload = readSharedPayloadFile()
+    for (key, value) in values {
+      if value is NSNull {
+        ud?.removeObject(forKey: key)
+        payload[key] = nil
+      } else {
+        ud?.set(value, forKey: key)
+        payload[key] = value
+      }
+    }
+    writeSharedPayloadFile(payload)
+  }
+
+  /// بالترتيب الذي تقرأ به الودجت: الملف ثم UserDefaults. سجلّ الصلوات تكتبه الودجت
+  /// نفسها فيهما، فيقرؤه التطبيق من هنا.
+  private func readWidgetValue(_ key: String) -> Any? {
+    if let value = readSharedPayloadFile()[key], !(value is NSNull) {
+      if let text = value as? String, text.isEmpty {
+      } else {
+        return value
+      }
+    }
+    return UserDefaults(suiteName: appGroupId)?.object(forKey: key)
   }
 
   /// تخزين بيانات الأشهر (monthly_prayer_times*) في UserDefaults وملف الـ payload

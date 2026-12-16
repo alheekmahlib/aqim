@@ -66,6 +66,7 @@ struct prayer_widgetExtensionEntryView: View {
                 LargeView(schedule: s, palette: p, showCountdown: config.showCountdown,
                           showHijri: config.showHijri, showExtraTimes: config.showExtraTimes)
             }
+        #if os(iOS)
         case .accessoryRectangular:
             if config.style == .minimal {
                 RectangularRestOfDayView(schedule: s)
@@ -76,6 +77,7 @@ struct prayer_widgetExtensionEntryView: View {
             CircularView(schedule: s)
         case .accessoryInline:
             InlineView(schedule: s)
+        #endif
         @unknown default:
             MediumStandardView(schedule: s, palette: p, showCountdown: config.showCountdown)
         }

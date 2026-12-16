@@ -18,10 +18,17 @@ struct prayer_widget: Widget {
         }
         .configurationDisplayName("أوقات الصلاة")
         .description("الصلاة القادمة والعدّ التنازلي وأوقات اليوم. اختر نمط العرض من «تعديل الأداة».")
-        .supportedFamilies([
-            .systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline
-        ])
+        .supportedFamilies(aqimWidgetFamilies)
     }
 }
+
+/// مقاسات الشاشة الرئيسية لكل ودجات أقم، ومعها مقاسات شاشة القفل على iOS (لا وجود لها في macOS).
+let aqimWidgetFamilies: [WidgetFamily] = {
+    #if os(iOS)
+    [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline]
+    #else
+    [.systemSmall, .systemMedium, .systemLarge]
+    #endif
+}()
 
 // ودجت الفجر صارت نمط عرض («الفجر») داخل prayerWidget، فلا kind مستقل لها.

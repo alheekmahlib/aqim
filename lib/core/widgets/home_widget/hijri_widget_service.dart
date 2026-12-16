@@ -1,13 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:home_widget/home_widget.dart';
 
-import '../../utils/constants/string_constants.dart';
 import 'prayer_widget_reload.dart';
+import 'widget_store.dart';
 
 /// بيانات ودجت «التاريخ الهجري» ووضع رمضان في ودجت الصلاة. الودجت تحسب التاريخ
 /// بنفسها، فلا تحتاج من التطبيق إلا تعديل المستخدم للتاريخ ونصوصها بلغة التطبيق.
@@ -51,12 +49,10 @@ class HijriWidgetService {
   static Future<void> sync({bool reload = false}) async {
     if (!prayerWidgetsSupported) return;
     try {
-      if (defaultTargetPlatform == TargetPlatform.iOS) {
-        await HomeWidget.setAppGroupId(StringConstants.groupId);
-      }
+      await WidgetStore.prepare();
       final adjust = GetStorage().read<int>('adjustHijriDays') ?? 0;
-      await HomeWidget.saveWidgetData<int>(adjustKey, adjust);
-      await HomeWidget.saveWidgetData<String>(
+      await WidgetStore.save<int>(adjustKey, adjust);
+      await WidgetStore.save<String>(
         stringsKey,
         jsonEncode({for (final key in _stringKeys) key: key.tr}),
       );

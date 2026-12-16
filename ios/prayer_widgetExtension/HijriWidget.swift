@@ -83,7 +83,7 @@ struct HijriProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for date: Date, configuration: HijriConfigurationIntent) -> HijriEntry {
-        let defaults = UserDefaults(suiteName: widgetAppGroupId)
+        let defaults = sharedWidgetDefaults()
         let lang = defaults?.string(forKey: "appLanguage") ?? "ar"
         return HijriEntry(
             date: date,
@@ -107,9 +107,7 @@ struct HijriWidget: Widget {
         }
         .configurationDisplayName("التاريخ الهجري")
         .description("التاريخ الهجري اليوم، والمناسبة القادمة قبل وقتها.")
-        .supportedFamilies([
-            .systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline
-        ])
+        .supportedFamilies(aqimWidgetFamilies)
     }
 }
 
@@ -166,9 +164,11 @@ struct HijriEntryView: View {
         case .systemSmall: HijriSmallView(model: model, palette: palette)
         case .systemMedium: HijriMediumView(model: model, palette: palette)
         case .systemLarge, .systemExtraLarge: HijriLargeView(model: model, palette: palette)
+        #if os(iOS)
         case .accessoryRectangular: HijriRectangularView(model: model)
         case .accessoryCircular: HijriCircularView(model: model)
         case .accessoryInline: HijriInlineView(model: model)
+        #endif
         @unknown default: HijriSmallView(model: model, palette: palette)
         }
     }

@@ -65,7 +65,7 @@ struct PrayerLogProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for date: Date, configuration: PrayerLogConfigurationIntent) -> PrayerLogEntry {
-        let defaults = UserDefaults(suiteName: widgetAppGroupId)
+        let defaults = sharedWidgetDefaults()
         let lang = defaults?.string(forKey: "appLanguage") ?? "ar"
         return PrayerLogEntry(
             date: date,
@@ -89,9 +89,7 @@ struct PrayerLogWidget: Widget {
         }
         .configurationDisplayName("سجلّ الصلوات")
         .description("سجّل صلاتك بعد أدائها بلمسة، وتابع يومك وأسبوعك.")
-        .supportedFamilies([
-            .systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline
-        ])
+        .supportedFamilies(aqimWidgetFamilies)
     }
 }
 
@@ -208,9 +206,11 @@ struct PrayerLogEntryView: View {
             case .systemSmall: PrayerLogSmallView(model: model, palette: palette)
             case .systemMedium: PrayerLogMediumView(model: model, palette: palette)
             case .systemLarge, .systemExtraLarge: PrayerLogLargeView(model: model, palette: palette)
+            #if os(iOS)
             case .accessoryRectangular: PrayerLogRectangularView(model: model)
             case .accessoryCircular: PrayerLogCircularView(model: model)
             case .accessoryInline: Label("\(model.strings.short) \(model.countText)", systemImage: "checkmark.circle")
+            #endif
             @unknown default: PrayerLogSmallView(model: model, palette: palette)
             }
         }

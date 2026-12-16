@@ -244,7 +244,7 @@ func getPreviousPrayer(currentTime: Date, prayerTimes: [(name: String, time: Str
 /// The app's "use English numbers" option; it only applies to Arabic.
 func widgetUsesLatinDigits(_ languageCode: String) -> Bool {
     languageCode == "ar"
-        && UserDefaults(suiteName: widgetAppGroupId)?.string(forKey: "useEnglishNumbers") == "true"
+        && sharedWidgetDefaults()?.string(forKey: "useEnglishNumbers") == "true"
 }
 
 /// أرقام هندية أو فارسية ← لاتينية.

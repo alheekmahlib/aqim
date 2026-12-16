@@ -1,15 +1,13 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:home_widget/home_widget.dart';
 
 import '../../../presentation/prayers/domain/prayer_log.dart';
 import '../../../presentation/prayers/prayers.dart';
-import '../../utils/constants/string_constants.dart';
 import 'prayer_widget_reload.dart';
+import 'widget_store.dart';
 
 /// يزامن سجلّ الصلوات مع ودجت «سجلّ الصلوات»، وهي تعدّله بلمسة دون فتح التطبيق.
 ///
@@ -63,16 +61,14 @@ class PrayerLogWidgetService {
 
   static Future<void> _sync({required bool reload}) async {
     try {
-      if (defaultTargetPlatform == TargetPlatform.iOS) {
-        await HomeWidget.setAppGroupId(StringConstants.groupId);
-      }
+      await WidgetStore.prepare();
       final storage = GetStorage();
       final repository = StoredPrayerLog(storage);
       final now = DateTime.now();
       var local = repository.load();
       final stamps = _readStamps(storage);
 
-      final shared = _decode(await HomeWidget.getWidgetData<String>(key));
+      final shared = _decode(await WidgetStore.read<String>(key));
       var merged = false;
       for (final entry in shared.stamps.entries) {
         if (entry.value <= (stamps[entry.key] ?? 0)) continue;
@@ -90,7 +86,7 @@ class PrayerLogWidgetService {
         }
       }
 
-      await HomeWidget.saveWidgetData<String>(
+      await WidgetStore.save<String>(
         key,
         jsonEncode(_encode(local, stamps, now)),
       );
@@ -100,7 +96,7 @@ class PrayerLogWidgetService {
           if (k.tr != k) k: k.tr,
       };
       if (strings.isNotEmpty) {
-        await HomeWidget.saveWidgetData<String>(stringsKey, jsonEncode(strings));
+        await WidgetStore.save<String>(stringsKey, jsonEncode(strings));
       }
       if (reload || merged) await reloadPrayerWidgets();
     } catch (e) {

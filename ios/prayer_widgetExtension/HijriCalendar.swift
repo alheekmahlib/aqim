@@ -11,12 +11,18 @@ import Foundation
 
 let widgetAppGroupId = "group.alheekmah.aqimApp.prayerWidget"
 
+#if !os(macOS)
+/// مخزن الودجات المشترك مع التطبيق. ودجت macOS تعرّفه في
+/// macos/prayer_widget/WidgetSharedDefaults.swift لتقرأ ملف الحمولة المشترك أولاً.
+func sharedWidgetDefaults() -> UserDefaults? { UserDefaults(suiteName: widgetAppGroupId) }
+#endif
+
 // MARK: - تعديل التاريخ
 
 /// تعديل المستخدم للتاريخ الهجري في التطبيق، بالأيام. يكتبه التطبيق بمفتاح
 /// `widgetHijriAdjust` من `adjustHijriDays`، فيوافق التاريخ في الودجت ما في التطبيق.
 enum HijriAdjustment {
-    static func load(from defaults: UserDefaults? = UserDefaults(suiteName: widgetAppGroupId)) -> Int {
+    static func load(from defaults: UserDefaults? = sharedWidgetDefaults()) -> Int {
         defaults?.integer(forKey: "widgetHijriAdjust") ?? 0
     }
 

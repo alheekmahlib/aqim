@@ -136,6 +136,43 @@ class MacOSWidgetService {
     }
   }
 
+  /// يكتب مفاتيح الودجات العامة (المظهر، المحتوى المخصّص، الهجري، سجلّ الصلوات)
+  /// بالأسماء نفسها في iOS؛ والقيمة `null` تحذف المفتاح. الأخطاء تصل إلى المستدعي.
+  Future<void> saveWidgetData(Map<String, Object?> values) async {
+    if (!Platform.isMacOS) return;
+    await _channel.invokeMethod('saveWidgetData', values);
+  }
+
+  /// يقرأ مفتاحاً من مخزن الودجات المشترك، بما فيه ما كتبته الودجت نفسها.
+  Future<T?> getWidgetData<T>(String key) async {
+    if (!Platform.isMacOS) return null;
+    final value = await _channel.invokeMethod<Object?>('getWidgetData', {
+      'key': key,
+    });
+    return value is T ? value : null;
+  }
+
+  /// يستدعي [onClick] برابط كل نقرة على ودجت (`aqim://…`)، ومنها نقرة شغّلت التطبيق.
+  Future<void> listenForWidgetClicks(void Function(Uri uri) onClick) async {
+    if (!Platform.isMacOS) return;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method != 'widgetClicked') {
+        throw MissingPluginException(call.method);
+      }
+      final uri = Uri.tryParse('${call.arguments}');
+      if (uri != null) onClick(uri);
+    });
+    try {
+      final initial = await _channel.invokeMethod<String>(
+        'takeInitialWidgetUrl',
+      );
+      final uri = initial == null ? null : Uri.tryParse(initial);
+      if (uri != null) onClick(uri);
+    } catch (e) {
+      log('takeInitialWidgetUrl failed: $e', name: 'MacOSWidgetService');
+    }
+  }
+
   /// إعادة تحميل جميع timelines للويدجت
   /// Reload all widget timelines
   Future<void> reloadAllTimelines() async {

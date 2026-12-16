@@ -152,6 +152,19 @@
 			);
 			target = D4995E4C2F2DD96E00E85D89 /* prayer_widgetExtension */;
 		};
+		D4A7C0DE2F40000000000002 /* Exceptions for "prayer_widgetExtension" folder in "prayer_widgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+				Info.plist,
+				PrayerLiveActivity.swift,
+				RefreshPrayerCountdownIntent.swift,
+				prayer_widgetExtension.entitlements,
+				prayer_widgetExtension.swift,
+				prayer_widgetExtensionBundle.swift,
+			);
+			target = D4995E4C2F2DD96E00E85D89 /* prayer_widgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -165,6 +178,19 @@
 			explicitFolders = (
 			);
 			path = prayer_widget;
+			sourceTree = "<group>";
+		};
+		D4A7C0DE2F40000000000001 /* prayer_widgetExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D4A7C0DE2F40000000000002 /* Exceptions for "prayer_widgetExtension" folder in "prayer_widgetExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			name = "prayer_widgetExtension (iOS, shared)";
+			path = ../ios/prayer_widgetExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -238,6 +264,7 @@
 				33CEB47122A05771004F2AC0 /* Flutter */,
 				331C80D6294CF71000263BE5 /* RunnerTests */,
 				D4995E522F2DD96F00E85D89 /* prayer_widget */,
+				D4A7C0DE2F40000000000001 /* prayer_widgetExtension */,
 				33CC10EE2044A3C60003C045 /* Products */,
 				2C900467EC57945237D6B77A /* Pods */,
 				A485DFF61F9049FD4DE73F69 /* Frameworks */,
@@ -385,6 +412,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				D4995E522F2DD96F00E85D89 /* prayer_widget */,
+				D4A7C0DE2F40000000000001 /* prayer_widgetExtension */,
 			);
 			name = prayer_widgetExtension;
 			productName = prayer_widgetExtension;

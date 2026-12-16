@@ -137,7 +137,7 @@ struct TogglePrayerIntent: AppIntent {
         let now = Date()
         // ودجت لم تُرسم بعد منتصف الليل لا تسجّل في يوم مضى.
         guard day == PrayerLogStore.key(for: now) else { return .result() }
-        let defaults = UserDefaults(suiteName: widgetAppGroupId)
+        let defaults = sharedWidgetDefaults()
         var store = PrayerLogStore.load(from: defaults)
         store.toggle(prayer: prayer, day: day, at: now)
         store.save(to: defaults)

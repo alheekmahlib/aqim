@@ -52,7 +52,7 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
       // استرداد بيانات الموقع المحفوظة
       // Restore saved location data
       Location.instance.restoreFromStorage();
-      await initLocation(isOpenSettings: false, refreshUI: false);
+      await initLocationAtStartup();
     }
     // تأجيلٌ عن البادئة المتزامنة لـonInit بمهمة صغرى: تنفيذُه هنا ينشئ
     // AdhanController.instance قبل أن تُضبط أعلام تهيئة GetX لهذا المتحكم،
@@ -82,6 +82,39 @@ class GeneralController extends GetxController with WidgetsBindingObserver {
     // HijriWidgetConfig.onHijriWidgetClicked();
 
     super.onInit();
+  }
+
+  /// أقصى ما ينتظره الإقلاع من خدمة الموقع قبل عرض المواقيت من الموقع المخزَّن.
+  static const startupLocationTimeout = Duration(seconds: 8);
+
+  /// تفعيل الموقع عند الإقلاع دون أن يتعلّق الإقلاع به: خدمة الموقع قد لا تردّ
+  /// أبدًا (في macOS حين يختلف توقيع التطبيق عمّا أُذن له، فيبقى طلب الإذن
+  /// معلّقًا)، فتبقى الشاشة فارغة ولا يصل onInit إلى الودجت ولا الإشعارات.
+  /// بعد [timeout] تُعرض المواقيت من الموقع المخزَّن، ويكمل التفعيل وحده إن
+  /// ردّت الخدمة لاحقًا. [init] للاختبار، وافتراضه initLocation بلا إعدادات.
+  Future<void> initLocationAtStartup({
+    Duration timeout = startupLocationTimeout,
+    Future<void> Function()? init,
+  }) {
+    final pending =
+        (init ?? () => initLocation(isOpenSettings: false, refreshUI: false))();
+    return pending.timeout(
+      timeout,
+      onTimeout: () {
+        log(
+          'Location did not respond within ${timeout.inSeconds}s at startup; '
+          'showing prayer times from the stored location',
+          name: 'GeneralController',
+        );
+        state.isLocationLoading.value = false;
+        // initLocation المعلّق لم يصل إلى _activateLocation، فلم يعرض المخزَّن؛
+        // والشرط يمنع ملئًا ثانيًا إن وصل إليه وعرضه.
+        if (PrayerCacheManager.getStoredLocation() != null &&
+            AdhanController.instance.state.prayerTimes == null) {
+          unawaited(AdhanController.instance.initializeStoredAdhan());
+        }
+      },
+    );
   }
 
   /// من أطفأ تحديد الموقع وعنده موقع مخزَّن: تُملأ مواقيته من المخزَّن عند

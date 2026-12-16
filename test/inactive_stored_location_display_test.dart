@@ -660,6 +660,52 @@ void main() {
     },
   );
 
+  test('(ط-م) مهلة الموقع عند الإقلاع: خدمة الموقع لا تردّ + موقع مخزَّن ← بعد '
+      'المهلة تُملأ المواقيت من المخزَّن ويُطفأ علم التحميل', () async {
+    await seedStoredLocation();
+    await _saveCache(_cairoParams(Madhab.shafi));
+    final controller = registerAll();
+    final general = Get.find<GeneralController>();
+    general.state.isLocationLoading.value = true;
+    final never = Completer<void>();
+
+    await general.initLocationAtStartup(
+      timeout: const Duration(milliseconds: 50),
+      init: () => never.future,
+    );
+    for (var i = 0; i < 30 && !controller.isPrayerStateReadyForToday; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    await settle();
+
+    expect(controller.isPrayerStateReadyForToday, isTrue);
+    expect(general.state.isLocationLoading.value, isFalse);
+  });
+
+  test(
+    '(ط-م) مهلة الموقع عند الإقلاع: الخدمة تردّ قبل المهلة ← لا ملء من المخزَّن',
+    () async {
+      await seedStoredLocation();
+      await _saveCache(_cairoParams(Madhab.shafi));
+      final controller = registerAll();
+      final general = Get.find<GeneralController>();
+      var initCalls = 0;
+
+      await general.initLocationAtStartup(
+        timeout: const Duration(seconds: 5),
+        init: () async => initCalls++,
+      );
+      await settle();
+
+      expect(initCalls, 1);
+      expect(
+        controller.isPrayerStateReadyForToday,
+        isFalse,
+        reason: 'التفعيل الذي ردّ في وقته هو من يملأ، لا المهلة',
+      );
+    },
+  );
+
   test(
     '(ط) مُحفّز الإقلاع: المستخدم النشط، أو غير النشط بلا موقع مخزَّن ← لا يملأ '
     'شيئًا',

@@ -1,18 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../../services/macos_widget_service.dart';
 import '../../utils/constants/string_constants.dart';
 
-/// ودجت الصلاة تقرأ مفاتيح المظهر والمحتوى على iOS وأندرويد.
+/// ودجت الصلاة تقرأ مفاتيح المظهر والمحتوى على iOS وأندرويد وmacOS.
 bool get prayerWidgetsSupported =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.android);
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.macOS);
 
-/// يطلب إعادة رسم ودجات أقم: `prayerWidget` و`hijriWidget` و`prayerLogWidget` على iOS، ومزوّدو أندرويد
-/// الكبير والصغير و`HijriWidget` و`PrayerLogWidget`.
+/// يطلب إعادة رسم ودجات أقم: `prayerWidget` و`hijriWidget` و`prayerLogWidget` على iOS (وكل ودجات
+/// macOS)، ومزوّدو أندرويد الكبير والصغير و`HijriWidget` و`PrayerLogWidget`.
 Future<void> reloadPrayerWidgets() async {
-  if (defaultTargetPlatform == TargetPlatform.android) {
+  if (defaultTargetPlatform == TargetPlatform.macOS) {
+    await MacOSWidgetService.instance.reloadAllTimelines();
+  } else if (defaultTargetPlatform == TargetPlatform.android) {
     for (final provider in const [
       'com.alheekmah.alheekmahLibrary.PrayerWidget',
       'com.alheekmah.alheekmahLibrary.PrayerWidgetSmall',
