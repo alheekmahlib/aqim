@@ -9,6 +9,8 @@ import '../controller/feedback_controller.dart';
 import '../data/models/feedback_reply_model.dart';
 import '../widgets/feedback_media_gallery.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// شاشة المحادثة الواحدة: الرسالة الأصلية + الردود (مشرف/مستخدم) + شريط الرد.
 ///
 /// تستهلك [FeedbackController.openThread] — لا تملك state إلا حقل الرد.
@@ -109,9 +111,9 @@ class _FeedbackConversationScreenState
         child: Chip(
           label: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -245,7 +247,7 @@ class _FeedbackConversationScreenState
                   onTapOutside: (_) => FocusScope.of(context).unfocus(),
                   style: TextStyle(
                     color: colorScheme.inversePrimary,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 15,
                   ),
                   decoration: InputDecoration(
@@ -257,7 +259,7 @@ class _FeedbackConversationScreenState
                     hintText: 'feedbackReplyHint'.tr,
                     hintStyle: TextStyle(
                       color: colorScheme.inversePrimary.withValues(alpha: 0.5),
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontSize: 15,
                     ),
                     border: OutlineInputBorder(
@@ -380,7 +382,7 @@ class _ChatBubble extends StatelessWidget {
               roleLabel,
               style: TextStyle(
                 color: colorScheme.inversePrimary.withValues(alpha: 0.6),
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
               ),
@@ -391,7 +393,7 @@ class _ChatBubble extends StatelessWidget {
                 item.body,
                 style: TextStyle(
                   color: colorScheme.inversePrimary,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 15,
                 ),
                 textAlign: TextAlign.start,
@@ -406,7 +408,7 @@ class _ChatBubble extends StatelessWidget {
                 time,
                 style: TextStyle(
                   color: colorScheme.inversePrimary.withValues(alpha: 0.5),
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 10,
                 ),
               ),

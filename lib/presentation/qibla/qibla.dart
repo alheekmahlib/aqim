@@ -36,6 +36,7 @@ import 'domain/qibla_reading.dart';
 import 'domain/qibla_style.dart';
 import 'domain/remembered_success.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part '../qibla/controller/qibla_controller.dart';
 part '../qibla/screen/qibla_screen.dart';
 part '../qibla/widgets/custom_painter.dart';

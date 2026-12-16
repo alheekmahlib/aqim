@@ -1,9 +1,42 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'app_fonts.dart';
 import 'glass_tokens.dart';
 
-final ThemeData blueTheme = ThemeData.light(useMaterial3: false).copyWith(
+/// الثيمات تُبنى مرة لكل خط ثم تُعاد نفسها، فلا يُنشأ ThemeData في كل بناء
+/// ويبقى الثيم مساويًا لنفسه ما دام الخط ثابتًا.
+final Map<String, ThemeData> _themeCache = {};
+
+ThemeData _cachedTheme(String name, ThemeData Function() build) =>
+    _themeCache.putIfAbsent('$name/${AppFonts.current}', build);
+
+/// كل أنماط النص بخط التطبيق المختار، فيرثه كل نص لم يحدد خطه.
+/// Every text role in the user's chosen font.
+TextTheme _appTextTheme({required TextStyle titleMedium}) {
+  final base = TextStyle(fontFamily: AppFonts.current);
+  return TextTheme(
+    displayLarge: base,
+    displayMedium: base,
+    displaySmall: base,
+    headlineLarge: base,
+    headlineMedium: base,
+    headlineSmall: base,
+    titleLarge: base,
+    titleMedium: titleMedium.copyWith(fontFamily: AppFonts.current),
+    titleSmall: base,
+    bodyLarge: base,
+    bodyMedium: base,
+    bodySmall: base,
+    labelLarge: base,
+    labelMedium: base,
+    labelSmall: base,
+  );
+}
+
+ThemeData get blueTheme => _cachedTheme('blue', _buildBlueTheme);
+
+ThemeData _buildBlueTheme() => ThemeData.light(useMaterial3: false).copyWith(
   colorScheme: const ColorScheme(
     brightness: Brightness.light,
     primary: Color(0xff001A23),
@@ -60,7 +93,7 @@ final ThemeData blueTheme = ThemeData.light(useMaterial3: false).copyWith(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
       textStyle: WidgetStateProperty.all(
-        const TextStyle(fontFamily: 'cairo', fontSize: 16),
+        TextStyle(fontFamily: AppFonts.current, fontSize: 16),
       ),
     ),
     confirmButtonStyle: ButtonStyle(
@@ -72,21 +105,22 @@ final ThemeData blueTheme = ThemeData.light(useMaterial3: false).copyWith(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
       textStyle: WidgetStateProperty.all(
-        const TextStyle(fontFamily: 'cairo', fontSize: 16),
+        TextStyle(fontFamily: AppFonts.current, fontSize: 16),
       ),
     ),
   ),
-  textTheme: const TextTheme(
-    titleMedium: TextStyle(
+  textTheme: _appTextTheme(
+    titleMedium: const TextStyle(
       fontWeight: FontWeight.bold,
-      fontFamily: 'cairo',
       fontSize: 12,
       color: Color(0xff001A23),
     ),
   ),
 );
 
-final ThemeData darkTheme = ThemeData.dark(useMaterial3: false).copyWith(
+ThemeData get darkTheme => _cachedTheme('dark', _buildDarkTheme);
+
+ThemeData _buildDarkTheme() => ThemeData.dark(useMaterial3: false).copyWith(
   colorScheme: const ColorScheme(
     brightness: Brightness.light,
     primary: Color(0xff001A23),
@@ -143,7 +177,7 @@ final ThemeData darkTheme = ThemeData.dark(useMaterial3: false).copyWith(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
       textStyle: WidgetStateProperty.all(
-        const TextStyle(fontFamily: 'cairo', fontSize: 16),
+        TextStyle(fontFamily: AppFonts.current, fontSize: 16),
       ),
     ),
     confirmButtonStyle: ButtonStyle(
@@ -155,14 +189,13 @@ final ThemeData darkTheme = ThemeData.dark(useMaterial3: false).copyWith(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
       textStyle: WidgetStateProperty.all(
-        const TextStyle(fontFamily: 'cairo', fontSize: 16),
+        TextStyle(fontFamily: AppFonts.current, fontSize: 16),
       ),
     ),
   ),
-  textTheme: const TextTheme(
-    titleMedium: TextStyle(
+  textTheme: _appTextTheme(
+    titleMedium: const TextStyle(
       fontWeight: FontWeight.bold,
-      fontFamily: 'cairo',
       fontSize: 12,
       color: Color(0xff001A23),
     ),
@@ -173,8 +206,11 @@ final ThemeData darkTheme = ThemeData.dark(useMaterial3: false).copyWith(
 /// text roles (mirroring [darkTheme] semantics) and translucent dark
 /// content surfaces, so glass shapes blur a colorful backdrop and their
 /// refraction/edges read clearly.
-final ThemeData liquidGlassTheme = ThemeData.light(useMaterial3: false)
-    .copyWith(
+ThemeData get liquidGlassTheme =>
+    _cachedTheme('liquidGlass', _buildLiquidGlassTheme);
+
+ThemeData _buildLiquidGlassTheme() =>
+    ThemeData.light(useMaterial3: false).copyWith(
       colorScheme: const ColorScheme(
         brightness: Brightness.light,
         primary: Color(0xff001A23),
@@ -214,10 +250,9 @@ final ThemeData liquidGlassTheme = ThemeData.light(useMaterial3: false)
       cupertinoOverrideTheme: const CupertinoThemeData(
         primaryColor: Color(0xff7A9E7E),
       ),
-      textTheme: const TextTheme(
-        titleMedium: TextStyle(
+      textTheme: _appTextTheme(
+        titleMedium: const TextStyle(
           fontWeight: FontWeight.bold,
-          fontFamily: 'cairo',
           fontSize: 12,
           color: Color(0xffeFF4FE),
         ),

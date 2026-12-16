@@ -5,7 +5,7 @@ TextStyle dashboardText(
   double size = 16,
   Color? textColor,
 ]) => TextStyle(
-  fontFamily: 'cairo',
+  fontFamily: AppFonts.current,
   fontSize: size,
   color: textColor ?? Theme.of(context).colorScheme.inversePrimary,
   fontWeight: FontWeight.w600,
@@ -176,7 +176,7 @@ class DashboardMoon extends StatelessWidget {
           phaseNameLanguage: Get.locale!.languageCode,
           backgroundAssetPath: null,
           phaseNameStyle: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontSize: 16,
             color: Theme.of(context).colorScheme.inversePrimary,
             fontWeight: FontWeight.w600,

@@ -3,6 +3,8 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// صف إعدادات قابل للنقر مع مفتاح تبديل ومؤشر تحميل مدمج.
 ///
 /// عند النقر يعرض المفتاح القيمة الجديدة فورًا (وضع متفائل) مع دائرة تحميل
@@ -125,7 +127,7 @@ class _CustomSwitchWidgetState<T extends GetxController>
                           child: Text(
                             widget.title.tr,
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: context.theme.colorScheme.inversePrimary

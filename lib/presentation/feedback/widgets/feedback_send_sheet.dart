@@ -10,6 +10,8 @@ import '../../../core/utils/helpers/app_router.dart';
 import '../../../core/widgets/container_button_widget.dart';
 import '../controller/feedback_controller.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// ورقة إرسال ملاحظة جديدة (تُفتح عبر customBottomSheet).
 ///
 /// كل اللوجيك في [FeedbackController] — الورقة تدير TextEditingControllers
@@ -89,7 +91,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colorScheme.inversePrimary.withValues(alpha: 0.7),
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 13,
             ),
           ),
@@ -105,7 +107,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
                   '$remaining ${'charactersRemaining'.tr}',
                   style: TextStyle(
                     color: colorScheme.inversePrimary.withValues(alpha: 0.6),
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 11,
                   ),
                 ),
@@ -184,7 +186,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
                 '${files.length}/${FeedbackController.maxFiles}',
                 style: TextStyle(
                   color: colorScheme.inversePrimary.withValues(alpha: 0.6),
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 12,
                 ),
               ),
@@ -207,7 +209,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
               '${'feedbackUploading'.tr} ${(progress * 100).toInt()}%',
               style: TextStyle(
                 color: colorScheme.inversePrimary.withValues(alpha: 0.6),
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 11,
               ),
             ),
@@ -255,7 +257,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
                 label.tr,
                 style: TextStyle(
                   color: colorScheme.inversePrimary,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 12,
                 ),
               ),
@@ -338,7 +340,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
       hintText: hint,
       hintStyle: TextStyle(
         color: colorScheme.inversePrimary.withValues(alpha: 0.5),
-        fontFamily: 'cairo',
+        fontFamily: AppFonts.current,
         fontSize: 15,
       ),
       icon: icon,
@@ -369,7 +371,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       style: TextStyle(
         color: colorScheme.inversePrimary,
-        fontFamily: 'cairo',
+        fontFamily: AppFonts.current,
         fontSize: 15,
       ),
       decoration: _fieldDecoration(context, hint: 'feedbackMessageHint'.tr),
@@ -384,7 +386,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       style: TextStyle(
         color: colorScheme.inversePrimary,
-        fontFamily: 'cairo',
+        fontFamily: AppFonts.current,
         fontSize: 15,
       ),
       decoration: _fieldDecoration(

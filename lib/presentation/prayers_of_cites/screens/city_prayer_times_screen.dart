@@ -27,7 +27,7 @@ class CityPrayerTimesScreen extends StatelessWidget {
             child: Text(
               'noData'.trParams({'x': 'citiesPrayerTimesTitle'.tr}),
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 color: context.theme.colorScheme.inversePrimary,
               ),
               textAlign: TextAlign.center,
@@ -60,7 +60,7 @@ class CityPrayerTimesScreen extends StatelessWidget {
                           displayCity,
                           style: TextStyle(
                             height: 1.3,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontSize: 26.sp,
                             fontWeight: FontWeight.bold,
                             color: context.theme.colorScheme.inversePrimary,
@@ -71,7 +71,7 @@ class CityPrayerTimesScreen extends StatelessWidget {
                           ' - $displayCountry',
                           style: TextStyle(
                             height: 1.3,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontSize: 22.sp,
                             color: context.theme.colorScheme.inversePrimary
                                 .withValues(alpha: 0.7),
@@ -131,7 +131,7 @@ class CityPrayerTimesScreen extends StatelessWidget {
                   Text(
                     '${data.prayerList[data.currentIndex]['title']}'.tr,
                     style: TextStyle(
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: context.theme.colorScheme.inversePrimary
@@ -142,7 +142,7 @@ class CityPrayerTimesScreen extends StatelessWidget {
                   Text(
                     data.prayerList[data.currentIndex]['time'],
                     style: TextStyle(
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: context.theme.colorScheme.inversePrimary
@@ -220,7 +220,7 @@ class CityPrayerTimesScreen extends StatelessWidget {
                   'timeLeft:'.tr,
                   style: TextStyle(
                     height: 1.3,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: context.theme.colorScheme.inversePrimary

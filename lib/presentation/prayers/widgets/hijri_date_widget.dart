@@ -33,10 +33,10 @@ class HijriDateWidget extends StatelessWidget {
                 Text(
                   hijri.hDay
                       .toString()
-                      .convertNumbers(Get.locale!.languageCode),
+                      .convertNumbersToCurrentLang(),
                   style: TextStyle(
                     fontSize: 24,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontWeight: FontWeight.w700,
                     color:
                         fontColor ?? context.theme.colorScheme.inversePrimary,
@@ -47,7 +47,7 @@ class HijriDateWidget extends StatelessWidget {
                   weekDaysFullName[hijri.weekDay() - 1].tr,
                   style: TextStyle(
                     fontSize: 18,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontWeight: FontWeight.w700,
                     color:
                         fontColor ?? context.theme.colorScheme.inversePrimary,

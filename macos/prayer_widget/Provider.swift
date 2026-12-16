@@ -14,6 +14,13 @@ private struct PrayerWidgetSharedStore {
     let userDefaults: UserDefaults?
     let filePayload: [String: Any]
 
+    /// كل قراءة للمخزن تسبق تنسيق الأرقام، فيُضبط منها خيار الأرقام الإنجليزية.
+    init(userDefaults: UserDefaults?, filePayload: [String: Any]) {
+        self.userDefaults = userDefaults
+        self.filePayload = filePayload
+        widgetUseEnglishNumbers = string(forKey: "useEnglishNumbers") == "true"
+    }
+
     func string(forKey key: String) -> String? {
         if let v = filePayload[key] as? String, !v.isEmpty { return v }
         if let v = userDefaults?.string(forKey: key), !v.isEmpty { return v }

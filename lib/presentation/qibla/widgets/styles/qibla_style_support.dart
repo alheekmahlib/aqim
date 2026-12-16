@@ -21,7 +21,7 @@ TextStyle _qiblaTextStyle(
   FontWeight weight = FontWeight.w700,
   double alpha = 1,
 }) => TextStyle(
-  fontFamily: 'cairo',
+  fontFamily: AppFonts.current,
   fontSize: size,
   height: 1.2,
   fontWeight: weight,

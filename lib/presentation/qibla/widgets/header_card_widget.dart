@@ -54,7 +54,7 @@ class HeaderCardWidget extends StatelessWidget {
                                   : 'compass'.tr,
                               style: TextStyle(
                                 color: context.theme.canvasColor,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontWeight: FontWeight.bold,
                                 height: 1.7,
                                 fontSize: 16,
@@ -95,7 +95,7 @@ class HeaderCardWidget extends StatelessWidget {
                                 child: Text(
                                   '${'qiblaDirection'.tr} : ',
                                   style: TextStyle(
-                                    fontFamily: 'cairo',
+                                    fontFamily: AppFonts.current,
                                     fontSize: 20,
                                     height: 1.7,
                                     fontWeight: FontWeight.w800,
@@ -120,7 +120,7 @@ class HeaderCardWidget extends StatelessWidget {
                                         .toStringAsFixed(1),
                                   ),
                                   style: TextStyle(
-                                    fontFamily: 'cairo',
+                                    fontFamily: AppFonts.current,
                                     fontSize: 40,
                                     height: 1.7,
                                     fontWeight: FontWeight.w800,

@@ -34,7 +34,7 @@ class PrayersOfCites extends StatelessWidget {
                                 Text(
                                   'cites'.tr,
                                   style: TextStyle(
-                                    fontFamily: 'cairo',
+                                    fontFamily: AppFonts.current,
                                     fontSize: 34,
                                     fontWeight: FontWeight.bold,
                                     color: context
@@ -76,7 +76,7 @@ class PrayersOfCites extends StatelessWidget {
                                         Text(
                                           'citiesPrayerTimesSearchHint'.tr,
                                           style: TextStyle(
-                                            fontFamily: 'cairo',
+                                            fontFamily: AppFonts.current,
                                             fontSize: 14,
                                             color: context
                                                 .theme
@@ -148,7 +148,7 @@ class PrayersOfCites extends StatelessWidget {
                                   Text(
                                     'citiesPrayerTimesTitle'.tr,
                                     style: TextStyle(
-                                      fontFamily: 'cairo',
+                                      fontFamily: AppFonts.current,
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
                                       color: context
@@ -191,7 +191,7 @@ class PrayersOfCites extends StatelessWidget {
                                         Text(
                                           'citiesPrayerTimesSearchHint'.tr,
                                           style: TextStyle(
-                                            fontFamily: 'cairo',
+                                            fontFamily: AppFonts.current,
                                             fontSize: 14,
                                             color: context
                                                 .theme
@@ -304,7 +304,7 @@ class _SearchBar extends StatelessWidget {
             ),
           ),
           style: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontSize: 14,
             color: context.theme.colorScheme.inversePrimary,
           ),
@@ -393,7 +393,7 @@ class _CityCard extends StatelessWidget {
                               displayCity,
                               style: TextStyle(
                                 height: 1.3,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                                 color: context.theme.colorScheme.inversePrimary,
@@ -409,7 +409,7 @@ class _CityCard extends StatelessWidget {
                               displayCountry,
                               style: TextStyle(
                                 height: 1.3,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontSize: 14,
                                 color: context.theme.colorScheme.inversePrimary
                                     .withValues(alpha: 0.7),
@@ -441,7 +441,7 @@ class _CityCard extends StatelessWidget {
                       '--',
                       style: TextStyle(
                         height: 1.3,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: context.theme.colorScheme.inversePrimary
@@ -467,7 +467,7 @@ class _CityCard extends StatelessWidget {
                         '${data.prayerList[data.currentIndex]['title']}'.tr,
                         style: TextStyle(
                           height: 1.3,
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: context.theme.colorScheme.inversePrimary
@@ -479,7 +479,7 @@ class _CityCard extends StatelessWidget {
                         data.prayerList[data.currentIndex]['time'],
                         style: TextStyle(
                           height: 1.3,
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: context.theme.colorScheme.inversePrimary,

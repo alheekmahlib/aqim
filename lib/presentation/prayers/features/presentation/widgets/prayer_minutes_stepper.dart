@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../../../../../core/utils/constants/extensions/convert_number_extension.dart';
 import '../../../../../../core/widgets/custom_button.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class PrayerMinutesStepper extends StatelessWidget {
   const PrayerMinutesStepper({
     super.key,
@@ -32,7 +34,7 @@ class PrayerMinutesStepper extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontSize: 15,
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.inversePrimary,

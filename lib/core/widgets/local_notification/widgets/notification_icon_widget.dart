@@ -8,6 +8,8 @@ import '/core/widgets/local_notification/controller/local_notifications_controll
 import '../../../utils/constants/svg_constants.dart';
 import '../../reactive_number_text.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class NotificationIconWidget extends StatelessWidget {
   final double iconHeight;
   final Color? iconColor;
@@ -38,7 +40,7 @@ class NotificationIconWidget extends StatelessWidget {
                   .toString()
                   .convertNumbersToCurrentLang(),
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
                 height: 1.3,

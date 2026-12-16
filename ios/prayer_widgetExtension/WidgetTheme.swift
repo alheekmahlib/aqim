@@ -136,9 +136,10 @@ enum WidgetText {
 // MARK: - تنسيق الوقت
 
 /// لغة العرض مع فرض الأرقام العربية حيث يحوّلها `convertNumbers`، فيتطابق العدّاد
-/// الحيّ (Text(.timer)) مع الأوقات المكتوبة.
+/// الحيّ (Text(.timer)) مع الأوقات المكتوبة؛ واللاتينية إن اختارها المستخدم.
 func widgetLocale(_ lang: String) -> Locale {
-    ["ar", "ur", "fa"].contains(lang) ? Locale(identifier: "\(lang)@numbers=arab") : Locale(identifier: lang)
+    if widgetUsesLatinDigits(lang) { return Locale(identifier: "\(lang)@numbers=latn") }
+    return ["ar", "ur", "fa"].contains(lang) ? Locale(identifier: "\(lang)@numbers=arab") : Locale(identifier: lang)
 }
 
 /// «٢:٥٥ م» بلا صفر بادئ، وبأرقام اللغة.

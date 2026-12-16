@@ -1628,5 +1628,12 @@
   "widgetRamadanDayFormat": "{n}ی ڕەمەزان",
   "widgetRamadanNightFormat": "شەوی {n}ی ڕەمەزان",
   "widgetRamadanMode": "دۆخی ڕەمەزان",
-  "widgetHijriAdjustHint": "بۆ ئەپ و ویجێتەکان. ڕێکی بخە ئەگەر مانگەکە لە وڵاتەکەت ڕۆژێکی تر دەستی پێکرد."
+  "widgetHijriAdjustHint": "بۆ ئەپ و ویجێتەکان. ڕێکی بخە ئەگەر مانگەکە لە وڵاتەکەت ڕۆژێکی تر دەستی پێکرد.",
+  "useEnglishNumbers": "بەکارهێنانی ژمارەکانی ئینگلیزی",
+  "fontFamilyTitle": "فۆنت هەڵبژێرە",
+  "cairoFont": "کایرۆ",
+  "playpenFont": "پلایپن",
+  "naskhFont": "نسخ",
+  "kufiFont": "کوفی",
+  "thmanyahFont": "ثمانیە"
 }

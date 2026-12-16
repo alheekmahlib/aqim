@@ -26,6 +26,14 @@ class PrayersWidgetConfig {
   Future<void> updatePrayersDate() async {
     try {
       await _ensureAppGroupId();
+      // تقرؤه دوال تحويل الأرقام الأصلية في ودجات iOS وأندرويد؛ وmacOS
+      // يستلمه ضمن حمولة MacOSWidgetService.
+      if (!Platform.isMacOS) {
+        await HomeWidget.saveWidgetData<String>(
+          'useEnglishNumbers',
+          '$useEnglishNumbersForArabic',
+        );
+      }
       // ودجت التاريخ الهجري لا تحتاج مواقيت الصلاة، فتُزامَن أولاً.
       await HijriWidgetService.sync();
       await PrayerLogWidgetService.sync();

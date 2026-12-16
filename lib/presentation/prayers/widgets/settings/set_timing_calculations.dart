@@ -15,7 +15,7 @@ class SetTimingCalculations extends StatelessWidget {
             'setTimingCalculations'.tr,
             style: TextStyle(
               color: context.theme.colorScheme.inversePrimary,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -41,7 +41,7 @@ class SetTimingCalculations extends StatelessWidget {
               color: context.theme.colorScheme.inversePrimary.withValues(
                 alpha: .7,
               ),
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -63,7 +63,7 @@ class SetTimingCalculations extends StatelessWidget {
             child: Text(
               'madhabNote'.tr,
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: context.theme.colorScheme.inversePrimary.withValues(
@@ -121,7 +121,7 @@ class _PrayerCalculationChoice extends StatelessWidget {
         title: Text(
           title.tr,
           style: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontWeight: FontWeight.bold,
             color: context.theme.colorScheme.inversePrimary,
           ),

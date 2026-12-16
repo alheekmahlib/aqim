@@ -38,7 +38,7 @@ class PrayerDetails extends StatelessWidget {
                       prayerSummary ??
                           '${adhanCtrl.prayerNameList[index]['title']}'.tr,
                       style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: context.theme.colorScheme.inversePrimary
@@ -53,7 +53,7 @@ class PrayerDetails extends StatelessWidget {
                           '${adhanCtrl.prayerNameList[index]['time']}'
                               .convertNumbersToCurrentLang(),
                           style: TextStyle(
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: context.theme.colorScheme.inversePrimary
@@ -69,7 +69,7 @@ class PrayerDetails extends StatelessWidget {
                             text:
                                 '${'iqama'.tr} ${adhanCtrl.prayerNameList[index]['iqamaTime'] ?? ''}',
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 12,
                               height: 1.2,
                               color: context.theme.colorScheme.inversePrimary
@@ -163,7 +163,7 @@ class PrayerDetails extends StatelessWidget {
                       child: Text(
                         'fromQuran:'.tr,
                         style: TextStyle(
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: context.theme.colorScheme.inversePrimary
@@ -225,7 +225,7 @@ class PrayerDetails extends StatelessWidget {
                       child: Text(
                         'fromSunnah:'.tr,
                         style: TextStyle(
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: context.theme.colorScheme.inversePrimary

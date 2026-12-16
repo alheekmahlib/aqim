@@ -46,7 +46,7 @@ class _ClassicShareCard extends StatelessWidget {
                               data.nextPrayerLabel,
                               style: TextStyle(
                                 fontSize: 14,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white.withValues(alpha: .9),
                                 height: 1.0,
@@ -57,9 +57,9 @@ class _ClassicShareCard extends StatelessWidget {
                               data.prayerName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
                                 height: 1.1,
@@ -70,9 +70,9 @@ class _ClassicShareCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           data.prayerTime,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
                             height: 1.1,
@@ -87,7 +87,7 @@ class _ClassicShareCard extends StatelessWidget {
                         '${data.timeLeftTitle} ${data.timeLeftValue}',
                         style: TextStyle(
                           fontSize: 14,
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           color: Colors.white.withValues(alpha: .8),
                           fontWeight: FontWeight.w600,
                         ),
@@ -101,9 +101,9 @@ class _ClassicShareCard extends StatelessWidget {
                             data.hijriDate,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
                               height: 1.1,
@@ -124,7 +124,7 @@ class _ClassicShareCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 16,
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               color: Colors.white.withValues(alpha: .9),
                               fontWeight: FontWeight.w500,
                               height: 1.1,
@@ -146,7 +146,7 @@ class _ClassicShareCard extends StatelessWidget {
             data.appName,
             style: TextStyle(
               fontSize: 12,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               color: Colors.white.withValues(alpha: .7),
               fontWeight: FontWeight.w700,
             ),

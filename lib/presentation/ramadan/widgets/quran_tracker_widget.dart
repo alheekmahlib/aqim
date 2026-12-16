@@ -25,7 +25,7 @@ class QuranTrackerWidget extends StatelessWidget {
               'quranSection'.tr,
               style: TextStyle(
                 fontSize: 16,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontWeight: FontWeight.bold,
                 color: context.theme.canvasColor,
                 height: 1.4,
@@ -70,7 +70,7 @@ class QuranTrackerWidget extends StatelessWidget {
                       style: TextStyle(
                         height: 1.4,
                         fontSize: 26,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontWeight: FontWeight.bold,
                         color: context.theme.colorScheme.surface,
                       ),
@@ -80,7 +80,7 @@ class QuranTrackerWidget extends StatelessWidget {
                       style: TextStyle(
                         height: 1.4,
                         fontSize: 14,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontWeight: FontWeight.bold,
                         color: context.theme.colorScheme.surface,
                       ),
@@ -128,7 +128,7 @@ class QuranTrackerWidget extends StatelessWidget {
                               .convertNumbersToCurrentLang(),
                           style: TextStyle(
                             fontSize: 14,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontWeight: FontWeight.bold,
                             color: context.theme.colorScheme.surface,
                           ),
@@ -150,7 +150,7 @@ class QuranTrackerWidget extends StatelessWidget {
                               style: TextStyle(
                                 height: 1.4,
                                 fontSize: 14,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 color: context.theme.canvasColor,
                               ),
                             ),

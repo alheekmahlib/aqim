@@ -1628,5 +1628,12 @@
   "widgetRamadanDayFormat": "{n} de Ramadán",
   "widgetRamadanNightFormat": "Noche del {n} de Ramadán",
   "widgetRamadanMode": "Modo Ramadán",
-  "widgetHijriAdjustHint": "Se aplica a la app y a los widgets. Ajústalo si el mes empezó otro día en tu país."
+  "widgetHijriAdjustHint": "Se aplica a la app y a los widgets. Ajústalo si el mes empezó otro día en tu país.",
+  "useEnglishNumbers": "Usar números en inglés",
+  "fontFamilyTitle": "Elegir fuente",
+  "cairoFont": "Cairo",
+  "playpenFont": "Playpen",
+  "naskhFont": "Naskh",
+  "kufiFont": "Cúfico",
+  "thmanyahFont": "Thmanyah"
 }

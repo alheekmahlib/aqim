@@ -1628,5 +1628,12 @@
   "widgetRamadanDayFormat": "রমজান {n}",
   "widgetRamadanNightFormat": "রমজান {n}-এর রাত",
   "widgetRamadanMode": "রমজান মোড",
-  "widgetHijriAdjustHint": "অ্যাপ ও উইজেটে প্রযোজ্য। আপনার দেশে মাস ভিন্ন দিনে শুরু হলে সমন্বয় করুন।"
+  "widgetHijriAdjustHint": "অ্যাপ ও উইজেটে প্রযোজ্য। আপনার দেশে মাস ভিন্ন দিনে শুরু হলে সমন্বয় করুন।",
+  "useEnglishNumbers": "ইংরেজি সংখ্যা ব্যবহার করুন",
+  "fontFamilyTitle": "ফন্ট নির্বাচন করুন",
+  "cairoFont": "কায়রো",
+  "playpenFont": "প্লেপেন",
+  "naskhFont": "নাসখ",
+  "kufiFont": "কুফি",
+  "thmanyahFont": "থামানিয়া"
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 extension CustomMobileNoteSnackBarExtension on BuildContext {
   void customMobileNoteSnackBar(String text) {
     BotToast.showCustomNotification(
@@ -50,9 +52,9 @@ extension CustomMobileNoteSnackBarExtension on BuildContext {
                           width: 300,
                           child: Text(
                             text,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: Colors.white,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontStyle: FontStyle.italic,
                                 fontSize: 16),
                             textAlign: TextAlign.center,

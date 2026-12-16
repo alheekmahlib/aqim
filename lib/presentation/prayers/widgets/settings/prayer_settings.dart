@@ -129,7 +129,7 @@ class PrayerSettings extends StatelessWidget {
                 'iosBackgroundRefreshHint'.tr,
                 style: TextStyle(
                   fontSize: 14,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   color: context.theme.colorScheme.inversePrimary.withValues(
                     alpha: .7,
                   ),
@@ -218,7 +218,7 @@ class PrayerSettings extends StatelessWidget {
 /// الثيمات كلها.
 TextStyle _explanatoryStyle(BuildContext context) => TextStyle(
   fontSize: 14,
-  fontFamily: 'cairo',
+  fontFamily: AppFonts.current,
   color: context.theme.colorScheme.inversePrimary.withValues(alpha: .7),
 );
 
@@ -264,7 +264,7 @@ class _PrayerSettingsEntry extends StatelessWidget {
                   title.tr,
                   style: TextStyle(
                     fontSize: 16,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontWeight: FontWeight.bold,
                     color: context.theme.colorScheme.inversePrimary,
                   ),
@@ -273,7 +273,7 @@ class _PrayerSettingsEntry extends StatelessWidget {
                   description.tr,
                   style: TextStyle(
                     fontSize: 14,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: context.theme.colorScheme.inversePrimary.withValues(
                       alpha: .7,
                     ),

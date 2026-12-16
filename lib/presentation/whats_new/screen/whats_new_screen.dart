@@ -75,8 +75,8 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                             ),
                             child: Text(
                               'skip'.tr,
-                              style: const TextStyle(
-                                fontFamily: 'cairo',
+                              style: TextStyle(
+                                fontFamily: AppFonts.current,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),

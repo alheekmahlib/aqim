@@ -129,7 +129,7 @@ class AllCalculatingEventsWidget extends StatelessWidget {
                 'hijriNote'.tr,
                 style: TextStyle(
                   fontSize: 14.0,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   height: 1.7,
                   color: context.theme.colorScheme.inversePrimary
                       .withValues(alpha: .7),

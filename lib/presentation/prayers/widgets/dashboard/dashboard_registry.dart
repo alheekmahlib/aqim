@@ -361,7 +361,10 @@ class _DashboardWeekCalendarState extends State<DashboardWeekCalendar> {
             ),
             borderRadius: BorderRadius.circular(12),
             itemBorderColor: Colors.transparent,
-            translateNumbers: true,
+            // أرقام اللغة، إلا العربية إن اختار المستخدم الأرقام الإنجليزية.
+            translateNumbers:
+                !(Get.locale?.languageCode == 'ar' &&
+                    useEnglishNumbersForArabic),
             languageCode: Get.locale?.languageCode ?? 'ar',
             activeBackgroundColor: Theme.of(context).colorScheme.surface,
             activeTextColor: Colors.white,

@@ -54,7 +54,7 @@ class PickCalculationMethod extends StatelessWidget {
                               .withValues(alpha: .7),
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                         ),
                       ),
                       Icon(

@@ -194,7 +194,7 @@ class QiblaCompassWidget extends StatelessWidget {
                             Text(
                               '${direction.toStringAsFixed(1)}°',
                               style: TextStyle(
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: theme.inversePrimary.withValues(

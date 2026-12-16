@@ -34,7 +34,7 @@ class QadaCalendarWidget extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontWeight: FontWeight.bold,
                         height: 1.3,
                         color: day == 'Fri'
@@ -151,7 +151,7 @@ class QadaCalendarWidget extends StatelessWidget {
                   'tapToSelectMissedDays'.tr,
                   style: TextStyle(
                     fontSize: 14,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: context.theme.colorScheme.inversePrimary,
                   ),
                 ),
@@ -194,7 +194,7 @@ class QadaCalendarWidget extends StatelessWidget {
               'markAsFasted'.tr,
               style: TextStyle(
                 fontSize: 16,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontWeight: FontWeight.bold,
                 color: context.theme.colorScheme.inversePrimary,
               ),
@@ -205,7 +205,7 @@ class QadaCalendarWidget extends StatelessWidget {
           '${'markDayAsFastedConfirm'.tr} ${'$day'.convertNumbersToCurrentLang()}?',
           style: TextStyle(
             fontSize: 14,
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             color: context.theme.colorScheme.inversePrimary,
           ),
         ),
@@ -216,7 +216,7 @@ class QadaCalendarWidget extends StatelessWidget {
               'cancel'.tr,
               style: TextStyle(
                 fontSize: 12,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 color: context.theme.colorScheme.inversePrimary,
               ),
             ),
@@ -237,7 +237,7 @@ class QadaCalendarWidget extends StatelessWidget {
               'confirm'.tr,
               style: TextStyle(
                 fontSize: 12,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 color: context.theme.canvasColor,
               ),
             ),
@@ -278,7 +278,7 @@ class _LegendItem extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 14,
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             color: context.theme.colorScheme.inversePrimary.withValues(
               alpha: .6,
             ),
@@ -374,7 +374,7 @@ class _ModernDayCell extends StatelessWidget {
                 style: TextStyle(
                   color: textColor,
                   fontSize: 18,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   height: 1.4,
                   fontWeight: isMissed || isFasted
                       ? FontWeight.bold

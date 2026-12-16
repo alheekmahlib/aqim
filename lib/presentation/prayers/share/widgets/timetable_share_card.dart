@@ -28,9 +28,9 @@ class _TimetableShareCard extends StatelessWidget {
                   children: [
                     Text(
                       data.prayerTimesTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 19,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
                         height: 1.1,
@@ -41,7 +41,7 @@ class _TimetableShareCard extends StatelessWidget {
                       '${data.weekday} • ${data.hijriDate}',
                       style: TextStyle(
                         fontSize: 12,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         color: Colors.white.withValues(alpha: .7),
                         fontWeight: FontWeight.w500,
                       ),
@@ -94,7 +94,7 @@ class _TimetableShareCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         color: Colors.white.withValues(alpha: .9),
                         fontWeight: FontWeight.w600,
                       ),
@@ -105,7 +105,7 @@ class _TimetableShareCard extends StatelessWidget {
                     '${data.timeLeftTitle} ${data.timeLeftValue}',
                     style: TextStyle(
                       fontSize: 12,
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       color: Colors.white.withValues(alpha: .75),
                       fontWeight: FontWeight.w600,
                     ),
@@ -122,7 +122,7 @@ class _TimetableShareCard extends StatelessWidget {
                   data.appName,
                   style: TextStyle(
                     fontSize: 12,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: Colors.white.withValues(alpha: .7),
                     fontWeight: FontWeight.w700,
                   ),
@@ -164,7 +164,7 @@ class _PrayerSlotTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 12,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontWeight: FontWeight.w600,
               height: 1.3,
               color: active
@@ -179,7 +179,7 @@ class _PrayerSlotTile extends StatelessWidget {
               slot.time,
               style: TextStyle(
                 fontSize: 15,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontWeight: FontWeight.w800,
                 height: 1.3,
                 color: active ? _Palette.ink : Colors.white,

@@ -110,7 +110,7 @@ class RamadanNotificationsSettings extends StatelessWidget {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                   color: context.theme.colorScheme.inversePrimary,
@@ -161,7 +161,7 @@ class RamadanNotificationsSettings extends StatelessWidget {
                           '$minutes ${'minutes'.tr}'
                               .convertNumbersToCurrentLang(),
                           style: TextStyle(
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontSize: 14,
                             fontWeight: isSelected
                                 ? FontWeight.bold
@@ -192,7 +192,7 @@ class RamadanNotificationsSettings extends StatelessWidget {
             child: Text(
               'cancel'.tr,
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: context.theme.colorScheme.inversePrimary.withValues(
@@ -270,7 +270,7 @@ class _ModernNotificationTile extends StatelessWidget {
                   style: TextStyle(
                     height: 1.4,
                     fontSize: 16,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontWeight: FontWeight.bold,
                     color: value ? color : color.withValues(alpha: .8),
                   ),
@@ -281,7 +281,7 @@ class _ModernNotificationTile extends StatelessWidget {
                   style: TextStyle(
                     height: 1.4,
                     fontSize: 12,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: context.theme.colorScheme.inversePrimary.withValues(
                       alpha: .7,
                     ),

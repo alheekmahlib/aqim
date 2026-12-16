@@ -87,7 +87,7 @@ class QiblaScreen extends StatelessWidget {
                                               '${'qiblaDirectionForCity'.tr} ${Location.instance.city}',
                                               style: TextStyle(
                                                 fontSize: 16.0,
-                                                fontFamily: 'cairo',
+                                                fontFamily: AppFonts.current,
                                                 fontWeight: FontWeight.bold,
                                                 color: context.theme.colorScheme
                                                     .inversePrimary
@@ -102,7 +102,7 @@ class QiblaScreen extends StatelessWidget {
                                                       .value
                                                       .toStringAsFixed(1)),
                                                   style: TextStyle(
-                                                    fontFamily: 'cairo',
+                                                    fontFamily: AppFonts.current,
                                                     fontSize: 40,
                                                     height: 1.7,
                                                     fontWeight: FontWeight.w800,
@@ -119,7 +119,7 @@ class QiblaScreen extends StatelessWidget {
                                           'qiblaNoteForDesktop'.tr,
                                           style: TextStyle(
                                             fontSize: 14.0,
-                                            fontFamily: 'cairo',
+                                            fontFamily: AppFonts.current,
                                             fontWeight: FontWeight.bold,
                                             color: context.theme.colorScheme
                                                 .inversePrimary

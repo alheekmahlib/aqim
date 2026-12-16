@@ -4,6 +4,8 @@ import 'package:get/get_utils/get_utils.dart';
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '../utils/constants/svg_constants.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class CustomButton extends StatelessWidget {
   final String? svgPath;
   final VoidCallback onPressed;
@@ -91,7 +93,7 @@ class CustomButton extends StatelessWidget {
                                   color: titleColor ??
                                       context
                                           .theme.colorScheme.secondaryContainer,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                   height: 1.5,
                                   fontStyle: FontStyle.italic,
                                   fontWeight: FontWeight.bold,

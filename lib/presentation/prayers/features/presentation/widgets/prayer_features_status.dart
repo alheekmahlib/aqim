@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../../../../../core/widgets/container_button_widget.dart';
 import '../prayer_feature_settings_controller.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class PrayerFeaturesStatus extends StatelessWidget {
   const PrayerFeaturesStatus({super.key, required this.controller});
 
@@ -24,7 +26,7 @@ class PrayerFeaturesStatus extends StatelessWidget {
               child: Text(
                 state.errorKey!.tr,
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   color: Theme.of(context).colorScheme.inversePrimary,
                 ),
               ),

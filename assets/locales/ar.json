@@ -1845,5 +1845,12 @@
   "widgetRamadanDayFormat": "{n} رمضان",
   "widgetRamadanNightFormat": "ليلة {n} رمضان",
   "widgetRamadanMode": "نمط رمضان",
-  "widgetHijriAdjustHint": "يسري على التطبيق والودجات. اضبطه إن بدأ الشهر في بلدك بيوم مختلف."
+  "widgetHijriAdjustHint": "يسري على التطبيق والودجات. اضبطه إن بدأ الشهر في بلدك بيوم مختلف.",
+  "useEnglishNumbers": "استخدام الأرقام الإنجليزية",
+  "fontFamilyTitle": "اختر الخط",
+  "cairoFont": "كايرو",
+  "playpenFont": "بلابين",
+  "naskhFont": "النسخ",
+  "kufiFont": "الكوفي",
+  "thmanyahFont": "ثمانية"
 }

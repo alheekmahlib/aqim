@@ -338,7 +338,7 @@ struct prayer_widgetExtensionEntryView : View {
                         .monospacedDigit()
                         .multilineTextAlignment(.center)
                         .frame(height: 20, alignment: .center)
-                        .environment(\.locale, Locale(identifier: entry.appLanguage))
+                        .environment(\.locale, widgetLocale(entry.appLanguage))
                 }
             }
             ProgressView(value: progress)
@@ -640,7 +640,7 @@ struct prayer_widgetExtensionEntryView : View {
                 .monospacedDigit()
                 .multilineTextAlignment(.center)
                 .frame(height: 30, alignment: .center)
-                .environment(\.locale, Locale(identifier: entry.appLanguage))
+                .environment(\.locale, widgetLocale(entry.appLanguage))
         }
     }
 }

@@ -14,6 +14,8 @@ import 'prayer_feature_toggle.dart';
 import 'prayer_features_status.dart';
 import 'prayer_timing_settings_sheet.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class PrayerFeaturesSection extends StatelessWidget {
   const PrayerFeaturesSection({
     super.key,
@@ -38,7 +40,7 @@ class PrayerFeaturesSection extends StatelessWidget {
                 child: Text(
                   'prayerFeaturesTitle'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.inversePrimary,
@@ -56,7 +58,7 @@ class PrayerFeaturesSection extends StatelessWidget {
                 child: Text(
                   'prayerFeaturesFocusHint'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: Theme.of(context).colorScheme.inversePrimary,
                   ),
                 ),

@@ -63,7 +63,7 @@ class CalculatingDateEventsWidget extends StatelessWidget {
                         daysRemaining == 0 ? '$name: ${'hasPassed'.tr}' : name,
                         style: TextStyle(
                           fontSize: 14.0,
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           height: 1.7,
                           color: context.theme.canvasColor,
                         ),
@@ -86,7 +86,7 @@ class CalculatingDateEventsWidget extends StatelessWidget {
                               ),
                               style: TextStyle(
                                 fontSize: 14.0,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 height: 1.7,
                                 color: context.theme.canvasColor,
                               ),

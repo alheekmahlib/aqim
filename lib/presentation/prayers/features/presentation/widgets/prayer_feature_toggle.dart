@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../../../../../core/widgets/custom_switch_widget.dart';
 import '../prayer_feature_settings_controller.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// Adds true disabled semantics without changing the shared legacy switch.
 class PrayerFeatureToggle extends StatelessWidget {
   const PrayerFeatureToggle({
@@ -40,7 +42,7 @@ class PrayerFeatureToggle extends StatelessWidget {
               child: Text(
                 titleKey.tr,
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.inversePrimary,

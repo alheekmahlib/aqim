@@ -40,7 +40,7 @@ class _StoryShareCard extends StatelessWidget {
                       data.weekday,
                       style: TextStyle(
                         fontSize: 14,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         color: Colors.white.withValues(alpha: .85),
                         fontWeight: FontWeight.w700,
                       ),
@@ -58,7 +58,7 @@ class _StoryShareCard extends StatelessWidget {
                           data.hijriDate,
                           style: TextStyle(
                             fontSize: 14,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             color: Colors.white.withValues(alpha: .85),
                             fontWeight: FontWeight.w700,
                           ),
@@ -70,9 +70,9 @@ class _StoryShareCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   data.prayerName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 30,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
                     height: 1.1,
@@ -83,7 +83,7 @@ class _StoryShareCard extends StatelessWidget {
                   data.nextPrayerLabel,
                   style: TextStyle(
                     fontSize: 14,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     color: Colors.white.withValues(alpha: .7),
                     fontWeight: FontWeight.w600,
                   ),
@@ -104,9 +104,9 @@ class _StoryShareCard extends StatelessWidget {
                             children: [
                               Text(
                                 data.prayerTime,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 42,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
                                   height: 1.05,
@@ -117,7 +117,7 @@ class _StoryShareCard extends StatelessWidget {
                                 '${data.timeLeftTitle} ${data.timeLeftValue}',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                   color: Colors.white.withValues(alpha: .8),
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -158,9 +158,9 @@ class _StoryShareCard extends StatelessWidget {
                           data.location,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -178,7 +178,7 @@ class _StoryShareCard extends StatelessWidget {
                       data.appName,
                       style: TextStyle(
                         fontSize: 13,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         color: Colors.white.withValues(alpha: .75),
                         fontWeight: FontWeight.w700,
                       ),

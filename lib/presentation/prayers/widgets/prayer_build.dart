@@ -340,7 +340,7 @@ Widget _buildPrayerContentCore(
           child: ReactiveNumberText(
             text: '${'iqama'.tr} $iqamaTime',
             style: TextStyle(
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 12,
               height: 1.2,
               color: Theme.of(
@@ -380,7 +380,7 @@ Widget _prayerNameBuild(
     child: Text(
       prayerTitle.tr,
       style: TextStyle(
-        fontFamily: 'cairo',
+        fontFamily: AppFonts.current,
         fontSize: currentPrayerIndex == index ? 18.sp : 16,
         fontWeight: FontWeight.bold,
         height: 1.4,
@@ -401,7 +401,7 @@ Widget _prayerTimeBuild(
     child: ReactiveNumberText(
       text: prayerTime.toString(),
       style: TextStyle(
-        fontFamily: 'cairo',
+        fontFamily: AppFonts.current,
         fontSize: currentPrayerIndex == index ? 22 : 19,
         fontWeight: FontWeight.bold,
         height: 1.4,

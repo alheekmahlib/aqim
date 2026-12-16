@@ -14,6 +14,8 @@ import '../../../controllers/huawei_map_controller.dart';
 import '../../splash.dart';
 import 'huawei_map_widget.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class ActiveLocationWidget extends StatelessWidget {
   ActiveLocationWidget({super.key});
 
@@ -59,7 +61,7 @@ class ActiveLocationWidget extends StatelessWidget {
                 child: Text(
                   'locationNote'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 12.sp.clamp(12, 22),
                     height: 1.5,
                     fontWeight: FontWeight.w500,
@@ -113,7 +115,7 @@ class ActiveLocationWidget extends StatelessWidget {
                   child: Text(
                     'locationNote'.tr,
                     style: TextStyle(
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontSize: 8.sp.clamp(8, 18),
                       height: 1.5,
                       fontWeight: FontWeight.w500,

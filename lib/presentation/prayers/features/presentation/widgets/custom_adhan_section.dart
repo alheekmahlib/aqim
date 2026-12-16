@@ -6,6 +6,8 @@ import '../../../../../../core/widgets/container_button_widget.dart';
 import '../../domain/local_adhan_audio.dart';
 import '../custom_adhan_controller.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// قسم المؤذنين المخصصين في الإعدادات وورقة أصوات الأذان: يظهر عند تفعيل ميزة
 /// «استخدام مؤذن مخصص»، ويعرض الاستيراد والمعاينة والاختيار وإعادة
 /// التسمية والحذف بالنمط البصري نفسه.
@@ -24,7 +26,7 @@ class CustomAdhanSection extends StatelessWidget {
           child: Text(
             'customAdhanSectionTitle'.tr,
             style: TextStyle(
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.inversePrimary,
@@ -37,7 +39,7 @@ class CustomAdhanSection extends StatelessWidget {
             child: Text(
               controller.errorKey.value.tr,
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.error,
               ),
@@ -51,7 +53,7 @@ class CustomAdhanSection extends StatelessWidget {
             child: Text(
               'customAdhanEmpty'.tr,
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 12,
                 color: Theme.of(
                   context,
@@ -128,13 +130,13 @@ class _CustomAdhanTile extends StatelessWidget {
               ),
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
             ),
           ),
           subtitle: Text(
             _durationLabel,
             style: TextStyle(
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 11,
               color: context.theme.colorScheme.inversePrimary.withValues(
                 alpha: .6,
@@ -201,7 +203,7 @@ class _CustomAdhanTile extends StatelessWidget {
             children: [
               Text(
                 'customAdhanRename'.tr,
-                style: const TextStyle(fontFamily: 'cairo', fontSize: 16),
+                style: TextStyle(fontFamily: AppFonts.current, fontSize: 16),
               ),
               TextField(
                 controller: nameController,
@@ -243,7 +245,7 @@ class _CustomAdhanTile extends StatelessWidget {
             children: [
               Text(
                 'customAdhanDeleteConfirm'.trParams({'name': audio.name}),
-                style: const TextStyle(fontFamily: 'cairo', fontSize: 15),
+                style: TextStyle(fontFamily: AppFonts.current, fontSize: 15),
               ),
               const Gap(12),
               Row(

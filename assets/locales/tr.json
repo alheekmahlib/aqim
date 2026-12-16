@@ -1628,5 +1628,12 @@
   "widgetRamadanDayFormat": "{n} Ramazan",
   "widgetRamadanNightFormat": "Ramazan'ın {n}. gecesi",
   "widgetRamadanMode": "Ramazan modu",
-  "widgetHijriAdjustHint": "Uygulama ve widget'lar için geçerlidir. Ay ülkenizde farklı bir günde başladıysa ayarlayın."
+  "widgetHijriAdjustHint": "Uygulama ve widget'lar için geçerlidir. Ay ülkenizde farklı bir günde başladıysa ayarlayın.",
+  "useEnglishNumbers": "İngiliz rakamlarını kullan",
+  "fontFamilyTitle": "Yazı Tipi Seçin",
+  "cairoFont": "Cairo",
+  "playpenFont": "Playpen",
+  "naskhFont": "Naskh",
+  "kufiFont": "Kufi",
+  "thmanyahFont": "Thmanyah"
 }

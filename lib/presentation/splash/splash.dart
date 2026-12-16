@@ -22,6 +22,7 @@ import '../whats_new/whats_new.dart';
 import 'screen/widgets/active_location_widget.dart';
 import 'screen/widgets/active_notification_widget.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/splash_screen_controller.dart';
 part 'controller/splash_screen_state.dart';
 part 'extinsions/show_search_bottom_sheet.dart';

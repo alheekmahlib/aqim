@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 
 import '/core/utils/constants/extensions/extensions.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class AboutAppText extends StatelessWidget {
   const AboutAppText({super.key});
 
@@ -30,7 +32,7 @@ class AboutAppText extends StatelessWidget {
           child: Text(
             'aboutApp'.tr,
             style: TextStyle(
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: context.theme.colorScheme.inversePrimary
@@ -48,7 +50,7 @@ class AboutAppText extends StatelessWidget {
                 Text(
                   'about_app'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: context.theme.colorScheme.inversePrimary,
@@ -59,7 +61,7 @@ class AboutAppText extends StatelessWidget {
                 Text(
                   'about_app2'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: context.theme.colorScheme.inversePrimary,
@@ -74,7 +76,7 @@ class AboutAppText extends StatelessWidget {
                       ('about_app3').tr,
                       style: TextStyle(
                         fontSize: 14,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         // fontWeight: FontWeight.bold,
                         color: context.theme.hintColor,
                       ),

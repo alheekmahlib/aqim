@@ -10,6 +10,8 @@ import '/core/widgets/glass/glass_container.dart';
 import '../../../widgets/custom_button.dart';
 import '../svg_constants.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 extension BottomSheetExtension on void {
   /// Opens a sheet whose pages can be navigated without opening another route.
   Future<void> customFamilyBottomSheet({
@@ -131,7 +133,7 @@ extension BottomSheetExtension on void {
                     textTitle?.tr ?? '',
                     style: TextStyle(
                       color: Theme.of(Get.context!).colorScheme.inversePrimary,
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                       fontSize: 20,
                     ),
@@ -234,7 +236,7 @@ class _FamilySheetPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: theme.colorScheme.inversePrimary,
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                       fontSize: 20,
                     ),
