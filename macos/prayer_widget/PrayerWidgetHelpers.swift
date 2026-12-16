@@ -213,7 +213,32 @@ func getPreviousPrayer(currentTime: Date, prayerTimes: [(name: String, time: Str
     return nil
 }
 
+/// خيار «استخدام الأرقام الإنجليزية» في التطبيق (للعربية فقط)؛ يضبطه مخزن
+/// المزود المشترك عند قراءة البيانات.
+var widgetUseEnglishNumbers = false
+
+func widgetUsesLatinDigits(_ languageCode: String) -> Bool {
+    languageCode == "ar" && widgetUseEnglishNumbers
+}
+
+/// أرقام هندية أو فارسية ← لاتينية.
+func toLatinDigits(_ string: String) -> String {
+    String(String.UnicodeScalarView(string.unicodeScalars.map { scalar -> Unicode.Scalar in
+        switch scalar.value {
+        case 0x0660...0x0669: return Unicode.Scalar(scalar.value - 0x0660 + 0x30)!
+        case 0x06F0...0x06F9: return Unicode.Scalar(scalar.value - 0x06F0 + 0x30)!
+        default: return scalar
+        }
+    }))
+}
+
+/// لغة عدّادات الودجت (Text(.timer))، بأرقام لاتينية إن اختارها المستخدم.
+func widgetLocale(_ lang: String) -> Locale {
+    widgetUsesLatinDigits(lang) ? Locale(identifier: "\(lang)@numbers=latn") : Locale(identifier: lang)
+}
+
 func convertNumbers(_ string: String, languageCode: String) -> String {
+    if widgetUsesLatinDigits(languageCode) { return toLatinDigits(string) }
     guard languageCode == "ar" || languageCode == "ur" || languageCode == "fa" else {
         return string
     }

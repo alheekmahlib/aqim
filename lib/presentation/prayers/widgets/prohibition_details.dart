@@ -41,7 +41,7 @@ class ProhibitionWidget extends StatelessWidget {
           child: Text(
             '${prohibitionTimesList[index]['title']}'.tr,
             style: TextStyle(
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: context.theme.colorScheme.inversePrimary
@@ -59,7 +59,7 @@ class ProhibitionWidget extends StatelessWidget {
                 child: Text(
                   'fromSunnah:'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: context.theme.colorScheme.inversePrimary
@@ -80,7 +80,7 @@ class ProhibitionWidget extends StatelessWidget {
                 child: Text(
                   prohibitionTimesList[index]['hadith'],
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: context.theme.colorScheme.inversePrimary
@@ -98,7 +98,7 @@ class ProhibitionWidget extends StatelessWidget {
               Text(
                 prohibitionTimesList[index]['source'],
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 14,
                   color: context.theme.colorScheme.inversePrimary
                       .withValues(alpha: .7),

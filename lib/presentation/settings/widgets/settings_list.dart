@@ -14,9 +14,12 @@ import '../../../core/widgets/container_button_widget.dart';
 import '../../controllers/general/general_controller.dart';
 import '../../controllers/theme_controller.dart';
 import '../../home/home.dart';
+import 'font_family_picker.dart';
 import 'language_list.dart';
 import 'theme_change.dart';
 import 'widget_customize_sheet.dart';
+
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 
 class SettingsList extends StatelessWidget {
   SettingsList({super.key});
@@ -52,6 +55,8 @@ class SettingsList extends StatelessWidget {
           child: Column(
             children: [
               const LanguageList(),
+              const Gap(8),
+              FontFamilyPicker(),
               const Gap(8),
               ThemeChange(),
               const Gap(8),
@@ -144,7 +149,7 @@ class SettingsList extends StatelessWidget {
                     alpha: .6,
                   ),
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   height: 1.4,
                 ),
               ),

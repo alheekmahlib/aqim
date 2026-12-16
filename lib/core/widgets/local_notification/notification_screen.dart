@@ -10,6 +10,8 @@ import '../../../presentation/controllers/general/general_controller.dart';
 import '../../utils/constants/svg_constants.dart';
 import 'widgets/notification_icon_widget.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class NotificationsScreen extends StatelessWidget {
   NotificationsScreen({super.key});
   final notiCtrl = LocalNotificationsController.instance;
@@ -28,7 +30,7 @@ class NotificationsScreen extends StatelessWidget {
                     'noNotifications'.tr,
                     style: TextStyle(
                       color: context.theme.canvasColor,
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                       fontSize: 22,
                     ),
@@ -91,7 +93,7 @@ class NotificationsScreen extends StatelessWidget {
                                     noti.title,
                                     style: TextStyle(
                                       color: context.theme.canvasColor,
-                                      fontFamily: 'cairo',
+                                      fontFamily: AppFonts.current,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18,
                                     ),
@@ -111,7 +113,7 @@ class NotificationsScreen extends StatelessWidget {
                                 noti.title,
                                 style: TextStyle(
                                   color: context.theme.canvasColor,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                   fontWeight: FontWeight.bold,
                                   fontSize: GeneralController
                                       .instance.state.fontSizeArabic.value,
@@ -124,7 +126,7 @@ class NotificationsScreen extends StatelessWidget {
                                 noti.body,
                                 style: TextStyle(
                                   color: context.theme.canvasColor,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                   fontWeight: FontWeight.bold,
                                   fontSize: GeneralController
                                           .instance.state.fontSizeArabic.value -

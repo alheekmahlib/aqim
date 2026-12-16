@@ -34,7 +34,7 @@ class WhatsNewNoteRow extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: _fontSize,
                 fontWeight: FontWeight.w500,
                 height: _lineHeight,

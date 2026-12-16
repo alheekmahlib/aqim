@@ -22,7 +22,7 @@ class WhatsNewReleasePage extends StatelessWidget {
             'version': release.version.convertNumbersToCurrentLang(),
           }),
           style: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: colors.surface,
@@ -33,7 +33,7 @@ class WhatsNewReleasePage extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontSize: 30,
             fontWeight: FontWeight.w700,
             color: context.theme.canvasColor,

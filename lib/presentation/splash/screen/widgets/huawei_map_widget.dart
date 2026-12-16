@@ -9,6 +9,8 @@ import '/presentation/controllers/huawei_map_controller.dart';
 import '../../../../core/utils/constants/api_constants.dart';
 import '../../../controllers/theme_controller.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class HuaweiMapLocationWidget extends StatelessWidget {
   const HuaweiMapLocationWidget({super.key});
 
@@ -147,7 +149,7 @@ class HuaweiMapLocationWidget extends StatelessWidget {
                             Text(
                               'locationSetted'.tr,
                               style: TextStyle(
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                                 color: context.theme.colorScheme.primary,
@@ -160,7 +162,7 @@ class HuaweiMapLocationWidget extends StatelessWidget {
                           () => Text(
                             mapController.selectedAddress.value,
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 14,
                               color: context.theme.colorScheme.primary,
                             ),
@@ -193,7 +195,7 @@ class HuaweiMapLocationWidget extends StatelessWidget {
                           child: Text(
                             'tapOnMapToSelectLocation'.tr,
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 14,
                               color: context.theme.colorScheme.primary,
                             ),

@@ -24,7 +24,7 @@ class SettingPrayerTimes extends StatelessWidget {
               color: context.theme.colorScheme.inversePrimary.withValues(
                 alpha: .7,
               ),
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.bold,
               fontSize: 14,
@@ -55,7 +55,7 @@ class SettingPrayerTimes extends StatelessWidget {
                             style: TextStyle(
                               color: context.theme.colorScheme.inversePrimary
                                   .withValues(alpha: .7),
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontStyle: FontStyle.italic,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -80,7 +80,7 @@ class SettingPrayerTimes extends StatelessWidget {
                               '${adhanCtrl.prayerNameList[index]['time']!}'
                                   .convertNumbersToCurrentLang(),
                               style: TextStyle(
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: context.theme.colorScheme.inversePrimary
@@ -100,11 +100,9 @@ class SettingPrayerTimes extends StatelessWidget {
                                 ReactiveNumberText(
                                   text:
                                       '${adhanCtrl.state.adjustments.getAdjustmentByIndex(index)}'
-                                          .convertNumbers(
-                                            Get.locale!.languageCode,
-                                          ),
+                                          .convertNumbersToCurrentLang(),
                                   style: TextStyle(
-                                    fontFamily: 'cairo',
+                                    fontFamily: AppFonts.current,
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     color: context

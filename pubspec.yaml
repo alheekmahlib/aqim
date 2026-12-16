@@ -170,6 +170,43 @@ flutter:
         - asset: assets/fonts/Cairo-Medium.ttf
           weight: 500
         - asset: assets/fonts/Cairo-Regular.ttf
+
+    - family: playpen
+      fonts:
+        - asset: assets/fonts/Playpen_Sans_Arabic/PlaypenSansArabic-ExtraLight.ttf
+          weight: 100
+        - asset: assets/fonts/Playpen_Sans_Arabic/PlaypenSansArabic-Light.ttf
+          weight: 200
+        - asset: assets/fonts/Playpen_Sans_Arabic/PlaypenSansArabic-Regular.ttf
+          weight: 300
+        - asset: assets/fonts/Playpen_Sans_Arabic/PlaypenSansArabic-Medium.ttf
+          weight: 400
+        - asset: assets/fonts/Playpen_Sans_Arabic/PlaypenSansArabic-Bold.ttf
+          weight: 700
+
+    - family: naskh
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic-VariableFont_wght.ttf
+
+    - family: kufi
+      fonts:
+        - asset: assets/fonts/Kufam-Italic-VariableFont_wght.ttf
+          style: italic
+        - asset: assets/fonts/Kufam-VariableFont_wght.ttf
+          weight: 500
+        - asset: assets/fonts/Kufam-Regular.ttf
+          weight: 100
+
+    - family: thmanyah
+      fonts:
+        - asset: assets/fonts/Thmanyah_Sans/thmanyahsans-Light.otf
+          weight: 300
+        - asset: assets/fonts/Thmanyah_Sans/thmanyahsans-Regular.otf
+          weight: 400
+        - asset: assets/fonts/Thmanyah_Sans/thmanyahsans-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Thmanyah_Sans/thmanyahsans-Bold.otf
+          weight: 700
   # fonts:
   #   - family: Schyler
   #     fonts:

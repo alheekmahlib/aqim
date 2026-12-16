@@ -91,7 +91,7 @@ class QadaProgressWidget extends StatelessWidget {
                                   .convertNumbersToCurrentLang(),
                               style: TextStyle(
                                 fontSize: 18,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 height: 1.4,
                                 fontWeight: FontWeight.bold,
                                 color: context.theme.colorScheme.inverseSurface,
@@ -103,7 +103,7 @@ class QadaProgressWidget extends StatelessWidget {
                                 color: context.theme.colorScheme.inversePrimary,
                                 fontSize: 10,
                                 height: 1.4,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                               ),
                             ),
                           ],
@@ -195,7 +195,7 @@ class _ModernStatItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 12,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 color: context.theme.colorScheme.inversePrimary,
               ),
             ),
@@ -210,7 +210,7 @@ class _ModernStatItem extends StatelessWidget {
               '$value'.convertNumbersToCurrentLang(),
               style: TextStyle(
                 fontSize: 12,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontWeight: FontWeight.bold,
                 color: color,
                 height: 1.4,
@@ -249,7 +249,7 @@ class _EmptyQadaState extends StatelessWidget {
               Text(
                 'noMissedDays'.tr,
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: context.theme.colorScheme.inversePrimary,
@@ -258,7 +258,7 @@ class _EmptyQadaState extends StatelessWidget {
               Text(
                 'tapCalendarToAddMissedDays'.tr,
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 12,
                   color: context.theme.colorScheme.inversePrimary.withValues(
                     alpha: .8,

@@ -205,7 +205,7 @@ class AppDelegate: FlutterAppDelegate {
       "middleOfTheNightName", "lastThirdOfTheNightName",
       "hijriDay", "hijriDayName", "hijriMonth", "hijriYear",
       "currentPrayerName", "nextPrayerName", "currentPrayerTime", "nextPrayerTime",
-      "appLanguage",
+      "appLanguage", "useEnglishNumbers",
       // تشخيص
       "lastUpdated"
     ]

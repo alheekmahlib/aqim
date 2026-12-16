@@ -23,7 +23,7 @@ struct CustomProgressViewStyle: ProgressViewStyle {
                 .monospacedDigit()
                 .multilineTextAlignment(.center)
                 .frame(height: 30, alignment: .center)
-                .environment(\.locale, Locale(identifier: appLanguage))
+                .environment(\.locale, widgetLocale(appLanguage))
         }
     }
 

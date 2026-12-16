@@ -17,6 +17,7 @@ import '../../core/widgets/glass/glass_container.dart';
 import '../prayers/prayers.dart';
 import '../ramadan/events.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/teaching_prayer_controller.dart';
 part 'data/model/sunnahs_and_heresies_model.dart';
 part 'data/model/teaching_prayer_model.dart';

@@ -81,7 +81,7 @@ class ShareDesignChip extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: foreground,
                   height: 1.2,

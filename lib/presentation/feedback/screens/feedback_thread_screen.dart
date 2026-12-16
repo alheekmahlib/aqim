@@ -11,6 +11,8 @@ import '../controller/feedback_controller.dart';
 import '../data/models/feedback_thread.dart';
 import '../widgets/feedback_send_sheet.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// شاشة "تواصل معنا": قائمة بطاقات الملاحظات السابقة + زر لإرسال ملاحظة جديدة.
 ///
 /// كل اللوجيك في [FeedbackController] — هذه الشاشة مجرد واجهة.
@@ -35,7 +37,7 @@ class FeedbackThreadScreen extends StatelessWidget {
           'feedbackSendNote'.tr,
           style: TextStyle(
             color: colorScheme.primary,
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontWeight: FontWeight.bold,
             fontSize: 14,
           ),
@@ -51,7 +53,7 @@ class FeedbackThreadScreen extends StatelessWidget {
                 'email'.tr,
                 style: TextStyle(
                   color: colorScheme.inversePrimary,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
                 ),
@@ -150,7 +152,7 @@ class FeedbackThreadScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: colorScheme.inversePrimary.withValues(alpha: 0.7),
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontSize: 16,
               ),
             ),
@@ -207,9 +209,9 @@ class _FeedbackCard extends StatelessWidget {
                     ),
                     child: Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                       ),
@@ -234,7 +236,7 @@ class _FeedbackCard extends StatelessWidget {
                             color: colorScheme.inversePrimary.withValues(
                               alpha: 0.6,
                             ),
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontSize: 12,
                           ),
                         ),
@@ -249,7 +251,7 @@ class _FeedbackCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colorScheme.inversePrimary,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 15,
                 ),
               ),
@@ -258,7 +260,7 @@ class _FeedbackCard extends StatelessWidget {
                 _formatDate(f.createdAt),
                 style: TextStyle(
                   color: colorScheme.inversePrimary.withValues(alpha: 0.5),
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 11,
                 ),
               ),

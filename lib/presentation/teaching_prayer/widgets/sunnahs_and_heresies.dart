@@ -112,7 +112,7 @@ class _HadithCard extends StatelessWidget {
             style: TextStyle(
               color: context.theme.colorScheme.inversePrimary,
               fontSize: 8,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               height: 1.8,
             ),
           ),
@@ -126,7 +126,7 @@ class _HadithCard extends StatelessWidget {
               color: context.theme.colorScheme.inversePrimary
                   .withValues(alpha: .6),
               fontSize: 12,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
             ),
             textAlign: TextAlign.start,
           ),

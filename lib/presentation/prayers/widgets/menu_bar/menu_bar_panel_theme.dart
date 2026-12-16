@@ -1,8 +1,8 @@
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// خط اللوحة: ثيمات التطبيق لا تضبط خطًا عامًا، وكل ودجت فيها يكتب `'cairo'`
-/// صراحةً — فاللوحة تفعل مثلها. يُرسَل مع الثيم كي ترسم التلميحات به أيضًا.
+/// خط اللوحة الاحتياطي قبل وصول الثيم؛ بعده يُرسَل خط التطبيق المختار مع
+/// الثيم فترسم به النصوص والتلميحات.
 const kPanelFontFamily = 'cairo';
 
 /// ثيم لوحة شريط القوائم مختزلًا: يُستخرج من ثيم التطبيق في المحرك الرئيسي
@@ -55,7 +55,7 @@ class MenuBarPanelTheme {
       brightness: theme.brightness,
       isRtl: isRtl,
       isGlass: theme.extension<GlassTokens>() != null,
-      fontFamily: kPanelFontFamily,
+      fontFamily: theme.textTheme.bodyMedium?.fontFamily ?? kPanelFontFamily,
       colors: {for (final e in values.entries) e.key: e.value.toARGB32()},
     );
   }

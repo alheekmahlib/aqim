@@ -1628,5 +1628,12 @@
   "widgetRamadanDayFormat": "{n} رمضان",
   "widgetRamadanNightFormat": "{n} رمضان کی رات",
   "widgetRamadanMode": "رمضان موڈ",
-  "widgetHijriAdjustHint": "ایپ اور وجٹس پر لاگو ہوتا ہے۔ اگر آپ کے ملک میں مہینہ مختلف دن شروع ہوا ہو تو درست کریں۔"
+  "widgetHijriAdjustHint": "ایپ اور وجٹس پر لاگو ہوتا ہے۔ اگر آپ کے ملک میں مہینہ مختلف دن شروع ہوا ہو تو درست کریں۔",
+  "useEnglishNumbers": "انگریزی اعداد استعمال کریں",
+  "fontFamilyTitle": "فونٹ منتخب کریں",
+  "cairoFont": "کائرو",
+  "playpenFont": "پلے پین",
+  "naskhFont": "نسخ",
+  "kufiFont": "کوفی",
+  "thmanyahFont": "ثمانیہ"
 }

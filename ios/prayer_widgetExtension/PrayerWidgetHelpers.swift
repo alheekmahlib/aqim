@@ -240,8 +240,27 @@ func getPreviousPrayer(currentTime: Date, prayerTimes: [(name: String, time: Str
     return nil
 }
 
+/// خيار «استخدام الأرقام الإنجليزية» في التطبيق، ولا يخص إلا العربية.
+/// The app's "use English numbers" option; it only applies to Arabic.
+func widgetUsesLatinDigits(_ languageCode: String) -> Bool {
+    languageCode == "ar"
+        && UserDefaults(suiteName: widgetAppGroupId)?.string(forKey: "useEnglishNumbers") == "true"
+}
+
+/// أرقام هندية أو فارسية ← لاتينية.
+func toLatinDigits(_ string: String) -> String {
+    String(String.UnicodeScalarView(string.unicodeScalars.map { scalar -> Unicode.Scalar in
+        switch scalar.value {
+        case 0x0660...0x0669: return Unicode.Scalar(scalar.value - 0x0660 + 0x30)!
+        case 0x06F0...0x06F9: return Unicode.Scalar(scalar.value - 0x06F0 + 0x30)!
+        default: return scalar
+        }
+    }))
+}
+
 // دالة تحويل الأرقام حسب اللغة - Convert numbers based on language
 func convertNumbers(_ string: String, languageCode: String) -> String {
+    if widgetUsesLatinDigits(languageCode) { return toLatinDigits(string) }
     guard languageCode == "ar" || languageCode == "ur" || languageCode == "fa" else {
         return string
     }

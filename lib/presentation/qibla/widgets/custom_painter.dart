@@ -73,7 +73,7 @@ class _CompassDialPainter extends CustomPainter {
         text: TextSpan(
           text: directions[i],
           style: TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: textColor,

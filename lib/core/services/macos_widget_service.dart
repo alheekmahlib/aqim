@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../utils/constants/extensions/convert_number_extension.dart';
+
 /// خدمة دمج ويدجت macOS مع نظام أوقات الصلاة
 /// macOS Widget integration service with prayer times system
 class MacOSWidgetService {
@@ -88,6 +90,7 @@ class MacOSWidgetService {
 
         // لغة التطبيق لتوجيه الـ widget
         'appLanguage': appLanguage,
+        'useEnglishNumbers': '$useEnglishNumbersForArabic',
 
         // طابع زمني للتحديث - Update timestamp
         'lastUpdated': DateTime.now().toString(),

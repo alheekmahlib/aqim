@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import '../../../../core/widgets/container_button_widget.dart';
 import '../data/models/our_app_model.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// بطاقة غنية لتطبيق واحد: بانر + شعار + عنوان + وصف + وسوم + معرض صور + زر تنزيل.
 class AppCard extends StatelessWidget {
   final OurAppInfo app;
@@ -55,7 +57,7 @@ class AppCard extends StatelessWidget {
                             color: context.theme.colorScheme.inversePrimary,
                             fontSize: 14.sp,
                             height: 1.7,
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -73,7 +75,7 @@ class AppCard extends StatelessWidget {
                       ),
                       fontSize: 10.sp,
                       height: 1.7,
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -148,7 +150,7 @@ class AppCard extends StatelessWidget {
         style: TextStyle(
           fontSize: 10.sp,
           height: 1.7,
-          fontFamily: 'cairo',
+          fontFamily: AppFonts.current,
           fontWeight: FontWeight.bold,
           color: context.theme.colorScheme.surface,
         ),

@@ -5,6 +5,8 @@ import '/core/utils/constants/extensions/launch_alheekmah_url_extension.dart';
 import '/core/utils/constants/extensions/share_app_extension.dart';
 import '/core/utils/helpers/app_router.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class UserOptions extends StatelessWidget {
   const UserOptions({super.key});
 
@@ -40,7 +42,7 @@ class UserOptions extends StatelessWidget {
                     style: TextStyle(
                       color: context.theme.colorScheme.inversePrimary
                           .withValues(alpha: .6),
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -70,7 +72,7 @@ class UserOptions extends StatelessWidget {
                     style: TextStyle(
                       color: context.theme.colorScheme.inversePrimary
                           .withValues(alpha: .6),
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -99,7 +101,7 @@ class UserOptions extends StatelessWidget {
                     style: TextStyle(
                       color: context.theme.colorScheme.inversePrimary
                           .withValues(alpha: .6),
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),

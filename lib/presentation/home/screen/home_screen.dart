@@ -53,7 +53,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       title: 'settings'.tr,
                       titleStyle: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 12,
                         height: 1,
                         color: context.theme.hintColor,
@@ -88,7 +88,7 @@ class HomeScreen extends StatelessWidget {
                                 FloaticaTabDisplayMode.iconOnly,
                             labelPosition: FloaticaLabelPosition.bottom,
                             titleStyle: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 12,
                               height: 1,
                               color: context.theme.hintColor,

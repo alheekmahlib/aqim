@@ -27,7 +27,7 @@ class ActiveLocationOrPrayerWidget extends StatelessWidget {
                   style: TextStyle(
                     color: context.theme.colorScheme.inversePrimary,
                     fontSize: 16.0,
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                   ),
                 ),
                 const Gap(8.0),

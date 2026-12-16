@@ -124,7 +124,7 @@ class ShareController extends GetxController {
   // Hijri date text
   String get hijriDateText {
     final h = EventController.instance.hijriNow;
-    return '${'${h.hDay}'.convertNumbers(Get.locale!.languageCode)} ${h.getLongMonthName().tr} ${'${h.hYear}'.convertNumbers(Get.locale!.languageCode)}';
+    return '${'${h.hDay}'.convertNumbersToCurrentLang()} ${h.getLongMonthName().tr} ${'${h.hYear}'.convertNumbersToCurrentLang()}';
   }
 
   /// اسم اليوم الحالي مترجمًا.
@@ -175,7 +175,7 @@ class ShareController extends GetxController {
 
     String format(DateTime? time) {
       final text = DateFormatter.formatPrayerTime(time);
-      return text.isEmpty ? '--:--' : text.convertNumbers(lang);
+      return text.isEmpty ? '--:--' : text.convertNumbersToCurrentLang();
     }
 
     // الصلاة القادمة بالمعرّف (وليس بالاسم) حتى تُضاء بلاطة الفجر بعد العشاء.

@@ -28,6 +28,7 @@ import '../prayers/prayers.dart';
 import '../prayers/data/country_defaults/country_defaults_repository.dart';
 import '../splash/splash.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/prayers_of_cites_controller.dart';
 part 'data/local/saved_cities_storage.dart';
 part 'data/model/saved_city.dart';

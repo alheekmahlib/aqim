@@ -24,7 +24,7 @@ class ActivateAdhanButton extends StatelessWidget {
               style: TextStyle(
                   color: context.theme.colorScheme.inversePrimary
                       .withValues(alpha: .7),
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontStyle: FontStyle.italic,
                   fontWeight: FontWeight.bold,
                   fontSize: 14),
@@ -73,7 +73,7 @@ class ActivateAdhanButton extends StatelessWidget {
                           Text(
                             '${notificationOptions[i]['title']}'.tr,
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 15,
                               color: context.theme.colorScheme.inversePrimary,
                             ),

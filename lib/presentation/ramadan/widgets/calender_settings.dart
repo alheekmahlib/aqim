@@ -7,6 +7,8 @@ import '/core/utils/constants/extensions/extensions.dart';
 import '../../../../core/widgets/reactive_number_text.dart';
 import '../events.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class CalenderSettings extends StatelessWidget {
   const CalenderSettings({super.key});
 
@@ -35,7 +37,7 @@ class CalenderSettings extends StatelessWidget {
                 child: Text(
                   'editHijriDay'.tr,
                   style: TextStyle(
-                    fontFamily: 'cairo',
+                    fontFamily: AppFonts.current,
                     fontSize: 18,
                     color: context.theme.hintColor,
                   ),
@@ -54,7 +56,7 @@ class CalenderSettings extends StatelessWidget {
                         text: '${eventCtrl.adjustHijriDays.value}'
                             .convertNumbersToCurrentLang(),
                         style: TextStyle(
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: context.theme.colorScheme.inversePrimary

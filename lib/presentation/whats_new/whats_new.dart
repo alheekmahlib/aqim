@@ -17,6 +17,7 @@ import 'data/whats_new_release.dart';
 export 'data/whats_new_progress.dart';
 export 'data/whats_new_release.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/extensions/whats_new_getters.dart';
 part 'controller/whats_new_controller.dart';
 part 'controller/whats_new_state.dart';

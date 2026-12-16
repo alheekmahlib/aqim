@@ -11,6 +11,8 @@ import 'prayer_feature_toggle.dart';
 import 'prayer_features_status.dart';
 import 'prayer_minutes_stepper.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class PrayerTimingSettingsSheet extends StatelessWidget {
   const PrayerTimingSettingsSheet({
     super.key,
@@ -31,7 +33,7 @@ class PrayerTimingSettingsSheet extends StatelessWidget {
         builder: (controller) {
           final preference = controller.state.settings[feature];
           final style = TextStyle(
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             color: Theme.of(context).colorScheme.inversePrimary,
           );
           return Padding(

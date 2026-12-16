@@ -14,6 +14,7 @@ import '../ramadan/events.dart';
 import '../settings/screens/settings_screen.dart';
 import '../teaching_prayer/teaching.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/home_controller.dart';
 part 'data/nav_bar_data_enum.dart';
 part 'screen/home_screen.dart';

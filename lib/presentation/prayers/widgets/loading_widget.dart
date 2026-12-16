@@ -21,7 +21,7 @@ class LoadingWidget extends StatelessWidget {
             'downloadingPrayerData'.tr,
             style: TextStyle(
               fontSize: 16,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontWeight: FontWeight.w500,
               color: context.theme.colorScheme.inversePrimary,
             ),

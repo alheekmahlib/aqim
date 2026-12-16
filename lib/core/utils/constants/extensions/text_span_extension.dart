@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 // تحسينات لمعالجة النصوص العربية مع أكواد HTML والتشكيل
 // Arabic text processing improvements with HTML codes and diacritics
 //
@@ -157,33 +159,33 @@ extension TextSpanExtension on String {
           );
           break;
         case 'c2':
-          style = const TextStyle(
-            color: Color(0xff0066cc),
-            fontFamily: 'cairo',
+          style = TextStyle(
+            color: const Color(0xff0066cc),
+            fontFamily: AppFonts.current,
             fontSize: 18,
             fontWeight: FontWeight.w600,
           );
           break;
         case 'c5':
-          style = const TextStyle(
-            color: Color(0xff7A9E7E),
-            fontFamily: 'cairo',
+          style = TextStyle(
+            color: const Color(0xff7A9E7E),
+            fontFamily: AppFonts.current,
             fontSize: 18,
             fontStyle: FontStyle.italic,
           );
           break;
         case 'hamesh':
-          style = const TextStyle(
-            color: Color(0xff666666),
+          style = TextStyle(
+            color: const Color(0xff666666),
             fontSize: 18,
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
           );
           break;
         default:
           style = TextStyle(
             color: Get.context!.theme.colorScheme.inversePrimary,
             fontSize: 18,
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
           );
       }
 
@@ -253,7 +255,7 @@ extension TextSpanExtension on String {
               style: TextStyle(
                 color: Get.context!.theme.colorScheme.inversePrimary,
                 fontSize: 18,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
               )));
         }
 
@@ -268,14 +270,14 @@ extension TextSpanExtension on String {
           matchedTextStyle = const TextStyle(
               color: Color(0xff008000), fontSize: 18, fontFamily: 'uthmanic2');
         } else if (isSquareBracketMatch) {
-          matchedTextStyle = const TextStyle(
-              color: Color(0xff7A9E7E), fontSize: 18, fontFamily: 'cairo');
+          matchedTextStyle = TextStyle(
+              color: const Color(0xff7A9E7E), fontSize: 18, fontFamily: AppFonts.current);
         } else if (isDashMatch) {
-          matchedTextStyle = const TextStyle(
-              color: Color(0xff7A9E7E), fontSize: 18, fontFamily: 'cairo');
+          matchedTextStyle = TextStyle(
+              color: const Color(0xff7A9E7E), fontSize: 18, fontFamily: AppFonts.current);
         } else {
-          matchedTextStyle = const TextStyle(
-              color: Color(0xff7A9E7E), fontSize: 18, fontFamily: 'cairo');
+          matchedTextStyle = TextStyle(
+              color: const Color(0xff7A9E7E), fontSize: 18, fontFamily: AppFonts.current);
         }
 
         spans.add(TextSpan(
@@ -293,7 +295,7 @@ extension TextSpanExtension on String {
           style: TextStyle(
               color: Get.context!.theme.colorScheme.inversePrimary,
               fontSize: 18,
-              fontFamily: 'cairo')));
+              fontFamily: AppFonts.current)));
     }
 
     return spans;

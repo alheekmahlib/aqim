@@ -57,7 +57,7 @@ class RamadanScreen extends StatelessWidget {
           style: TextStyle(
             height: 1.4,
             fontSize: 16,
-            fontFamily: 'cairo',
+            fontFamily: AppFonts.current,
             fontWeight: FontWeight.bold,
             color: context.theme.colorScheme.inversePrimary.withValues(
               alpha: .6,

@@ -4,8 +4,11 @@ import 'package:get/get.dart';
 
 import '../../../core/services/languages/app_constants.dart';
 import '../../../core/services/languages/localization_controller.dart';
+import '../../../core/widgets/custom_switch_widget.dart';
 import '../../controllers/settings_controller.dart';
 import 'button_with_new_style.dart';
+
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 
 class LanguageList extends StatelessWidget {
   const LanguageList({super.key});
@@ -22,7 +25,7 @@ class LanguageList extends StatelessWidget {
               'langChange'.tr,
               style: TextStyle(
                 color: context.theme.colorScheme.inversePrimary,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
@@ -57,7 +60,7 @@ class LanguageList extends StatelessWidget {
                         color: context.theme.colorScheme.inversePrimary
                             .withValues(alpha: .6),
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         height: 1.7,
                       ),
                     );
@@ -103,6 +106,23 @@ class LanguageList extends StatelessWidget {
                 ],
               ),
             ),
+            // الأرقام الهندية افتراضية للعربية؛ الخيار لا يعني باقي اللغات.
+            if (Get.locale?.languageCode == 'ar') ...[
+              const Gap(8),
+              Obx(
+                () => CustomSwitchWidget<SettingsController>(
+                  controller: SettingsController.instance,
+                  title: 'useEnglishNumbers'.tr,
+                  value: SettingsController.instance.isUseEnglishNumbers.value,
+                  topPadding: 8.0,
+                  bottomPadding: 8.0,
+                  startPadding: 8.0,
+                  endPadding: 8.0,
+                  onChanged: (_) async =>
+                      await SettingsController.instance.toggleEnglishNumbers(),
+                ),
+              ),
+            ],
           ],
         ),
       ),

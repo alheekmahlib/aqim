@@ -10,6 +10,8 @@ import '../../../core/widgets/glass/glass_container.dart';
 import '../../home/home.dart';
 import '../widgets/settings_list.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -55,7 +57,7 @@ class SettingsScreen extends StatelessWidget {
                       fontSize: 18,
                       color: context.theme.canvasColor,
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'cairo',
+                      fontFamily: AppFonts.current,
                       height: 1.4,
                     ),
                     textAlign: TextAlign.center,

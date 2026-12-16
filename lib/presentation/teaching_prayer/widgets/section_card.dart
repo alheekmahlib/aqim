@@ -27,7 +27,7 @@ class _SectionCard extends StatelessWidget {
             style: TextStyle(
               color: context.theme.colorScheme.inversePrimary,
               fontWeight: FontWeight.bold,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontSize: 18,
             ),
           ),

@@ -113,7 +113,7 @@ class CountryPickerBottomSheet extends StatelessWidget {
                   ),
                 ),
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 14,
                   color: context.theme.colorScheme.inversePrimary,
                 ),
@@ -134,7 +134,7 @@ class CountryPickerBottomSheet extends StatelessWidget {
                     child: Text(
                       'noResults'.tr,
                       style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 14,
                         color: context.theme.colorScheme.inversePrimary
                             .withValues(alpha: 0.7),
@@ -176,7 +176,7 @@ class CountryPickerBottomSheet extends StatelessWidget {
                           title: Text(
                             countryDisplayName(entry),
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.w600,

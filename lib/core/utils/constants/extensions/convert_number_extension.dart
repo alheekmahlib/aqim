@@ -1,4 +1,33 @@
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../shared_preferences_constants.dart';
+
+/// خيار «استخدام الأرقام الإنجليزية» حين تكون لغة التطبيق العربية.
+/// Reads storage directly so background isolates (widgets, notifications)
+/// honour it too; GetStorage is initialised there before formatting.
+bool get useEnglishNumbersForArabic {
+  try {
+    return GetStorage().read<bool>(USE_ENGLISH_NUMBERS) ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
+const _easternDigits = '٠١٢٣٤٥٦٧٨٩';
+const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+
+/// أي أرقام هندية أو فارسية ← لاتينية.
+String _toLatinDigits(String input) {
+  final out = StringBuffer();
+  for (final rune in input.runes) {
+    final ch = String.fromCharCode(rune);
+    final i = _easternDigits.indexOf(ch);
+    final j = i == -1 ? _persianDigits.indexOf(ch) : -1;
+    out.write(i != -1 ? '$i' : (j != -1 ? '$j' : ch));
+  }
+  return out.toString();
+}
 
 extension ConvertNumberExtension on String {
   // دالة تحويل الأرقام العادية - Normal number conversion function
@@ -87,6 +116,9 @@ extension ConvertNumberExtension on String {
 
   // دالة مساعدة لتحويل الأرقام حسب اللغة - Helper function to convert numbers by language
   String _convertWithLang(String languageCode) {
+    if (languageCode == 'ar' && useEnglishNumbersForArabic) {
+      return _toLatinDigits(this);
+    }
     Map<String, Map<String, String>> numberSets = {
       'ar': {
         // Arabic - عربي

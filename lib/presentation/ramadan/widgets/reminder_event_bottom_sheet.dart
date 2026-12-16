@@ -65,7 +65,7 @@ class ReminderEventBottomSheet extends StatelessWidget {
               titleString,
               style: TextStyle(
                 color: context.theme.canvasColor,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontWeight: FontWeight.bold,
                 fontSize: 60,
                 height: 3,
@@ -95,7 +95,7 @@ class ReminderEventBottomSheet extends StatelessWidget {
             title.tr,
             style: TextStyle(
               color: context.theme.colorScheme.primary,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontWeight: FontWeight.bold,
               fontSize: 20,
               height: 1.7,

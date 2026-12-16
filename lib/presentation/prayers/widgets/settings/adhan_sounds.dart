@@ -137,7 +137,7 @@ class AdhanSounds extends StatelessWidget {
                                       .withValues(alpha: .7),
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                 ),
                                 textAlign: TextAlign.center,
                               ),

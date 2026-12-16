@@ -97,6 +97,7 @@ import 'features/presentation/widgets/custom_adhan_section.dart';
 import 'features/presentation/widgets/prayer_features_section.dart';
 import 'widgets/menu_bar/menu_bar_panel_theme.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/adhan/adhan_controller.dart';
 part 'controller/adhan/adhan_state.dart';
 part 'controller/adhan/extensions/adhan_getters.dart';

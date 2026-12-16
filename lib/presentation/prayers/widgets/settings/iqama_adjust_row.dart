@@ -29,7 +29,7 @@ class _IqamaAdjustRow extends StatelessWidget {
                     Text(
                       'iqama'.tr,
                       style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: context.theme.colorScheme.inversePrimary
@@ -41,7 +41,7 @@ class _IqamaAdjustRow extends StatelessWidget {
                       text:
                           '${adhanCtrl.prayerNameList[prayerIndex]['iqamaTime'] ?? ''}',
                       style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: context.theme.colorScheme.inversePrimary
@@ -60,7 +60,7 @@ class _IqamaAdjustRow extends StatelessWidget {
                           '${adhanCtrl.state.iqamaOffsets.getByIndex(prayerIndex)}'
                               .convertNumbersToCurrentLang(),
                       style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: context.theme.colorScheme.inversePrimary
@@ -71,7 +71,7 @@ class _IqamaAdjustRow extends StatelessWidget {
                     Text(
                       'minutes'.tr,
                       style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 10,
                         color: context.theme.colorScheme.inversePrimary
                             .withValues(alpha: .6),

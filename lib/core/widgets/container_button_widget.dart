@@ -8,6 +8,8 @@ import 'package:get/utils.dart';
 
 import '/core/utils/constants/extensions/svg_extensions.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class ContainerButtonWidget extends StatelessWidget {
   final String? svgPath;
   final String? title;
@@ -224,7 +226,7 @@ class ContainerButtonWidget extends StatelessWidget {
                                 fontSize: (fontSize ?? 16),
                                 color: titleColor ?? Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontFamily: 'cairo',
+                                fontFamily: AppFonts.current,
                                 height: 1.4,
                               ),
                               textAlign: TextAlign.center,

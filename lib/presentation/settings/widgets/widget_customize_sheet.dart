@@ -17,6 +17,8 @@ import '/presentation/prayers/prayers.dart';
 import '/presentation/ramadan/events.dart';
 import '../../controllers/theme_controller.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 /// صفحة «تخصيص الودجات»: محتوى كل مقاس (لنمط «مخصّص»)، والمظهر ولون التمييز لكل الودجات.
 class WidgetCustomizeSheet extends StatefulWidget {
   const WidgetCustomizeSheet({super.key});
@@ -189,7 +191,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
                 }).convertNumbersToCurrentLang(),
                 style: TextStyle(
                   fontSize: 13,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   color: context.theme.colorScheme.inversePrimary.withValues(
                     alpha: .7,
                   ),
@@ -241,7 +243,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
               label: Text(
                 'widgetResetLayout'.tr,
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   color: context.theme.colorScheme.inversePrimary,
                 ),
               ),
@@ -322,7 +324,7 @@ class _SectionTitle extends StatelessWidget {
     text,
     style: TextStyle(
       fontSize: small ? 13 : 15,
-      fontFamily: 'cairo',
+      fontFamily: AppFonts.current,
       fontWeight: FontWeight.bold,
       color: context.theme.colorScheme.inversePrimary.withValues(
         alpha: small ? .7 : 1,
@@ -341,7 +343,7 @@ class _Hint extends StatelessWidget {
     text,
     style: TextStyle(
       fontSize: 13,
-      fontFamily: 'cairo',
+      fontFamily: AppFonts.current,
       height: 1.5,
       color: context.theme.colorScheme.inversePrimary.withValues(alpha: .7),
     ),
@@ -389,7 +391,7 @@ class _SwitchRow extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 15,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontWeight: FontWeight.bold,
                   color: color,
                 ),
@@ -446,7 +448,7 @@ class _HijriAdjustRow extends StatelessWidget {
             date,
             style: TextStyle(
               fontSize: 15,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontWeight: FontWeight.bold,
               color: color,
             ),
@@ -459,7 +461,7 @@ class _HijriAdjustRow extends StatelessWidget {
             value.convertNumbersToCurrentLang(),
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
-            style: TextStyle(fontSize: 15, fontFamily: 'cairo', color: color),
+            style: TextStyle(fontSize: 15, fontFamily: AppFonts.current, color: color),
           ),
         ),
         step(Icons.add, 1, canIncrease),
@@ -505,7 +507,7 @@ class _ChoiceChip extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 14,
-              fontFamily: 'cairo',
+              fontFamily: AppFonts.current,
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
               color: selected ? scheme.primaryContainer : scheme.inversePrimary,
             ),
@@ -578,7 +580,7 @@ class _ItemTile extends StatelessWidget {
                                 label,
                                 style: TextStyle(
                                   fontSize: 15,
-                                  fontFamily: 'cairo',
+                                  fontFamily: AppFonts.current,
                                   color: color,
                                 ),
                               ),
@@ -662,7 +664,7 @@ class _AccentSwatch extends StatelessWidget {
                 accent.labelKey.tr,
                 style: TextStyle(
                   fontSize: 13,
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                   color: ring,
                 ),

@@ -60,7 +60,7 @@ extension ShowSearchBottomSheet on BuildContext {
                   ),
                 ),
                 style: TextStyle(
-                  fontFamily: 'cairo',
+                  fontFamily: AppFonts.current,
                   fontSize: 14,
                   color: context.theme.colorScheme.inversePrimary,
                 ),
@@ -89,7 +89,7 @@ extension ShowSearchBottomSheet on BuildContext {
                           title: Text(
                             city['name'],
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
                               color: context.theme.colorScheme.inversePrimary,
@@ -98,7 +98,7 @@ extension ShowSearchBottomSheet on BuildContext {
                           subtitle: Text(
                             city['country'],
                             style: TextStyle(
-                              fontFamily: 'cairo',
+                              fontFamily: AppFonts.current,
                               fontSize: 14,
                               color: context.theme.colorScheme.inversePrimary
                                   .withValues(alpha: 0.7),

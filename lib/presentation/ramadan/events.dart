@@ -28,6 +28,7 @@ import '../prayers/domain/adhan_window_policy.dart';
 import '../prayers/domain/macos_schedule_policy.dart';
 import '../prayers/prayers.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
 part 'controller/event_controller.dart';
 part 'controller/ramadan_controller.dart';
 part 'data/lists/month_hadiths_list.dart';

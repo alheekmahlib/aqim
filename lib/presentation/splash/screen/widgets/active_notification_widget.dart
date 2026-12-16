@@ -10,6 +10,8 @@ import '../../../../core/widgets/animated_drawing_widget.dart';
 import '../../../../core/widgets/container_button_widget.dart';
 import '../../splash.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class ActiveNotificationWidget extends StatelessWidget {
   ActiveNotificationWidget({super.key});
 
@@ -43,7 +45,7 @@ class ActiveNotificationWidget extends StatelessWidget {
                   child: Text(
                     'notificationNote'.tr,
                     style: TextStyle(
-                        fontFamily: 'cairo',
+                        fontFamily: AppFonts.current,
                         fontSize: 12.sp.clamp(12, 22),
                         height: 1.5,
                         fontWeight: FontWeight.w500,
@@ -115,7 +117,7 @@ class ActiveNotificationWidget extends StatelessWidget {
                     child: Text(
                       'notificationNote'.tr,
                       style: TextStyle(
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 8.sp.clamp(8, 18),
                           height: 1.5,
                           fontWeight: FontWeight.w500,

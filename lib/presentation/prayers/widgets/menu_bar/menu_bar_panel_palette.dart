@@ -1,16 +1,14 @@
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
 import 'package:flutter/material.dart';
 
-import 'menu_bar_panel_theme.dart';
 
-/// نصوص اللوحة بخط التطبيق — كما `dashboardText` في شاشاته.
+/// نصوص اللوحة بخط التطبيق (يُورث من ثيم اللوحة) — كما `dashboardText` في شاشاته.
 TextStyle menuBarText(
   double size, {
   Color? color,
   FontWeight weight = FontWeight.w600,
   double height = 1.25,
 }) => TextStyle(
-  fontFamily: kPanelFontFamily,
   fontSize: size,
   color: color,
   fontWeight: weight,

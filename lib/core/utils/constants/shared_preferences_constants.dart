@@ -4,6 +4,8 @@ const String LANG = 'lang';
 const String LANG_NAME = 'langName';
 const String LANGUAGE_FONT = 'languageFont';
 const String SET_THEME = 'SET_THEME';
+const String APP_FONT_FAMILY = 'APP_FONT_FAMILY';
+const String USE_ENGLISH_NUMBERS = 'USE_ENGLISH_NUMBERS';
 
 /// قديم: فهرس «ما الجديد» قبل 1.6.0، يُقرأ للترحيل فقط.
 const String LAST_SHOWN_UPDATE_INDEX = 'LAST_SHOWN_UPDATE_INDEX';

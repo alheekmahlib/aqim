@@ -50,7 +50,7 @@ class TeachingPrayerScreen extends StatelessWidget {
                                         .theme
                                         .colorScheme
                                         .inversePrimary,
-                                    fontFamily: 'cairo',
+                                    fontFamily: AppFonts.current,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -89,7 +89,7 @@ class TeachingPrayerScreen extends StatelessWidget {
                                                 .inversePrimary
                                                 .withValues(alpha: .9),
                                             fontWeight: FontWeight.w900,
-                                            fontFamily: 'cairo',
+                                            fontFamily: AppFonts.current,
                                             fontSize: 13,
                                           ),
                                           textAlign: TextAlign.center,
@@ -273,8 +273,8 @@ class FloatingMenuWidget extends StatelessWidget {
                                 Tab(
                                   child: Text(
                                     'aboutMonth'.tr,
-                                    style: const TextStyle(
-                                      fontFamily: 'cairo',
+                                    style: TextStyle(
+                                      fontFamily: AppFonts.current,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
@@ -284,8 +284,8 @@ class FloatingMenuWidget extends StatelessWidget {
                                 Tab(
                                   child: Text(
                                     _getLocalizedText('sunnahs', lang),
-                                    style: const TextStyle(
-                                      fontFamily: 'cairo',
+                                    style: TextStyle(
+                                      fontFamily: AppFonts.current,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
@@ -295,8 +295,8 @@ class FloatingMenuWidget extends StatelessWidget {
                                 Tab(
                                   child: Text(
                                     _getLocalizedText('heresies', lang),
-                                    style: const TextStyle(
-                                      fontFamily: 'cairo',
+                                    style: TextStyle(
+                                      fontFamily: AppFonts.current,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),

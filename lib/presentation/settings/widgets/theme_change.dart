@@ -8,6 +8,8 @@ import '../../../core/utils/constants/svg_constants.dart';
 import '../../controllers/theme_controller.dart';
 import 'button_with_new_style.dart';
 
+import 'package:aqim/core/utils/helpers/app_fonts.dart';
+
 class ThemeChange extends StatelessWidget {
   ThemeChange({super.key});
 
@@ -26,7 +28,7 @@ class ThemeChange extends StatelessWidget {
               'themeTitle'.tr,
               style: TextStyle(
                 color: context.theme.colorScheme.inversePrimary,
-                fontFamily: 'cairo',
+                fontFamily: AppFonts.current,
                 fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,

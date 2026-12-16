@@ -2,6 +2,7 @@ package com.alheekmah.alheekmahLibrary
 
 import android.content.Context
 import android.icu.util.ULocale
+import es.antonborri.home_widget.HomeWidgetPlugin
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -35,11 +36,29 @@ class WidgetText(context: Context, val lang: String) {
         return digits(format.format(Date(millis)))
     }
 
+    /** خيار «استخدام الأرقام الإنجليزية» في التطبيق، ولا يخص إلا العربية. */
+    private val latinDigits: Boolean = lang == "ar" &&
+        HomeWidgetPlugin.getData(context).getString("useEnglishNumbers", null) == "true"
+
     /** أرقام عربية في الأوقات والتاريخ للعربية والأردية والفارسية، كما في الودجت السابقة. */
     fun digits(input: String): String {
+        if (latinDigits) return toLatinDigits(input)
         if (lang !in setOf("ar", "ur", "fa")) return input
         val out = StringBuilder(input.length)
         for (ch in input) out.append(if (ch in '0'..'9') '٠' + (ch - '0') else ch)
+        return out.toString()
+    }
+
+    /** أرقام هندية أو فارسية ← لاتينية (قد يخرجها SimpleDateFormat للعربية). */
+    private fun toLatinDigits(input: String): String {
+        val out = StringBuilder(input.length)
+        for (ch in input) out.append(
+            when (ch) {
+                in '\u0660'..'\u0669' -> '0' + (ch - '\u0660')
+                in '\u06F0'..'\u06F9' -> '0' + (ch - '\u06F0')
+                else -> ch
+            }
+        )
         return out.toString()
     }
 

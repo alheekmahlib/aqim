@@ -99,7 +99,7 @@ class PrayerNowWidget extends StatelessWidget {
                         child: Text(
                           '${prayerList[currentPrayer]['title']}'.tr,
                           style: TextStyle(
-                            fontFamily: 'cairo',
+                            fontFamily: AppFonts.current,
                             fontSize: 26.sp.clamp(26, 36),
                             fontWeight: FontWeight.bold,
                             color: context.theme.colorScheme.inversePrimary,
@@ -111,7 +111,7 @@ class PrayerNowWidget extends StatelessWidget {
                       ReactiveNumberText(
                         text: prayerList[currentPrayer]['time'],
                         style: TextStyle(
-                          fontFamily: 'cairo',
+                          fontFamily: AppFonts.current,
                           fontSize: 26.sp.clamp(26, 36),
                           fontWeight: FontWeight.bold,
                           color: context.theme.colorScheme.inversePrimary,
