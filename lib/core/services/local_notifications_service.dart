@@ -250,6 +250,22 @@ class LocalNotificationsService {
     return false;
   }
 
+  /// يفتح شاشة «المنبّهات والتذكيرات» (Android 12+) وينتظر عودة المستخدم.
+  /// الإذن مرفوض افتراضيًا من أندرويد 14، ودونه لا تبدأ خدمة الأذان من الخلفية.
+  Future<bool> requestExactAlarmsPermission() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      return await android?.requestExactAlarmsPermission() ?? false;
+    } on PlatformException catch (e) {
+      log('Exact alarms request failed: $e', name: 'LocalNotifications');
+      return false;
+    }
+  }
+
   /// قراءة فعلية لحالة إذن الإشعارات من المنصة دون طلب إذن جديد.
   Future<bool> hasNotificationsPermission() async {
     try {

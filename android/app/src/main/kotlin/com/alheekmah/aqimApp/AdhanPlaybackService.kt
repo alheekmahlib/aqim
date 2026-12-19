@@ -1,5 +1,6 @@
 package com.alheekmah.aqimApp
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -189,13 +190,15 @@ class AdhanPlaybackService : Service() {
                 return
             }
 
-            if (!requestAudioFocus()) {
+            val attributes = adhanAudioAttributes()
+            if (!requestAudioFocus(attributes)) {
                 stopSelf()
                 return
             }
 
             val player = if (!filePath.isNullOrEmpty() && File(filePath).exists()) {
                 MediaPlayer().apply {
+                    setAudioAttributes(attributes)
                     setDataSource(filePath)
                     prepare()
                 }
@@ -206,7 +209,12 @@ class AdhanPlaybackService : Service() {
                     stopSelf()
                     return
                 }
-                MediaPlayer.create(this, resourceId)
+                MediaPlayer.create(
+                    this,
+                    resourceId,
+                    attributes,
+                    audioManager.generateAudioSessionId()
+                )
             }
 
             player.setOnCompletionListener { stopAdhan() }
@@ -270,12 +278,25 @@ class AdhanPlaybackService : Service() {
         sensorManager = null
     }
 
-    private fun requestAudioFocus(): Boolean {
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
+    /**
+     * Android 17 يكتم بصمت صوت خدمة بدأت من الخلفية، ويعفي USAGE_ALARM وحده
+     * عند منح إذن المنبّهات الدقيقة. ما دونه يبقى على صوت الوسائط.
+     */
+    private fun adhanAudioAttributes(): AudioAttributes {
+        val asAlarm = Build.VERSION.SDK_INT >= 37 &&
+            (getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+                .canScheduleExactAlarms()
+        return AudioAttributes.Builder()
+            .setUsage(
+                if (asAlarm) AudioAttributes.USAGE_ALARM
+                else AudioAttributes.USAGE_MEDIA
+            )
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build()
+    }
+
+    private fun requestAudioFocus(attributes: AudioAttributes): Boolean {
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(attributes)
             .build()

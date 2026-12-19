@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.util.Log
 
 /** يستقبل إنذار وقت الصلاة ويطلق خدمة تشغيل الأذان الأمامية. */
 class AdhanAlarmReceiver : BroadcastReceiver() {
@@ -35,6 +36,13 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 AdhanPlaybackService.EXTRA_STOP_ACTION_LABEL,
                 intent.getStringExtra(AdhanPlaybackService.EXTRA_STOP_ACTION_LABEL)
             )
-        context.startForegroundService(serviceIntent)
+        try {
+            context.startForegroundService(serviceIntent)
+        } catch (e: IllegalStateException) {
+            // ForegroundServiceStartNotAllowedException (Android 12+): الإنذار
+            // غير الدقيق لا يمنح إعفاء البدء من الخلفية، فبلا إذن المنبّهات
+            // الدقيقة يبقى إشعار FLN الصامت وحده بدل انهيار التطبيق.
+            Log.w("AdhanAlarmReceiver", "Adhan playback service not allowed", e)
+        }
     }
 }

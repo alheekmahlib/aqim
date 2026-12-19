@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <queries>
         <intent>
@@ -32,7 +33,11 @@
         <!-- flutter_local_notifications (Android 13+) -->
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
         <!-- Required for exact alarm scheduling on some Android versions/devices -->
-        <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+        <!-- background_fetch (tsbackgroundfetch) تدمج maxSdkVersion في الإذن نفسه
+             فيسقط على الأجهزة الأحدث ويتعذر الأذان؛ نزيل القيد عند الدمج. -->
+        <uses-permission
+            android:name="android.permission.SCHEDULE_EXACT_ALARM"
+            tools:remove="android:maxSdkVersion" />
         <!-- إشعار أذان بملء الشاشة (بديل wakeUpScreen السابق) -->
         <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
         <!-- خدمة تشغيل الأذان الأمامية عند وقت الصلاة -->

@@ -122,6 +122,10 @@ extension AdhanUi on AdhanController {
   }
 
   Future<void> notificationOptionsOnTap(int i, int prayerIndex) async {
+    // قبل الجدولة: الأذان الكامل على أندرويد يلزمه إذن المنبّهات الدقيقة.
+    final exactAlarmsJustGranted =
+        notificationOptions[i]['title'] == 'sound' &&
+        await AdhanAlarmsScheduler.requestExactAlarmPermissionIfNeeded();
     await PrayersNotificationsCtrl.instance.scheduleDailyNotificationsForPrayer(
       prayerIndex,
       prayerNameList[prayerIndex]['title'],
@@ -130,16 +134,22 @@ extension AdhanUi on AdhanController {
     // تفعيل إشعار قد يفتح استيقاظات الخلفية (iOS مع موقع مخزَّن): يُقيَّم
     // التسجيل فورًا لا عند الإقلاع البارد التالي.
     unawaited(GeneralController.instance.syncPrayerBackgroundRegistration());
-    // await NotifyHelper().scheduledNotification(
-    //   reminderId: 99999,
-    //   title: 'Fajr'.tr,
-    //   summary: 'وقت صلاة الفجر',
-    //   body: 'fajrBody'.tr,
-    //   isRepeats: false,
-    //   time: DateTime.now().add(const Duration(seconds: 10)),
-    //   payload: {'sound_type': 'sound'},
-    // );
+    // await NotifyHelper()
+    //     .scheduledNotification(
+    //       reminderId: 99999,
+    //       title: 'Fajr'.tr,
+    //       summary: 'وقت صلاة الفجر',
+    //       body: 'fajrBody'.tr,
+    //       isRepeats: false,
+    //       time: DateTime.now().add(const Duration(seconds: 10)),
+    //       payload: {'sound_type': 'sound'},
+    //     )
+    //     .then((_) => Get.back());
     update(['change_notification']);
+    // بقية الصلوات جُدولت قبل الإذن بمنبّهات غير دقيقة.
+    if (exactAlarmsJustGranted) {
+      unawaited(PrayersNotificationsCtrl.instance.reschedulePrayers());
+    }
   }
 
   /// تعديل إزاحة الإقامة لصلاة معينة بخطوة iqamaOffsetStep.

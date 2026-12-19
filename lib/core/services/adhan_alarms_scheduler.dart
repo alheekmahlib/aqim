@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart' show MethodChannel;
 
+import 'local_notifications_service.dart';
+
 /// إنذار تشغيل أذان واحد: نفس معرف إشعار FLN المقابل له.
 class AdhanAlarm {
   const AdhanAlarm({
@@ -83,6 +85,13 @@ class AdhanAlarmsScheduler {
     } catch (e) {
       log('Failed cancelling adhan alarms: $e', name: 'AdhanAlarms');
     }
+  }
+
+  /// يطلب إذن المنبّهات الدقيقة إن غاب. تُرجع true إن مُنح الآن، فيلزم
+  /// المستدعيَ إعادة جدولة ما جُدول قبله بمنبّهات غير دقيقة.
+  static Future<bool> requestExactAlarmPermissionIfNeeded() async {
+    if (!Platform.isAndroid || await hasExactAlarmPermission()) return false;
+    return LocalNotificationsService.instance.requestExactAlarmsPermission();
   }
 
   static Future<bool> hasExactAlarmPermission() async {
