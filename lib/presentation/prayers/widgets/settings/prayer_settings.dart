@@ -104,6 +104,7 @@ class PrayerSettings extends StatelessWidget {
                     endPadding: 16,
                     onChanged: adhanCtrl.togglePrayerCountdownNotification,
                   ),
+                  PrayerCountdownCapsuleSwitch(adhanCtrl: adhanCtrl),
                 ],
               ),
             ),

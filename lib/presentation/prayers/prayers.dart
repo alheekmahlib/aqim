@@ -39,6 +39,7 @@ import 'package:square_percent_indicater/square_percent_indicater.dart';
 
 import '/core/utils/constants/extensions/bottom_sheet_extension.dart';
 import '/core/utils/constants/extensions/convert_number_extension.dart';
+import '/core/utils/constants/extensions/custom_error_snack_bar.dart';
 import '/core/utils/constants/extensions/extensions.dart';
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '/core/widgets/home_widget/home_widget.dart';
@@ -158,6 +159,7 @@ part 'widgets/settings/country_picker_bottom_sheet.dart';
 part 'widgets/settings/iqama_adjust_row.dart';
 part 'widgets/settings/pick_calculation_method.dart';
 part 'widgets/settings/play_button.dart';
+part 'widgets/settings/prayer_countdown_capsule_switch.dart';
 part 'widgets/settings/prayer_settings.dart';
 part 'widgets/settings/set_timing_calculations.dart';
 part 'widgets/settings/setting_prayer_times.dart';

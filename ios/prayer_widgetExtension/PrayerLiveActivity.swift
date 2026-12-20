@@ -18,6 +18,14 @@ struct PrayerCountdownAttributes: ActivityAttributes {
         var thenAt: Date?
         var thenTimeText: String?
         var thenLabel: String?
+        // Iqama of the prayer that started at prevAt: between that adhan and
+        // its iqama the capsule shows the time since the adhan instead.
+        var prevTimeText: String?
+        var iqamaAt: Date?
+        var iqamaTimeText: String?
+        var iqamaLabel: String?
+        var thenIqamaAt: Date?
+        var thenIqamaTimeText: String?
     }
 
     var nextLabel: String
@@ -61,6 +69,18 @@ private struct Shown {
     let timeText: String
     let prevName: String
     let prevAt: Date
+    let prevTimeText: String
+    let iqamaAt: Date?
+    let iqamaTimeText: String
+    let iqamaLabel: String
+
+    /// Between the adhan of prevName and its iqama: the capsule shows that
+    /// prayer, the time since its adhan and the iqama time.
+    var inIqamaWindow: Bool {
+        guard let iqamaAt else { return false }
+        let now = Date()
+        return now >= prevAt && now < iqamaAt
+    }
 }
 
 private func shown(_ context: ActivityViewContext<PrayerCountdownAttributes>) -> Shown {
@@ -69,10 +89,14 @@ private func shown(_ context: ActivityViewContext<PrayerCountdownAttributes>) ->
     if context.isStale || Date() >= state.nextAt,
        let thenName = state.thenName, let thenAt = thenAtAfter(state) {
         return Shown(label: state.thenLabel ?? label, name: thenName, at: thenAt,
-                     timeText: state.thenTimeText ?? "", prevName: state.nextName, prevAt: state.nextAt)
+                     timeText: state.thenTimeText ?? "", prevName: state.nextName, prevAt: state.nextAt,
+                     prevTimeText: state.nextTimeText, iqamaAt: state.thenIqamaAt,
+                     iqamaTimeText: state.thenIqamaTimeText ?? "", iqamaLabel: state.iqamaLabel ?? "")
     }
     return Shown(label: label, name: state.nextName, at: state.nextAt,
-                 timeText: state.nextTimeText, prevName: state.prevName, prevAt: state.prevAt)
+                 timeText: state.nextTimeText, prevName: state.prevName, prevAt: state.prevAt,
+                 prevTimeText: state.prevTimeText ?? "", iqamaAt: state.iqamaAt,
+                 iqamaTimeText: state.iqamaTimeText ?? "", iqamaLabel: state.iqamaLabel ?? "")
 }
 
 private func thenAtAfter(_ state: PrayerCountdownAttributes.ContentState) -> Date? {
@@ -84,6 +108,7 @@ private extension Color {
     static let aqimDeepTeal = Color(red: 0.01, green: 0.10, blue: 0.13)
     static let aqimMint = Color(red: 0.69, green: 0.84, blue: 0.72)
     static let aqimWhite = Color(red: 0.94, green: 0.97, blue: 0.96)
+    static let aqimAmber = Color(red: 0.96, green: 0.80, blue: 0.52)
 }
 
 private struct PrayerMark: View {
@@ -109,6 +134,121 @@ private struct CountdownTimer: View {
     }
 }
 
+/// Counts up from [since] (frozen at [until]).
+private struct ElapsedTimer: View {
+    let since: Date
+    let until: Date
+    var size: CGFloat = 28
+
+    var body: some View {
+        Text(timerInterval: elapsedRange(since: since, until: until), countsDown: false)
+            .font(.system(size: size, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// Text timers take all the width they are offered, which left the compact
+/// island lopsided. Fit the frame to "0:00:00" or "00:00" instead.
+private func timerWidth(seconds: TimeInterval, size: CGFloat) -> CGFloat {
+    let digits: CGFloat = seconds >= 3600 ? 5 : 4
+    let colons: CGFloat = seconds >= 3600 ? 2 : 1
+    return ceil(size * (digits * 0.62 + colons * 0.32)) + 2
+}
+
+/// The compact island: the prayer name on one side and its live timer on the
+/// other, tinted amber between the adhan and the iqama.
+private struct CompactName: View {
+    let shown: Shown
+
+    var body: some View {
+        Text(shown.inIqamaWindow ? shown.prevName : shown.name)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(shown.inIqamaWindow ? Color.aqimAmber : Color.aqimMint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            // Keep clear of the island's rounded ends (both sides, so it
+            // holds in RTL and LTR alike).
+            .padding(.horizontal, 6)
+    }
+}
+
+private struct CompactTimer: View {
+    let shown: Shown
+    private let size: CGFloat = 14
+
+    var body: some View {
+        Group {
+            if shown.inIqamaWindow {
+                ElapsedTimer(since: shown.prevAt, until: shown.at, size: size)
+                    .foregroundStyle(Color.aqimAmber)
+                    .frame(width: timerWidth(seconds: Date().timeIntervalSince(shown.prevAt), size: size))
+            } else {
+                CountdownTimer(target: shown.at, size: size)
+                    .foregroundStyle(Color.aqimMint)
+                    .frame(width: timerWidth(seconds: shown.at.timeIntervalSinceNow, size: size))
+            }
+        }
+        .padding(.horizontal, 6)
+    }
+}
+
+/// «الإقامة ٢:٥٠ م» with a countdown to it.
+private struct IqamaRow: View {
+    let shown: Shown
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "person.2.fill")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.aqimAmber)
+                .accessibilityHidden(true)
+            Text(shown.iqamaLabel)
+                .foregroundStyle(Color.aqimWhite.opacity(0.76))
+                .lineLimit(1)
+            Text(shown.iqamaTimeText)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.aqimWhite)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            if let iqamaAt = shown.iqamaAt {
+                CountdownTimer(target: iqamaAt, size: 13)
+                    .foregroundStyle(Color.aqimAmber)
+                    .frame(width: 52, alignment: .trailing)
+            }
+        }
+        .font(.caption)
+    }
+}
+
+/// «مضى على العصر  1:57:20».
+private struct ElapsedRow: View {
+    let shown: Shown
+    let elapsedLabel: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.aqimMint)
+                .accessibilityHidden(true)
+            Text(elapsedLabel)
+                .foregroundStyle(Color.aqimWhite.opacity(0.76))
+                .lineLimit(1)
+            Text(shown.prevName)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.aqimWhite)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            ElapsedTimer(since: shown.prevAt, until: shown.at, size: 13)
+                .foregroundStyle(Color.aqimWhite.opacity(0.85))
+        }
+        .font(.caption)
+    }
+}
+
 @available(iOS 17.0, *)
 struct PrayerLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -120,60 +260,78 @@ struct PrayerLiveActivity: Widget {
                 .environment(\.layoutDirection, direction(for: shown.label))
         } dynamicIsland: { context in
             let shown = shown(context)
+            let elapsedLabel = context.attributes.elapsedLabel
+            let iqama = shown.inIqamaWindow
+            let layoutDirection = direction(for: shown.label)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(shown.label)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(iqama ? elapsedLabel : shown.label)
                             .font(.caption2.weight(.medium))
-                            .foregroundStyle(Color.aqimWhite.opacity(0.75))
+                            .foregroundStyle(Color.aqimWhite.opacity(0.7))
                             .lineLimit(1)
-                        Text(shown.name)
-                            .font(.headline)
+                        Text(iqama ? shown.prevName : shown.name)
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(Color.aqimWhite)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.7)
                     }
-                    .environment(\.layoutDirection, direction(for: shown.label))
+                    .padding(.leading, 6)
+                    .environment(\.layoutDirection, layoutDirection)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 3) {
-                        Text(shown.timeText)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Color.aqimWhite.opacity(0.8))
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(iqama ? shown.prevTimeText : shown.timeText)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(Color.aqimWhite.opacity(0.7))
                             .lineLimit(1)
-                        CountdownTimer(target: shown.at, size: 17)
-                            .foregroundStyle(Color.aqimMint)
-                            .frame(width: 76, alignment: .trailing)
+                        Group {
+                            if iqama {
+                                ElapsedTimer(since: shown.prevAt, until: shown.at, size: 22)
+                                    .foregroundStyle(Color.aqimAmber)
+                            } else {
+                                CountdownTimer(target: shown.at, size: 22)
+                                    .foregroundStyle(Color.aqimMint)
+                            }
+                        }
+                        .frame(width: 92, alignment: .trailing)
                     }
+                    .padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(Color.aqimMint)
-                            .accessibilityHidden(true)
-                        Text(context.attributes.elapsedLabel)
-                        Text(shown.prevName).fontWeight(.semibold)
+                    VStack(spacing: 6) {
+                        if iqama {
+                            IqamaRow(shown: shown)
+                            HStack(spacing: 6) {
+                                Text(shown.label)
+                                    .foregroundStyle(Color.aqimWhite.opacity(0.7))
+                                Text(shown.name).fontWeight(.semibold)
+                                    .foregroundStyle(Color.aqimWhite)
+                                Text(shown.timeText)
+                                    .foregroundStyle(Color.aqimWhite.opacity(0.7))
+                                Spacer(minLength: 0)
+                            }
+                            .font(.caption)
                             .lineLimit(1)
-                        Spacer(minLength: 4)
-                        Text(timerInterval: elapsedRange(since: shown.prevAt, until: shown.at), countsDown: false)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .environment(\.layoutDirection, .leftToRight)
+                        } else {
+                            ElapsedRow(shown: shown, elapsedLabel: elapsedLabel)
+                        }
                     }
-                    .font(.caption)
-                    .foregroundStyle(Color.aqimWhite.opacity(0.85))
-                    .padding(.top, 5)
-                    .environment(\.layoutDirection, direction(for: shown.label))
+                    .padding(.horizontal, 6)
+                    .padding(.top, 4)
+                    .environment(\.layoutDirection, layoutDirection)
                 }
             } compactLeading: {
-                PrayerMark()
+                CompactName(shown: shown)
             } compactTrailing: {
-                CountdownTimer(target: shown.at, size: 12)
-                    .foregroundStyle(Color.aqimMint)
-                    .frame(width: 58, alignment: .center)
+                CompactTimer(shown: shown)
             } minimal: {
-                PrayerMark()
+                Image(systemName: iqama ? "person.2.fill" : "moon.stars.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(iqama ? Color.aqimAmber : Color.aqimMint)
+                    .accessibilityHidden(true)
             }
+            .keylineTint(iqama ? .aqimAmber : .aqimMint)
         }
     }
 
@@ -216,28 +374,12 @@ struct PrayerLiveActivity: Widget {
                 .frame(height: 1)
                 .accessibilityHidden(true)
 
+            if shown.inIqamaWindow {
+                IqamaRow(shown: shown)
+            }
+
             HStack(spacing: 6) {
-                Image(systemName: "clock.arrow.circlepath")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.aqimMint)
-                    .accessibilityHidden(true)
-                Text(context.attributes.elapsedLabel)
-                    .foregroundStyle(Color.aqimWhite.opacity(0.76))
-                    .lineLimit(1)
-                    .layoutPriority(1)
-                Text(shown.prevName)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Color.aqimWhite)
-                    .lineLimit(1)
-                    .layoutPriority(1)
-                Text(timerInterval: elapsedRange(since: shown.prevAt, until: shown.at), countsDown: false)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.aqimWhite.opacity(0.85))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: 68)
-                    .environment(\.layoutDirection, .leftToRight)
-                Spacer(minLength: 0)
+                ElapsedRow(shown: shown, elapsedLabel: context.attributes.elapsedLabel)
                 Button(intent: RefreshPrayerCountdownIntent()) {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 15, weight: .semibold))
@@ -249,7 +391,6 @@ struct PrayerLiveActivity: Widget {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(context.state.refreshLabel ?? "Refresh"))
             }
-            .font(.caption)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)

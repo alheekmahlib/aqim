@@ -220,6 +220,7 @@ class SettingPrayerTimes extends StatelessWidget {
               onChanged: (bool value) =>
                   adhanCtrl.togglePrayerCountdownNotification(value),
             ),
+            PrayerCountdownCapsuleSwitch(adhanCtrl: adhanCtrl),
           ],
         ],
       ),

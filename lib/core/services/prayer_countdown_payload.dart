@@ -94,6 +94,10 @@ class CountdownDisplayData {
     required this.elapsedLabel,
     required this.prevName,
     this.prevAt,
+    this.prevTime = '',
+    this.iqamaAt,
+    this.iqamaTime = '',
+    this.iqamaLabel = '',
   });
 
   final String nextLabel;
@@ -104,6 +108,15 @@ class CountdownDisplayData {
   final String prevName;
   final DateTime? prevAt;
 
+  /// وقت أذان السابقة نصًا.
+  final String prevTime;
+
+  /// إقامة السابقة إن كانت صلاةً لها إقامة قبل [nextAt]؛ بين أذانها
+  /// وإقامتها تعرض الكبسولة المنقضي منذ الأذان ووقت الإقامة.
+  final DateTime? iqamaAt;
+  final String iqamaTime;
+  final String iqamaLabel;
+
   Map<String, Object?> toMap() => {
     'nextLabel': nextLabel,
     'nextName': nextName,
@@ -111,7 +124,13 @@ class CountdownDisplayData {
     'nextAt': nextAt.millisecondsSinceEpoch,
     'elapsedLabel': elapsedLabel,
     'prevName': prevName,
-    'prevAt': prevAt?.millisecondsSinceEpoch,
+    // Null values are left out: iOS stores these maps in UserDefaults,
+    // which throws (and crashes the app) on NSNull.
+    if (prevAt != null) 'prevAt': prevAt!.millisecondsSinceEpoch,
+    'prevTime': prevTime,
+    if (iqamaAt != null) 'iqamaAt': iqamaAt!.millisecondsSinceEpoch,
+    'iqamaTime': iqamaTime,
+    'iqamaLabel': iqamaLabel,
   };
 }
 
@@ -151,4 +170,30 @@ List<CountdownBoundaryEntry> buildBoundaryEntries({
     );
   }
   return entries;
+}
+
+/// يضيف حدًّا عند كل إقامة قادمة بنفس بيانات حدّها، فيعيد المنبّه الأصلي
+/// النشر لحظة الإقامة وتتحوّل الكبسولة من «مضى على الأذان» إلى العدّ
+/// للقادمة. [current] تغطي الإقامة الجارية قبل أول حدّ قادم.
+List<CountdownBoundaryEntry> withIqamaBoundaries({
+  required List<CountdownBoundaryEntry> entries,
+  required CountdownDisplayData current,
+  required DateTime now,
+}) {
+  final result = [...entries];
+  void addFor(CountdownDisplayData data) {
+    final iqama = data.iqamaAt;
+    if (iqama == null || !iqama.isAfter(now) || !iqama.isBefore(data.nextAt)) {
+      return;
+    }
+    if (result.any((e) => e.at.isAtSameMomentAs(iqama))) return;
+    result.add(CountdownBoundaryEntry(at: iqama, data: data));
+  }
+
+  addFor(current);
+  for (final entry in entries) {
+    addFor(entry.data);
+  }
+  result.sort((a, b) => a.at.compareTo(b.at));
+  return result;
 }
