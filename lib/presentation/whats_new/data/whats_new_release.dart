@@ -32,6 +32,7 @@ class WhatsNewRelease {
 const List<WhatsNewRelease> whatsNewReleases = [
   WhatsNewRelease(version: '1.5.0', build: 42, detailsKey: 'whatsNew_1_5_0'),
   WhatsNewRelease(version: '1.6.0', build: 43, detailsKey: 'whatsNew_1_6_0'),
+  WhatsNewRelease(version: '1.6.1', build: 48, detailsKey: 'whatsNew_1_6_1'),
 ];
 
 /// يقسّم نص الملاحظات إلى بنود: سطر لكل بند، وتُزال علامة ۞ البادئة إن وُجدت.
