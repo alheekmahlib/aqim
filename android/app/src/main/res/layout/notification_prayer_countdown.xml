@@ -89,5 +89,15 @@
             style="@android:style/TextAppearance.Material.Notification.Time"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <!-- وقت إقامة السابقة، يظهر بين أذانها وإقامتها فقط. -->
+        <TextView
+            android:id="@+id/prayer_countdown_iqama"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@android:style/TextAppearance.Material.Notification"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

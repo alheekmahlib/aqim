@@ -11,7 +11,6 @@ import 'package:intl/intl.dart' as intl;
 import '/core/services/location/locations.dart';
 import '/core/utils/constants/extensions/convert_number_extension.dart';
 import '/core/utils/helpers/date_formatter.dart';
-import '/core/widgets/custom_switch_widget.dart';
 import '/core/widgets/home_widget/widget_appearance_service.dart';
 import '/core/widgets/home_widget/widget_content_service.dart';
 import '/presentation/prayers/prayers.dart';
@@ -36,7 +35,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   };
   WidgetThemeMode _mode = WidgetAppearanceService.themeMode;
   WidgetAccent _accent = WidgetAppearanceService.accent;
-  bool _clear = WidgetAppearanceService.clearBackground;
+  WidgetBackground _background = WidgetAppearanceService.background;
   int _hijriAdjust = EventController.instance.adjustHijriDays.value;
   late final Timer _ticker;
 
@@ -99,9 +98,9 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
     WidgetAppearanceService.setAccent(accent, appIsDark: _appIsDark);
   }
 
-  void _setClear(bool value) {
-    setState(() => _clear = value);
-    WidgetAppearanceService.setClearBackground(value, appIsDark: _appIsDark);
+  void _selectBackground(WidgetBackground value) {
+    setState(() => _background = value);
+    WidgetAppearanceService.setBackground(value, appIsDark: _appIsDark);
   }
 
   /// يوم واحد في كل لمسة، وحتى يومين في كل اتجاه: يكفي اختلاف بداية الشهر بين البلدان.
@@ -170,7 +169,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
               layout: _layout,
               isDark: previewIsDark,
               accent: _accent,
-              clear: _clear,
+              background: _background,
             ),
           ),
           const Gap(12),
@@ -286,11 +285,18 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
             ],
           ),
           if (_isAndroid) ...[
-            const Gap(16),
-            _SwitchRow(
-              label: 'widgetClearBackground'.tr,
-              value: _clear,
-              onChanged: _setClear,
+            const Gap(24),
+            _SectionTitle('widgetBackgroundTitle'.tr),
+            const Gap(8),
+            _ChoiceRow(
+              children: [
+                for (final background in WidgetBackground.values)
+                  _ChoiceChip(
+                    label: background.labelKey.tr,
+                    selected: background == _background,
+                    onTap: () => _selectBackground(background),
+                  ),
+              ],
             ),
           ],
           const Gap(24),
@@ -361,57 +367,6 @@ class _ChoiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Wrap(spacing: 8, runSpacing: 8, children: children);
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.theme.colorScheme.inversePrimary;
-    // مفتاح التطبيق نفسه (CustomSwitch): الدائرة في البداية عند الإيقاف وفي النهاية عند
-    // التفعيل حسب اتجاه اللغة. ولأنه لا يعلن حالته، يُعلَن الصف كله مفتاحاً واحداً.
-    return Semantics(
-      toggled: value,
-      label: label,
-      excludeSemantics: true,
-      onTap: () => onChanged(!value),
-      child: InkWell(
-        onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontFamily: AppFonts.current,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
-            CustomSwitch(
-              value: value,
-              onChanged: onChanged,
-              activeColor: color,
-              inactiveTrackColor: color.withValues(alpha: .18),
-              thumbColor: context.theme.colorScheme.surface,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// تاريخ اليوم الهجري وزرّا تعديله.
@@ -693,7 +648,7 @@ class _WidgetPreview extends StatelessWidget {
     required this.layout,
     required this.isDark,
     required this.accent,
-    this.clear = false,
+    this.background = WidgetBackground.solid,
   });
 
   final WidgetSize size;
@@ -701,8 +656,8 @@ class _WidgetPreview extends StatelessWidget {
   final bool isDark;
   final WidgetAccent accent;
 
-  /// خلفية أندرويد الشفافة: الأرضية نفسها بشفافية ٤٠٪، كما في PrayerWidget.kt.
-  final bool clear;
+  /// أرضية أندرويد: شفافيتها ولمعة الزجاج كما في WidgetSettings.kt وwidget_glass.xml.
+  final WidgetBackground background;
 
   Size get _dimensions => switch (size) {
     WidgetSize.small => const Size(170, 170),
@@ -725,17 +680,39 @@ class _WidgetPreview extends StatelessWidget {
           height: dimensions.height,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: palette.background.withValues(alpha: clear ? .6 : 1),
+            color: background == WidgetBackground.glass
+                ? null
+                : palette.background.withValues(alpha: background.alpha),
+            gradient: background == WidgetBackground.glass
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.alphaBlend(
+                        Colors.white.withValues(alpha: .18),
+                        palette.background.withValues(alpha: background.alpha),
+                      ),
+                      palette.background.withValues(alpha: background.alpha),
+                    ],
+                  )
+                : null,
             borderRadius: BorderRadius.circular(28),
-            // تفصل المعاينة الداكنة عن خلفية الصفحة حين يكون التطبيق داكناً.
-            border: Border.all(color: palette.primary.withValues(alpha: .12)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .18),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            // تفصل المعاينة الداكنة عن خلفية الصفحة حين يكون التطبيق داكناً،
+            // وحافة الزجاج الفاتحة كما في widget_glass.xml.
+            border: Border.all(
+              color: background == WidgetBackground.glass
+                  ? Colors.white.withValues(alpha: .28)
+                  : palette.primary.withValues(alpha: .12),
+            ),
+            boxShadow: background == WidgetBackground.transparent
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: .18),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
           ),
           child: DefaultTextStyle(
             style: TextStyle(color: palette.primary, height: 1.25),

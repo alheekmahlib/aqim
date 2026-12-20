@@ -13,6 +13,16 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_shape" />
 
+    <!-- لمعة الخلفية الزجاجية وحافتها؛ تظهر في نمط «زجاجية» فقط. -->
+    <ImageView
+        android:id="@+id/widget_glass"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_glass"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/widget_content"
         android:layout_width="match_parent"

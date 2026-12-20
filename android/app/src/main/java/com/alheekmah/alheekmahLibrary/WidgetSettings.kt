@@ -129,6 +129,23 @@ class WidgetContent(prefs: SharedPreferences) {
 
 // MARK: - الألوان (نظير WidgetPalette في WidgetTheme.swift)
 
+/**
+ * نمط أرضية الودجت (مفتاح `widgetBackground`، أندرويد وحده): صلبة، وزجاجية
+ * (أرضية نصف شفافة بلمعة وحافة فاتحة)، وشفافة تماماً. القيمة القديمة
+ * `clear` كانت أرضية بشفافية ٦٠٪، فتُقرأ زجاجيةً.
+ */
+enum class BackgroundStyle(val alpha: Float) {
+    SOLID(1f), GLASS(0.42f), TRANSPARENT(0f);
+
+    companion object {
+        fun parse(raw: String?): BackgroundStyle = when (raw) {
+            "glass", "clear" -> GLASS
+            "transparent" -> TRANSPARENT
+            else -> SOLID
+        }
+    }
+}
+
 /** لون بنسختين: نهارية وليلية. في المظهر الثابت تتساويان. */
 data class Tone(val day: Int, val night: Int) {
     constructor(color: Int) : this(color, color)
@@ -149,8 +166,23 @@ class WidgetPalette(
     val secondary: Tone,
     val tertiary: Tone,
     val accent: Tone,
-    val clearBackground: Boolean,
+    val backgroundStyle: BackgroundStyle,
 ) {
+    /** أي خلفية غير الصلبة: لون النص يتبع ورق الجدران لا المظهر. */
+    val clearBackground: Boolean get() = backgroundStyle != BackgroundStyle.SOLID
+
+    /** شفافية الأرضية (0..255) حسب نمط الخلفية. */
+    val backgroundAlpha: Int get() = (backgroundStyle.alpha * 255).toInt()
+
+    /** يطبّق شفافية الأرضية وطبقة الزجاج على جذر widget_root. */
+    fun applyBackground(root: android.widget.RemoteViews) {
+        root.setInt(com.alheekmah.aqimApp.R.id.widget_bg, "setImageAlpha", backgroundAlpha)
+        root.setViewVisibility(
+            com.alheekmah.aqimApp.R.id.widget_glass,
+            if (backgroundStyle == BackgroundStyle.GLASS) android.view.View.VISIBLE else android.view.View.GONE
+        )
+    }
+
     val track: Tone get() = primary.withAlpha(0.14f)
 
     fun now(tone: Tone) = if (isDarkNow) tone.night else tone.day
@@ -166,8 +198,6 @@ class WidgetPalette(
             else -> if (isDark) 0xFF9CC5A1 else 0xFF2F6B4F
         }.toInt()
 
-        /** شفافية الأرضية حين تكون «خلفية شفافة»: تُظهر ورق الجدران وتبقي النص مقروءاً فوق الأجزاء المتباينة منه. */
-        const val CLEAR_ALPHA = 0.6f
 
         /** هل ورق الجدران فاتح يناسبه نص داكن؟ لا يحتاج إذناً؛ ويعدّه داكناً إن تعذّرت معرفته. */
         private fun wallpaperIsLight(context: Context): Boolean = try {
@@ -186,7 +216,8 @@ class WidgetPalette(
             val theme = prefs.getString("widgetTheme", "system")
             val systemIsDark = (context.resources.configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val clear = prefs.getString("widgetBackground", "solid") == "clear"
+            val backgroundStyle = BackgroundStyle.parse(prefs.getString("widgetBackground", null))
+            val clear = backgroundStyle != BackgroundStyle.SOLID
             // على الخلفية الشفافة يظهر ورق الجدران من خلفها، فلون النص يتبعه لا المظهر:
             // نص داكن على ورق فاتح، ونص فاتح على ورق داكن.
             val followsSystem = !clear && theme != "dark" && theme != "light"
@@ -229,7 +260,7 @@ class WidgetPalette(
                 tertiary = sys(android.R.color.system_neutral2_500, android.R.color.system_neutral2_400)
                 accent = sys(android.R.color.system_accent1_600, android.R.color.system_accent1_200)
             }
-            return WidgetPalette(followsSystem, isDarkNow, background, primary, secondary, tertiary, accent, clear)
+            return WidgetPalette(followsSystem, isDarkNow, background, primary, secondary, tertiary, accent, backgroundStyle)
         }
     }
 }

@@ -92,7 +92,17 @@ class MainActivity : FlutterActivity() {
                 "syncBoundaries" -> {
                     val current = call.argument<Map<String, Any?>>("current") ?: emptyMap()
                     val entries = call.argument<List<Map<String, Any?>>>("entries") ?: emptyList()
-                    PrayerCountdownNotifier.syncBoundaries(this, current, entries, call.argument<String>("refreshLabel") ?: "Refresh")
+                    PrayerCountdownNotifier.syncBoundaries(
+                        this, current, entries,
+                        call.argument<String>("refreshLabel") ?: "Refresh",
+                        call.argument<Boolean>("capsule") ?: false
+                    )
+                    result.success(true)
+                }
+                "capsuleSupported" -> result.success(PrayerCountdownNotifier.capsuleSupported())
+                "canPostCapsule" -> result.success(PrayerCountdownNotifier.canPostCapsule(this))
+                "openCapsuleSettings" -> {
+                    PrayerCountdownNotifier.openCapsuleSettings(this)
                     result.success(true)
                 }
                 "cancel" -> {

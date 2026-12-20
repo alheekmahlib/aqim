@@ -28,6 +28,7 @@ struct RefreshPrayerCountdownIntent: LiveActivityIntent {
                 nextLabel: entry["nextLabel"] as? String,
                 refreshLabel: activity.content.state.refreshLabel
             )
+            state.attachIqama(from: entry)
             state.attachFollowing(from: entries)
             await activity.update(ActivityContent(state: state, staleDate: state.nextAt))
         }
@@ -48,5 +49,20 @@ extension PrayerCountdownAttributes.ContentState {
         thenAt = Date(timeIntervalSince1970: at / 1000)
         thenTimeText = entry["nextTime"] as? String
         thenLabel = entry["nextLabel"] as? String
+        thenIqamaAt = millisDate(entry["iqamaAt"])
+        thenIqamaTimeText = entry["iqamaTime"] as? String
+    }
+
+    /// The iqama of the prayer at prevAt, from one boundary snapshot.
+    mutating func attachIqama(from entry: [String: Any]) {
+        prevTimeText = entry["prevTime"] as? String
+        iqamaAt = millisDate(entry["iqamaAt"])
+        iqamaTimeText = entry["iqamaTime"] as? String
+        iqamaLabel = entry["iqamaLabel"] as? String
+    }
+
+    private func millisDate(_ value: Any?) -> Date? {
+        guard let millis = (value as? NSNumber)?.doubleValue, millis > 0 else { return nil }
+        return Date(timeIntervalSince1970: millis / 1000)
     }
 }

@@ -28,6 +28,13 @@ struct PrayerCountdownAttributes: ActivityAttributes {
     var thenAt: Date?
     var thenTimeText: String?
     var thenLabel: String?
+    // Iqama of the prayer that started at prevAt (see the extension's copy).
+    var prevTimeText: String?
+    var iqamaAt: Date?
+    var iqamaTimeText: String?
+    var iqamaLabel: String?
+    var thenIqamaAt: Date?
+    var thenIqamaTimeText: String?
   }
 
   /// نصوص ثابتة مترجمة تمرَّر عند الإنشاء (تتغير فقط مع تغير اللغة).
@@ -45,6 +52,7 @@ enum PrayerCountdownLiveActivityController {
     nextName: String, nextAt: Date, nextTimeText: String,
     prevName: String, prevAt: Date,
     nextLabel: String, elapsedLabel: String, refreshLabel: String,
+    prevTimeText: String, iqamaAt: Date?, iqamaTimeText: String, iqamaLabel: String,
     entries: [[String: Any]]
   ) async {
     let authInfo = ActivityAuthorizationInfo()
@@ -62,6 +70,10 @@ enum PrayerCountdownLiveActivityController {
       nextLabel: nextLabel,
       refreshLabel: refreshLabel
     )
+    state.prevTimeText = prevTimeText
+    state.iqamaAt = iqamaAt
+    state.iqamaTimeText = iqamaTimeText
+    state.iqamaLabel = iqamaLabel
     state.attachFollowing(from: entries)
     let content = ActivityContent(state: state, staleDate: nextAt)
 
@@ -122,6 +134,9 @@ enum PrayerCountdownChannel {
         let nextAt = Date(timeIntervalSince1970: ((args["nextAtMillis"] as? NSNumber)?.doubleValue ?? 0) / 1000.0)
         let prevAt = Date(timeIntervalSince1970: ((args["prevAtMillis"] as? NSNumber)?.doubleValue ?? 0) / 1000.0)
         let entries = args["entries"] as? [[String: Any]] ?? []
+        let iqamaAt = (args["iqamaAtMillis"] as? NSNumber).map {
+          Date(timeIntervalSince1970: $0.doubleValue / 1000.0)
+        }
         UserDefaults.standard.set(entries, forKey: "prayerCountdownBoundaries")
         Task {
           await PrayerCountdownLiveActivityController.sync(
@@ -133,6 +148,10 @@ enum PrayerCountdownChannel {
             nextLabel: args["nextLabel"] as? String ?? "",
             elapsedLabel: args["elapsedLabel"] as? String ?? "",
             refreshLabel: args["refreshLabel"] as? String ?? "Refresh",
+            prevTimeText: args["prevTimeText"] as? String ?? "",
+            iqamaAt: iqamaAt,
+            iqamaTimeText: args["iqamaTimeText"] as? String ?? "",
+            iqamaLabel: args["iqamaLabel"] as? String ?? "",
             entries: entries
           )
         }

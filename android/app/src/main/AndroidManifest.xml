@@ -32,6 +32,8 @@
 
         <!-- flutter_local_notifications (Android 13+) -->
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+        <!-- كبسولة شريط الحالة (Live Updates، أندرويد 16+) لإشعار العدّ الدائم -->
+        <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
         <!-- Required for exact alarm scheduling on some Android versions/devices -->
         <!-- background_fetch (tsbackgroundfetch) تدمج maxSdkVersion في الإذن نفسه
              فيسقط على الأجهزة الأحدث ويتعذر الأذان؛ نزيل القيد عند الدمج. -->

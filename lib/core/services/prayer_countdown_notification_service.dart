@@ -57,6 +57,55 @@ class PrayerCountdownNotificationService {
   bool get isEnabled =>
       _box.read<bool>(PRAYER_COUNTDOWN_NOTIFICATION_ENABLED) ?? false;
 
+  // ─── كبسولة شريط الحالة (أندرويد 16+، Live Updates) ───
+
+  /// هل يدعم الجهاز الكبسولة؟ يُملأ مرة من الطبقة الأصلية ([loadCapsuleSupport]).
+  final RxBool capsuleSupported = false.obs;
+
+  /// اختيار المستخدم: الكبسولة تبدّل الإشعار إلى قالب النظام القياسي.
+  final RxBool capsuleEnabled = false.obs;
+
+  Future<void> loadCapsuleSupport() async {
+    capsuleEnabled.value =
+        _box.read<bool>(PRAYER_COUNTDOWN_CAPSULE_ENABLED) ?? false;
+    if (!Platform.isAndroid) return;
+    try {
+      capsuleSupported.value =
+          await _channel
+              .invokeMethod<bool>('capsuleSupported')
+              .timeout(_channelTimeout) ??
+          false;
+    } catch (e) {
+      log('capsuleSupported failed: $e', name: _tag);
+    }
+  }
+
+  /// تفعيل الكبسولة؛ إن منع النظام «الإشعارات المباشرة» للتطبيق نفتح صفحتها
+  /// ونرجع false ليعرض المتصل تلميحًا. الإشعار يُعاد نشره بالقالب المناسب.
+  Future<bool> setCapsuleEnabled(bool value) async {
+    capsuleEnabled.value = value;
+    await _box.write(PRAYER_COUNTDOWN_CAPSULE_ENABLED, value);
+    var allowed = true;
+    if (value && Platform.isAndroid) {
+      try {
+        allowed =
+            await _channel
+                .invokeMethod<bool>('canPostCapsule')
+                .timeout(_channelTimeout) ??
+            false;
+        if (!allowed) {
+          await _channel
+              .invokeMethod('openCapsuleSettings')
+              .timeout(_channelTimeout);
+        }
+      } catch (e) {
+        log('capsule permission check failed: $e', name: _tag);
+      }
+    }
+    await refresh();
+    return allowed;
+  }
+
   /// تفعيل/تعطيل الميزة من مفتاح الإعدادات.
   Future<void> setEnabled(bool value) async {
     await _box.write(PRAYER_COUNTDOWN_NOTIFICATION_ENABLED, value);
@@ -104,20 +153,26 @@ class PrayerCountdownNotificationService {
       final next = snapshot.next;
       if (next == null) return;
 
-      final entries = buildBoundaryEntries(
-        slots: slots,
+      final current = _currentDisplayData(snapshot, next);
+      final entries = withIqamaBoundaries(
+        entries: buildBoundaryEntries(
+          slots: slots,
+          now: now,
+          buildData: _buildDisplayData,
+        ),
+        current: current,
         now: now,
-        buildData: _buildDisplayData,
       );
       if (Platform.isIOS) {
-        await _syncLiveActivity(snapshot, next, entries);
+        await _syncLiveActivity(current, entries);
         return;
       }
       try {
         await _channel
             .invokeMethod('syncBoundaries', {
               'refreshLabel': 'countdownRefresh'.tr,
-              'current': _currentDisplayData(snapshot, next).toMap(),
+              'capsule': capsuleEnabled.value,
+              'current': current.toMap(),
               'entries': entries.map((e) => e.toMap()).toList(),
             })
             .timeout(_channelTimeout);
@@ -142,11 +197,9 @@ class PrayerCountdownNotificationService {
   // ─── iOS: Live Activity ───
 
   Future<void> _syncLiveActivity(
-    CountdownSnapshot snapshot,
-    CountdownSlot next,
+    CountdownDisplayData data,
     List<CountdownBoundaryEntry> entries,
   ) async {
-    final data = _currentDisplayData(snapshot, next);
     try {
       await _channel
           .invokeMethod('syncActivity', {
@@ -155,6 +208,10 @@ class PrayerCountdownNotificationService {
             'nextTimeText': data.nextTime,
             'prevName': data.prevName,
             'prevAtMillis': data.prevAt?.millisecondsSinceEpoch,
+            'prevTimeText': data.prevTime,
+            'iqamaAtMillis': data.iqamaAt?.millisecondsSinceEpoch,
+            'iqamaTimeText': data.iqamaTime,
+            'iqamaLabel': data.iqamaLabel,
             'nextLabel': data.nextLabel,
             'elapsedLabel': data.elapsedLabel,
             'entries': entries.map((e) => e.toMap()).toList(),
@@ -181,6 +238,7 @@ class PrayerCountdownNotificationService {
     CountdownSlot next,
   ) {
     final prev = snapshot.prev;
+    final iqamaAt = prev == null ? null : _iqamaFor(prev, next);
     return CountdownDisplayData(
       nextLabel: _nextLabelFor(next.index),
       nextName: _slotTitle(next.index),
@@ -189,6 +247,10 @@ class PrayerCountdownNotificationService {
       elapsedLabel: 'countdownElapsedLabel'.tr,
       prevName: prev == null ? _slotTitle(next.index) : _slotTitle(prev.index),
       prevAt: prev?.at,
+      prevTime: prev == null ? '' : _formatTime(prev.at),
+      iqamaAt: iqamaAt,
+      iqamaTime: iqamaAt == null ? '' : _formatTime(iqamaAt),
+      iqamaLabel: 'iqama'.tr,
     );
   }
 
@@ -198,6 +260,7 @@ class PrayerCountdownNotificationService {
     CountdownSlot justStarted,
     CountdownSlot next,
   ) {
+    final iqamaAt = _iqamaFor(justStarted, next);
     return CountdownDisplayData(
       nextLabel: _nextLabelFor(next.index),
       nextName: _slotTitle(next.index),
@@ -206,7 +269,26 @@ class PrayerCountdownNotificationService {
       elapsedLabel: 'countdownElapsedLabel'.tr,
       prevName: _slotTitle(justStarted.index),
       prevAt: justStarted.at,
+      prevTime: _formatTime(justStarted.at),
+      iqamaAt: iqamaAt,
+      iqamaTime: iqamaAt == null ? '' : _formatTime(iqamaAt),
+      iqamaLabel: 'iqama'.tr,
     );
+  }
+
+  /// إقامة [prayer] بإزاحة المستخدم إن كانت صلاةً وتقع قبل [next].
+  DateTime? _iqamaFor(CountdownSlot prayer, CountdownSlot next) {
+    if (!IqamaOffsets.hasIqama(prayer.index)) return null;
+    try {
+      final minutes = AdhanController.instance.state.iqamaOffsets.getByIndex(
+        prayer.index,
+      );
+      if (minutes <= 0) return null;
+      final at = prayer.at.add(Duration(minutes: minutes));
+      return at.isBefore(next.at) ? at : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   // ─── بناء الخانات المطلقة ───

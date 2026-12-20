@@ -49,7 +49,7 @@ class WidgetRenderer(
         root.setInt(R.id.widget_root, "setLayoutDirection",
             if (text.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
         paint(root, R.id.widget_bg, "setColorFilter", palette.background)
-        root.setInt(R.id.widget_bg, "setImageAlpha", if (palette.clearBackground) (WidgetPalette.CLEAR_ALPHA * 255).toInt() else 255)
+        palette.applyBackground(root)
 
         var centered = false
         val parts: List<RemoteViews> = when (config.style) {

@@ -60,6 +60,8 @@ const String SHOW_IQAMA_TIMES = 'SHOW_IQAMA_TIMES';
 /// إشعار العدّ التنازلي الدائم لوقت الصلاة القادمة (أندرويد).
 const String PRAYER_COUNTDOWN_NOTIFICATION_ENABLED =
     'PRAYER_COUNTDOWN_NOTIFICATION_ENABLED';
+const String PRAYER_COUNTDOWN_CAPSULE_ENABLED =
+    'PRAYER_COUNTDOWN_CAPSULE_ENABLED';
 
 /// «التشغيل في شريط القوائم» على macOS (13+): اختيار المستخدم؛ مفعّل افتراضيًا.
 const String MACOS_MENU_BAR_ENABLED = 'MACOS_MENU_BAR_ENABLED';

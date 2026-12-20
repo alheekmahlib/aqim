@@ -9,7 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,8 +25,18 @@ data class PrayerCountdownData(
     val nextAtMillis: Long,
     val elapsedLabel: String,
     val prevName: String,
-    val prevAtMillis: Long
+    val prevAtMillis: Long,
+    /** وقت أذان السابقة نصًا (فارغ إن لم تكن). */
+    val prevTime: String = "",
+    /** إقامة السابقة إن كانت صلاةً لها إقامة، وإلا 0. */
+    val iqamaAtMillis: Long = 0L,
+    val iqamaTime: String = "",
+    val iqamaLabel: String = ""
 ) {
+    /** بين أذان السابقة وإقامتها: الكبسولة تعرض المنقضي منذ الأذان. */
+    fun inIqamaWindow(now: Long): Boolean =
+        iqamaAtMillis > 0L && now >= prevAtMillis && now < iqamaAtMillis
+
     fun toJson(): JSONObject = JSONObject()
         .put("nextLabel", nextLabel)
         .put("nextName", nextName)
@@ -33,6 +45,10 @@ data class PrayerCountdownData(
         .put("elapsedLabel", elapsedLabel)
         .put("prevName", prevName)
         .put("prevAt", prevAtMillis)
+        .put("prevTime", prevTime)
+        .put("iqamaAt", iqamaAtMillis)
+        .put("iqamaTime", iqamaTime)
+        .put("iqamaLabel", iqamaLabel)
 
     companion object {
         fun fromJson(o: JSONObject): PrayerCountdownData = PrayerCountdownData(
@@ -42,7 +58,11 @@ data class PrayerCountdownData(
             nextAtMillis = o.optLong("nextAt", System.currentTimeMillis()),
             elapsedLabel = o.optString("elapsedLabel"),
             prevName = o.optString("prevName"),
-            prevAtMillis = o.optLong("prevAt", System.currentTimeMillis())
+            prevAtMillis = o.optLong("prevAt", System.currentTimeMillis()),
+            prevTime = o.optString("prevTime"),
+            iqamaAtMillis = o.optLong("iqamaAt", 0L),
+            iqamaTime = o.optString("iqamaTime"),
+            iqamaLabel = o.optString("iqamaLabel")
         )
     }
 }
@@ -75,6 +95,11 @@ object PrayerCountdownNotifier {
     private const val KEY_CURRENT = "current"
     private const val KEY_ENTRIES = "entries"
     private const val KEY_REFRESH_LABEL = "refresh_label"
+    private const val KEY_CAPSULE = "capsule"
+
+    /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING (أندرويد 16)؛ نصًا لأن
+     *  الثابت لا يظهر في كل نسخ SDK. */
+    private const val EXTRA_REQUEST_PROMOTED = "android.requestPromotedOngoing"
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -83,7 +108,13 @@ object PrayerCountdownNotifier {
 
     /** يستقبل الحالة الراهنة والحدود الجاهزة من Dart: يخزّنها، ينشر
      *  الراهنة، ويسلّح الحدّ القادم. */
-    fun syncBoundaries(context: Context, current: Map<String, Any?>, entries: List<Map<String, Any?>>, refreshLabel: String) {
+    fun syncBoundaries(
+        context: Context,
+        current: Map<String, Any?>,
+        entries: List<Map<String, Any?>>,
+        refreshLabel: String,
+        capsule: Boolean = false
+    ) {
         val currentJson = mapToJson(current)
         val entriesJson = JSONArray()
         for (entry in entries) {
@@ -94,6 +125,7 @@ object PrayerCountdownNotifier {
             .putString(KEY_CURRENT, currentJson.toString())
             .putString(KEY_ENTRIES, entriesJson.toString())
             .putString(KEY_REFRESH_LABEL, refreshLabel)
+            .putBoolean(KEY_CAPSULE, capsule)
             .apply()
 
         post(context, PrayerCountdownData.fromJson(currentJson))
@@ -125,6 +157,35 @@ object PrayerCountdownNotifier {
         armNext(context)
     }
 
+    // ─── الكبسولة (Live Updates) ───
+
+    /** كبسولة شريط الحالة متاحة من أندرويد 16. */
+    fun capsuleSupported(): Boolean = Build.VERSION.SDK_INT >= 36
+
+    /** هل يسمح المستخدم للتطبيق بالإشعارات المروَّجة (الكبسولة)؟ */
+    fun canPostCapsule(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 36) return false
+        return notificationManager(context).canPostPromotedNotifications()
+    }
+
+    /** صفحة النظام التي يفعّل منها المستخدم «الإشعارات المباشرة» للتطبيق. */
+    fun openCapsuleSettings(context: Context) {
+        if (Build.VERSION.SDK_INT < 36) return
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }.onFailure {
+            context.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
+    private fun capsuleMode(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CAPSULE, false) && canPostCapsule(context)
+
     // ─── النشر ───
 
     private fun notificationManager(context: Context): NotificationManager =
@@ -147,12 +208,29 @@ object PrayerCountdownNotifier {
     }
 
     /// يبني تخطيط العدّادين ويثبّت أساسيهما على خط elapsedRealtime.
-    private fun buildViews(context: Context, data: PrayerCountdownData): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.notification_prayer_countdown)
-        views.setTextViewText(R.id.prayer_countdown_next_label, data.nextLabel)
-        views.setTextViewText(R.id.prayer_countdown_next_name, "${data.nextName} ${data.nextTime}")
-        views.setTextViewText(R.id.prayer_countdown_elapsed_label, data.elapsedLabel)
-        views.setTextViewText(R.id.prayer_countdown_prev_name, data.prevName)
+    ///  [compact]: تخطيط السطرين للعرض المطويّ (ارتفاعه ~48dp فقط)، وإلا
+    ///  التخطيط الكامل بوسومه للعرض الموسَّع.
+    private fun buildViews(context: Context, data: PrayerCountdownData, compact: Boolean): RemoteViews {
+        val views = if (compact) {
+            RemoteViews(context.packageName, R.layout.notification_prayer_countdown_small).apply {
+                setTextViewText(R.id.prayer_countdown_next_name, "${data.nextName} ${data.nextTime}")
+                setTextViewText(R.id.prayer_countdown_prev_name, "${data.elapsedLabel} ${data.prevName}")
+            }
+        } else {
+            RemoteViews(context.packageName, R.layout.notification_prayer_countdown).apply {
+                setTextViewText(R.id.prayer_countdown_next_label, data.nextLabel)
+                setTextViewText(R.id.prayer_countdown_next_name, "${data.nextName} ${data.nextTime}")
+                setTextViewText(R.id.prayer_countdown_elapsed_label, data.elapsedLabel)
+                setTextViewText(R.id.prayer_countdown_prev_name, data.prevName)
+                val now = System.currentTimeMillis()
+                if (data.iqamaAtMillis > now && data.iqamaTime.isNotEmpty()) {
+                    setTextViewText(R.id.prayer_countdown_iqama, "${data.iqamaLabel} ${data.iqamaTime}")
+                    setViewVisibility(R.id.prayer_countdown_iqama, android.view.View.VISIBLE)
+                } else {
+                    setViewVisibility(R.id.prayer_countdown_iqama, android.view.View.GONE)
+                }
+            }
+        }
 
         val nowWall = System.currentTimeMillis()
         val nowElapsed = SystemClock.elapsedRealtime()
@@ -187,11 +265,8 @@ object PrayerCountdownNotifier {
             Intent(context, CountdownNotificationReceiver::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return Notification.Builder(context, CHANNEL_ID)
+        val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("${data.nextLabel}: ${data.nextName} ${data.nextTime}")
-            .setContentText("${data.elapsedLabel} ${data.prevName}")
-            .setCustomContentView(buildViews(context, data))
             .setContentIntent(openAppIntent)
             .addAction(Notification.Action.Builder(
                 null, prefs(context).getString(KEY_REFRESH_LABEL, "Refresh"), refreshIntent
@@ -199,8 +274,50 @@ object PrayerCountdownNotifier {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_STOPWATCH)
-            .setStyle(Notification.DecoratedCustomViewStyle())
-            .build()
+        if (capsuleMode(context)) {
+            applyCapsule(builder, data)
+        } else {
+            builder
+                .setContentTitle("${data.nextLabel}: ${data.nextName} ${data.nextTime}")
+                .setContentText("${data.elapsedLabel} ${data.prevName}")
+                .setCustomContentView(buildViews(context, data, compact = true))
+                .setCustomBigContentView(buildViews(context, data, compact = false))
+                .setStyle(Notification.DecoratedCustomViewStyle())
+        }
+        return builder.build()
+    }
+
+    /**
+     * قالب النظام القياسي مع طلب الترويج (Live Update): النظام يرفض الترويج
+     * مع أي RemoteViews، ويعرض عدّاد الإشعار في كبسولة شريط الحالة.
+     *
+     * بين الأذان والإقامة: الصلاة الحالية ووقتها، وعدّاد تصاعدي منذ الأذان،
+     * ووقت الإقامة. وبعد الإقامة: عدّ تنازلي للقادمة. منبّه الحدّ يعيد النشر
+     * لحظة الإقامة فيتبدّل الطوران.
+     */
+    private fun applyCapsule(builder: Notification.Builder, data: PrayerCountdownData) {
+        val now = System.currentTimeMillis()
+        if (data.inIqamaWindow(now)) {
+            // «مضى على الظهر • 12:30» ثم «الظهر ١٢:٠٧ م · الإقامة ١٢:٢٢ م».
+            val prevTitle = listOf(data.prevName, data.prevTime).filter { it.isNotEmpty() }.joinToString(" ")
+            builder
+                .setContentTitle("${data.elapsedLabel} ${data.prevName}")
+                .setContentText("$prevTitle · ${data.iqamaLabel} ${data.iqamaTime}")
+                .setWhen(data.prevAtMillis)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(false)
+        } else {
+            // «العصر ٢:٣٦ م • 1:05:07» ثم «الصلاة القادمة».
+            builder
+                .setContentTitle("${data.nextName} ${data.nextTime}")
+                .setContentText(data.nextLabel)
+                .setWhen(data.nextAtMillis)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+        }
+        builder
+            .setShowWhen(true)
+            .addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED, true) })
     }
 
     private fun post(context: Context, data: PrayerCountdownData) {

@@ -170,4 +170,86 @@ void main() {
       expect(map['prevAt'], _day(8, 4, 30).millisecondsSinceEpoch);
     });
   });
+
+  group('withIqamaBoundaries', () {
+    CountdownDisplayData withIqama(
+      DateTime prevAt,
+      DateTime nextAt,
+      DateTime? iqama,
+    ) => CountdownDisplayData(
+      nextLabel: 'التالية',
+      nextName: 'ن',
+      nextTime: '',
+      nextAt: nextAt,
+      elapsedLabel: 'مضى',
+      prevName: 'س',
+      prevAt: prevAt,
+      iqamaAt: iqama,
+    );
+
+    test('يضيف حدًّا عند الإقامة الجارية وإقامات الحدود القادمة، مرتّبة', () {
+      final now = _day(8, 12, 15);
+      final current = withIqama(
+        _day(8, 12, 9),
+        _day(8, 15, 39),
+        _day(8, 12, 24),
+      );
+      final asr = withIqama(_day(8, 15, 39), _day(8, 18, 19), _day(8, 15, 54));
+      final entries = [CountdownBoundaryEntry(at: _day(8, 15, 39), data: asr)];
+
+      final result = withIqamaBoundaries(
+        entries: entries,
+        current: current,
+        now: now,
+      );
+
+      expect(result.map((e) => e.at), [
+        _day(8, 12, 24),
+        _day(8, 15, 39),
+        _day(8, 15, 54),
+      ]);
+      expect(result.first.data, same(current));
+      expect(result.last.data, same(asr));
+    });
+
+    test('يتجاهل الإقامة الماضية والغائبة وما يقع بعد القادمة', () {
+      final now = _day(8, 12, 30);
+      final past = withIqama(_day(8, 12, 9), _day(8, 15, 39), _day(8, 12, 24));
+      final none = withIqama(_day(8, 15, 39), _day(8, 18, 19), null);
+      final late = withIqama(_day(8, 18, 19), _day(8, 18, 25), _day(8, 18, 29));
+      final result = withIqamaBoundaries(
+        entries: [
+          CountdownBoundaryEntry(at: _day(8, 15, 39), data: none),
+          CountdownBoundaryEntry(at: _day(8, 18, 19), data: late),
+        ],
+        current: past,
+        now: now,
+      );
+      expect(result.length, 2);
+    });
+
+    test('toMap يحمل حقول الإقامة', () {
+      final map = withIqama(
+        _day(8, 12, 9),
+        _day(8, 15, 39),
+        _day(8, 12, 24),
+      ).toMap();
+      expect(map['iqamaAt'], _day(8, 12, 24).millisecondsSinceEpoch);
+      expect(map.containsKey('prevTime'), isTrue);
+    });
+  });
+
+  test('toMap leaves out null values (iOS UserDefaults rejects NSNull)', () {
+    final map = CountdownDisplayData(
+      nextLabel: 'Next',
+      nextName: 'Asr',
+      nextTime: '3:00',
+      nextAt: _day(8, 15),
+      elapsedLabel: 'Since',
+      prevName: 'Dhuhr',
+    ).toMap();
+    expect(map.values.where((v) => v == null), isEmpty);
+    expect(map.containsKey('iqamaAt'), isFalse);
+    expect(map.containsKey('prevAt'), isFalse);
+  });
 }

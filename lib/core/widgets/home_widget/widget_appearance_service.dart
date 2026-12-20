@@ -22,6 +22,23 @@ enum WidgetAccent {
   String get labelKey => 'widgetAccent_$name';
 }
 
+/// أرضية ودجات أندرويد. القيم عقد مع `BackgroundStyle` في WidgetSettings.kt:
+/// صلبة، وزجاجية (نصف شفافة بلمعة وحافة)، وشفافة تماماً.
+enum WidgetBackground {
+  solid,
+  glass,
+  transparent;
+
+  String get labelKey => 'widgetBackground_$name';
+
+  /// شفافية الأرضية، كما في `BackgroundStyle.alpha`.
+  double get alpha => switch (this) {
+    WidgetBackground.solid => 1,
+    WidgetBackground.glass => .42,
+    WidgetBackground.transparent => 0,
+  };
+}
+
 /// مظهر الودجات كما يختاره المستخدم. `app` يتبع مظهر التطبيق (الداكن ← داكنة،
 /// وغيره ← حسب الجهاز)، وهو الافتراضي.
 enum WidgetThemeMode {
@@ -37,7 +54,7 @@ enum WidgetThemeMode {
 ///
 /// المفتاحان `widgetAccent` و`widgetTheme` يقرؤهما `WidgetAppearance.load` في
 /// WidgetTheme.swift و`WidgetPalette` في أندرويد؛ و`widgetTheme` يقبل system | dark | light فقط.
-/// `widgetBackground` (solid | clear) لأندرويد وحده: iOS يتحكم في شفافية الودجت بنفسه.
+/// `widgetBackground` (solid | glass | transparent) لأندرويد وحده: iOS يتحكم في شفافية الودجت بنفسه.
 class WidgetAppearanceService {
   WidgetAppearanceService._();
 
@@ -47,6 +64,7 @@ class WidgetAppearanceService {
   static const String _storedThemeMode = 'WIDGET_THEME_MODE';
   static const String _backgroundKey = 'widgetBackground';
   static const String _storedClearBackground = 'WIDGET_CLEAR_BACKGROUND';
+  static const String _storedBackground = 'WIDGET_BACKGROUND_STYLE';
 
   static final GetStorage _box = GetStorage();
 
@@ -56,9 +74,20 @@ class WidgetAppearanceService {
   static bool get supportsClearBackground =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  static bool get clearBackground =>
-      supportsClearBackground &&
-      (_box.read<bool>(_storedClearBackground) ?? false);
+  /// «خلفية شفافة» القديمة (مفتاح منطقي) كانت أرضية بشفافية ٦٠٪، فتُقرأ زجاجية.
+  static WidgetBackground get background {
+    if (!supportsClearBackground) return WidgetBackground.solid;
+    final stored = _box.read<String>(_storedBackground);
+    if (stored != null) {
+      return WidgetBackground.values.firstWhere(
+        (b) => b.name == stored,
+        orElse: () => WidgetBackground.solid,
+      );
+    }
+    return (_box.read<bool>(_storedClearBackground) ?? false)
+        ? WidgetBackground.glass
+        : WidgetBackground.solid;
+  }
 
   static WidgetAccent get accent => WidgetAccent.values.firstWhere(
     (a) => a.name == _box.read<String>(_storedAccent),
@@ -100,11 +129,11 @@ class WidgetAppearanceService {
     await sync(appIsDark: appIsDark);
   }
 
-  static Future<void> setClearBackground(
-    bool value, {
+  static Future<void> setBackground(
+    WidgetBackground value, {
     required bool appIsDark,
   }) async {
-    await _box.write(_storedClearBackground, value);
+    await _box.write(_storedBackground, value.name);
     await sync(appIsDark: appIsDark);
   }
 
@@ -123,8 +152,7 @@ class WidgetAppearanceService {
     final values = <String, String>{
       _themeKey: theme,
       _accentKey: accent.name,
-      if (supportsClearBackground)
-        _backgroundKey: clearBackground ? 'clear' : 'solid',
+      if (supportsClearBackground) _backgroundKey: background.name,
     };
     try {
       await WidgetStore.prepare();

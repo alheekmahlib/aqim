@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- طبقة «زجاجية» فوق أرضية الودجت نصف الشفافة: لمعة بيضاء خفيفة تتلاشى من
+     الأعلى وحافة فاتحة رفيعة. RemoteViews لا تستطيع طمس ورق الجدران، فهذا
+     أقرب مظهر للزجاج متاح للودجت في أندرويد. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#2EFFFFFF"
+                android:centerColor="#0DFFFFFF"
+                android:endColor="#05FFFFFF"
+                android:type="linear" />
+            <corners android:radius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke
+                android:width="1dp"
+                android:color="#47FFFFFF" />
+            <corners android:radius="@dimen/widget_radius" />
+        </shape>
+    </item>
+</layer-list>
