@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.widget.RemoteViews
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -31,7 +32,10 @@ data class PrayerCountdownData(
     /** إقامة السابقة إن كانت صلاةً لها إقامة، وإلا 0. */
     val iqamaAtMillis: Long = 0L,
     val iqamaTime: String = "",
-    val iqamaLabel: String = ""
+    val iqamaLabel: String = "",
+    /** خانتا القادمة والسابقة (0 الفجر … 7 الثلث الأخير)، أو -1. */
+    val nextIndex: Int = -1,
+    val prevIndex: Int = -1
 ) {
     /** بين أذان السابقة وإقامتها: الكبسولة تعرض المنقضي منذ الأذان. */
     fun inIqamaWindow(now: Long): Boolean =
@@ -49,6 +53,8 @@ data class PrayerCountdownData(
         .put("iqamaAt", iqamaAtMillis)
         .put("iqamaTime", iqamaTime)
         .put("iqamaLabel", iqamaLabel)
+        .put("nextIndex", nextIndex)
+        .put("prevIndex", prevIndex)
 
     companion object {
         fun fromJson(o: JSONObject): PrayerCountdownData = PrayerCountdownData(
@@ -62,10 +68,15 @@ data class PrayerCountdownData(
             prevTime = o.optString("prevTime"),
             iqamaAtMillis = o.optLong("iqamaAt", 0L),
             iqamaTime = o.optString("iqamaTime"),
-            iqamaLabel = o.optString("iqamaLabel")
+            iqamaLabel = o.optString("iqamaLabel"),
+            nextIndex = o.optInt("nextIndex", -1),
+            prevIndex = o.optInt("prevIndex", -1)
         )
     }
 }
+
+/** وحدتا الوقت وأرقام اللغة لنص الكبسولة القصير؛ مترجمة سلفًا من Dart. */
+data class CapsuleUnits(val hour: String, val minute: String, val zeroDigit: Char)
 
 /**
  * يدير إشعار العدّ الدائم للصلاة القادمة على مستوى أندرويد الأصلي.
@@ -85,10 +96,12 @@ object PrayerCountdownNotifier {
 
     const val ACTION_BOUNDARY = "com.alheekmah.aqimApp.PRAYER_COUNTDOWN_BOUNDARY"
     const val ACTION_REFRESH = "com.alheekmah.aqimApp.PRAYER_COUNTDOWN_REFRESH"
+    const val ACTION_TICK = "com.alheekmah.aqimApp.PRAYER_COUNTDOWN_TICK"
     const val EXTRA_INDEX = "index"
 
     /// معرّف ثابت للمنبّه المسلّح الوحيد في أي لحظة.
     private const val ALARM_REQUEST_CODE = 4242
+    private const val TICK_REQUEST_CODE = 4244
 
     private const val PREFS = "prayer_countdown"
     private const val KEY_ENABLED = "enabled"
@@ -96,6 +109,22 @@ object PrayerCountdownNotifier {
     private const val KEY_ENTRIES = "entries"
     private const val KEY_REFRESH_LABEL = "refresh_label"
     private const val KEY_CAPSULE = "capsule"
+    private const val KEY_HOUR = "capsule_hour"
+    private const val KEY_MINUTE = "capsule_minute"
+    private const val KEY_ZERO = "capsule_zero"
+
+    private const val MINUTE_MILLIS = 60_000L
+
+    /** أطول اسم يبقى الوقت بعده ظاهرًا إن قصّت الجزيرة آخر النص. */
+    private const val MAX_LEADING_NAME = 9
+
+    /**
+     * شركات ترسم الإشعار المباشر في جزيرتها وتتجاهل عدّاده: تعرض
+     * shortCriticalText، وإلا العنوان (HyperOS وColorOS/OxygenOS) أو اسم
+     * التطبيق (OriginOS). أندرويد الخام وMagicOS يحرّكان العدّاد بنفسيهما.
+     */
+    private val STATIC_ISLAND_VENDORS =
+        setOf("xiaomi", "redmi", "poco", "oppo", "oneplus", "realme", "vivo", "iqoo")
 
     /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING (أندرويد 16)؛ نصًا لأن
      *  الثابت لا يظهر في كل نسخ SDK. */
@@ -113,7 +142,8 @@ object PrayerCountdownNotifier {
         current: Map<String, Any?>,
         entries: List<Map<String, Any?>>,
         refreshLabel: String,
-        capsule: Boolean = false
+        capsule: Boolean = false,
+        units: CapsuleUnits = CapsuleUnits("h", "min", '0')
     ) {
         val currentJson = mapToJson(current)
         val entriesJson = JSONArray()
@@ -126,6 +156,9 @@ object PrayerCountdownNotifier {
             .putString(KEY_ENTRIES, entriesJson.toString())
             .putString(KEY_REFRESH_LABEL, refreshLabel)
             .putBoolean(KEY_CAPSULE, capsule)
+            .putString(KEY_HOUR, units.hour)
+            .putString(KEY_MINUTE, units.minute)
+            .putString(KEY_ZERO, units.zeroDigit.toString())
             .apply()
 
         post(context, PrayerCountdownData.fromJson(currentJson))
@@ -136,6 +169,7 @@ object PrayerCountdownNotifier {
     fun cancel(context: Context) {
         prefs(context).edit().clear().apply()
         alarmManager(context).cancel(boundaryPendingIntent(context))
+        alarmManager(context).cancel(tickPendingIntent(context))
         notificationManager(context).cancel(NOTIFICATION_ID)
     }
 
@@ -155,6 +189,12 @@ object PrayerCountdownNotifier {
         val data = resolveCurrentData(context) ?: return
         post(context, data)
         armNext(context)
+    }
+
+    /** دقيقة جديدة: أعد النشر بالنص القصير المحدَّث (post يسلّح التالية). */
+    fun onTick(context: Context) {
+        if (!prefs(context).getBoolean(KEY_ENABLED, false)) return
+        post(context, resolveCurrentData(context) ?: return)
     }
 
     // ─── الكبسولة (Live Updates) ───
@@ -185,6 +225,60 @@ object PrayerCountdownNotifier {
 
     private fun capsuleMode(context: Context): Boolean =
         prefs(context).getBoolean(KEY_CAPSULE, false) && canPostCapsule(context)
+
+    /** جزيرة لا تحرّك العدّاد: نكتب لها الوقت نصًا ونحدّثه كل دقيقة. */
+    private fun needsStaticText(): Boolean =
+        Build.MANUFACTURER.lowercase(Locale.ROOT) in STATIC_ISLAND_VENDORS
+
+    private fun canTick(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager(context).canScheduleExactAlarms()
+
+    private fun capsuleUnits(context: Context): CapsuleUnits = prefs(context).let {
+        CapsuleUnits(
+            hour = it.getString(KEY_HOUR, null) ?: "h",
+            minute = it.getString(KEY_MINUTE, null) ?: "min",
+            zeroDigit = it.getString(KEY_ZERO, null)?.firstOrNull() ?: '0'
+        )
+    }
+
+    /**
+     * «المغرب +12 د» منذ الأذان حتى الإقامة، ثم «العشاء 47 د» أو «العصر 1س 5د».
+     * بلا إذن المنبّه الدقيق قد يتأخر التحديث، فيُكتب وقت ثابت لا يتقادم:
+     * «الإقامة ٤:٣٨ م» أو «العشاء ٥:٥٠ م».
+     */
+    private fun capsuleText(context: Context, data: PrayerCountdownData, now: Long): String {
+        val waitingIqama = data.inIqamaWindow(now)
+        if (!canTick(context)) {
+            return if (waitingIqama) "${data.iqamaLabel} ${data.iqamaTime}" else "${data.nextName} ${data.nextTime}"
+        }
+        val units = capsuleUnits(context)
+        fun digits(value: Long) = value.toString().map { units.zeroDigit + (it - '0') }.joinToString("")
+        val name: String
+        val time: String
+        if (waitingIqama) {
+            name = data.prevName
+            // عزل الاتجاه يبقي علامة + قبل الرقم في النص العربي.
+            time = "\u2066+${digits((now - data.prevAtMillis) / MINUTE_MILLIS)}\u2069 ${units.minute}"
+        } else {
+            name = data.nextName
+            val left = ((data.nextAtMillis - now).coerceAtLeast(0L) + MINUTE_MILLIS - 1) / MINUTE_MILLIS
+            time = if (left < 60) "${digits(left)} ${units.minute}"
+            else "${digits(left / 60)}${units.hour} ${digits(left % 60)}${units.minute}"
+        }
+        return if (name.length <= MAX_LEADING_NAME) "$name $time" else "$time $name"
+    }
+
+    /** رمز الخانة مكان شعار التطبيق في الكبسولة، كرموز الودجات. */
+    private fun slotIcon(index: Int): Int = when (index) {
+        0 -> R.drawable.ic_w_fajr
+        1 -> R.drawable.ic_w_sunrise
+        2 -> R.drawable.ic_w_sun
+        3 -> R.drawable.ic_w_sun_low
+        4 -> R.drawable.ic_w_sunset
+        5, 7 -> R.drawable.ic_w_moon_stars
+        6 -> R.drawable.ic_w_moon
+        else -> R.drawable.ic_notification
+    }
 
     // ─── النشر ───
 
@@ -275,7 +369,7 @@ object PrayerCountdownNotifier {
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_STOPWATCH)
         if (capsuleMode(context)) {
-            applyCapsule(builder, data)
+            applyCapsule(context, builder, data)
         } else {
             builder
                 .setContentTitle("${data.nextLabel}: ${data.nextName} ${data.nextTime}")
@@ -293,16 +387,24 @@ object PrayerCountdownNotifier {
      *
      * بين الأذان والإقامة: الصلاة الحالية ووقتها، وعدّاد تصاعدي منذ الأذان،
      * ووقت الإقامة. وبعد الإقامة: عدّ تنازلي للقادمة. منبّه الحدّ يعيد النشر
-     * لحظة الإقامة فيتبدّل الطوران.
+     * لحظة الإقامة فيتبدّل الطوران. والتوسيع يعرض السابقة وإقامتها والقادمة معًا.
      */
-    private fun applyCapsule(builder: Notification.Builder, data: PrayerCountdownData) {
+    private fun applyCapsule(context: Context, builder: Notification.Builder, data: PrayerCountdownData) {
         val now = System.currentTimeMillis()
-        if (data.inIqamaWindow(now)) {
-            // «مضى على الظهر • 12:30» ثم «الظهر ١٢:٠٧ م · الإقامة ١٢:٢٢ م».
-            val prevTitle = listOf(data.prevName, data.prevTime).filter { it.isNotEmpty() }.joinToString(" ")
+        val waitingIqama = data.inIqamaWindow(now)
+        // «الظهر ١٢:٠٧ م · الإقامة ١٢:٢٢ م»
+        val prevLine = listOf(
+            "${data.prevName} ${data.prevTime}".takeIf { data.prevTime.isNotEmpty() },
+            "${data.iqamaLabel} ${data.iqamaTime}".takeIf { data.iqamaTime.isNotEmpty() }
+        ).filterNotNull().joinToString(" · ")
+        if (waitingIqama) {
+            // «مضى على الظهر • 12:30» ثم سطر السابقة وإقامتها.
             builder
                 .setContentTitle("${data.elapsedLabel} ${data.prevName}")
-                .setContentText("$prevTitle · ${data.iqamaLabel} ${data.iqamaTime}")
+                .setContentText(prevLine)
+                .setStyle(Notification.BigTextStyle().bigText(
+                    "$prevLine\n${data.nextLabel}: ${data.nextName} ${data.nextTime}"
+                ))
                 .setWhen(data.prevAtMillis)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(false)
@@ -311,11 +413,18 @@ object PrayerCountdownNotifier {
             builder
                 .setContentTitle("${data.nextName} ${data.nextTime}")
                 .setContentText(data.nextLabel)
+                .setStyle(Notification.BigTextStyle().bigText(
+                    listOf(data.nextLabel, prevLine).filter { it.isNotEmpty() }.joinToString("\n")
+                ))
                 .setWhen(data.nextAtMillis)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
         }
+        if (Build.VERSION.SDK_INT >= 36 && needsStaticText()) {
+            builder.setShortCriticalText(capsuleText(context, data, now))
+        }
         builder
+            .setSmallIcon(slotIcon(if (waitingIqama) data.prevIndex else data.nextIndex))
             .setShowWhen(true)
             .addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED, true) })
     }
@@ -330,6 +439,7 @@ object PrayerCountdownNotifier {
         } catch (e: SecurityException) {
             // سُحب إذن الإشعارات (أندرويد 13+)؛ لا شيء لنفعله هنا.
         }
+        armTick(context, data)
     }
 
     /// الحالة الراهنة للعرض بعد حدث نظام: المخزونة إن ظلت صالحة، وإلا
@@ -354,6 +464,37 @@ object PrayerCountdownNotifier {
     }
 
     // ─── التسليح ───
+
+    private fun tickPendingIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        TICK_REQUEST_CODE,
+        Intent(context, CountdownNotificationReceiver::class.java).setAction(ACTION_TICK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
+    /**
+     * يسلّح تبدّل الدقيقة التالي لنص الكبسولة. RTC بلا إيقاظ: لا يعمل
+     * والشاشة نائمة، ويُنفَّذ المؤجَّل فور استيقاظها؛ فلا يستهلك البطارية.
+     */
+    private fun armTick(context: Context, data: PrayerCountdownData) {
+        val manager = alarmManager(context)
+        val pending = tickPendingIntent(context)
+        val now = System.currentTimeMillis()
+        if (!needsStaticText() || !capsuleMode(context) || !canTick(context) || data.nextAtMillis <= now) {
+            manager.cancel(pending)
+            return
+        }
+        val untilFlip = if (data.inIqamaWindow(now)) {
+            MINUTE_MILLIS - (now - data.prevAtMillis) % MINUTE_MILLIS
+        } else {
+            ((data.nextAtMillis - now) % MINUTE_MILLIS).let { if (it == 0L) MINUTE_MILLIS else it }
+        }
+        try {
+            manager.setExact(AlarmManager.RTC, now + untilFlip + 50, pending)
+        } catch (e: SecurityException) {
+            manager.cancel(pending)
+        }
+    }
 
     private fun boundaryPendingIntent(context: Context): PendingIntent =
         boundaryPendingIntentWithIndex(context, 0)

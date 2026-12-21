@@ -114,7 +114,7 @@ private struct CustomMainView: View {
                             HStack(spacing: 6) {
                                 PrayerSymbol(kind: next.kind, palette: palette)
                                 Text(WidgetText.next.localized(lang))
-                                    .font(.footnote)
+                                    .widgetFont(.footnote)
                                     .foregroundStyle(palette.secondary)
                             }
                         }
@@ -122,12 +122,12 @@ private struct CustomMainView: View {
                     .padding(.bottom, 2)
                 }
                 Text(next.name)
-                    .font(.system(size: nameSize, weight: .semibold))
+                    .widgetFont(nameSize, .semibold)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .widgetMinScale(0.6)
                     .widgetAccentable()
                 Text(schedule.headlineTime)
-                    .font(.subheadline)
+                    .widgetFont(.subheadline)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
             }
@@ -135,30 +135,30 @@ private struct CustomMainView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text([("\(next.name) \(schedule.headlineTime)"), schedule.ramadanLabel]
                     .compactMap { $0 }.joined(separator: " · "))
-                    .font(.footnote)
+                    .widgetFont(.footnote)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
                 countdownText(to: next.date, lang: lang, prefix: false)
-                    .font(.system(size: timerSize, weight: .semibold))
+                    .widgetFont(timerSize, .semibold)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .widgetMinScale(0.5)
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()
             }
         case .hijri:
             VStack(alignment: .leading, spacing: 0) {
                 Text(formatWeekday(schedule.now, lang: lang))
-                    .font(.footnote)
+                    .widgetFont(.footnote)
                     .foregroundStyle(palette.secondary)
                 Text(formatHijriDate(schedule.now, lang: lang))
-                    .font(.system(size: nameSize - 4, weight: .semibold))
+                    .widgetFont(nameSize - 4, .semibold)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .widgetMinScale(0.5)
                     .widgetAccentable()
                 Text(formatGregorianDayMonth(schedule.now, lang: lang))
-                    .font(.subheadline)
+                    .widgetFont(.subheadline)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
             }
@@ -282,10 +282,10 @@ private struct CustomItemView: View {
                                   @ViewBuilder value: () -> Value) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol)
-                .font(.system(size: fontSize - 2, weight: .semibold))
+                .widgetFont(fontSize - 2, .semibold)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
-                .frame(width: fontSize + 2)
+                .widgetFrame(width: fontSize + 2, share: 0.3)
                 .accessibilityHidden(true)
             Text(label)
                 .foregroundStyle(highlighted ? palette.accent : palette.secondary)
@@ -293,8 +293,8 @@ private struct CustomItemView: View {
             value()
                 .foregroundStyle(highlighted ? palette.accent : palette.primary)
         }
-        .font(.system(size: fontSize))
+        .widgetFont(fontSize)
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .widgetMinScale(0.7)
     }
 }

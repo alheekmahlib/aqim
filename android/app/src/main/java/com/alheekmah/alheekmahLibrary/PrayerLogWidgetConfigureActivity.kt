@@ -22,7 +22,7 @@ class PrayerLogWidgetConfigureActivity : AppCompatActivity() {
 
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var config: PrayerLogConfig
-    private lateinit var size: WidgetSize
+    private lateinit var size: ResolvedSize
     private lateinit var text: WidgetText
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +40,7 @@ class PrayerLogWidgetConfigureActivity : AppCompatActivity() {
         val prefs = HomeWidgetPlugin.getData(this)
         text = WidgetText(this, prefs.getString("app_language", null) ?: Locale.getDefault().language)
         config = PrayerLogConfigStore.load(this, widgetId)
-        size = PrayerWidget.resolveSize(this, AppWidgetManager.getInstance(this), widgetId, WidgetSize.MEDIUM).size
+        size = PrayerWidget.resolveSize(this, AppWidgetManager.getInstance(this), widgetId, WidgetSize.MEDIUM)
 
         setContentView(R.layout.activity_prayer_log_configure)
         findViewById<View>(R.id.config_root).layoutDirection =
@@ -89,7 +89,7 @@ class PrayerLogWidgetConfigureActivity : AppCompatActivity() {
         container.removeAllViews()
         val views = PrayerLogWidget.buildViews(this, HomeWidgetPlugin.getData(this), config, size, interactive = false)
         val density = resources.displayMetrics.density
-        val (w, h) = when (size) {
+        val (w, h) = when (size.size) {
             WidgetSize.SMALL -> 170 to 170
             WidgetSize.MEDIUM -> 340 to 170
             WidgetSize.LARGE -> 340 to 360

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نظير wp_timer_* بلا autoSize؛ WidgetFont يحدد حجمه حين يكبَّر الخط أو يصغَّر. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/c"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="sans-serif-medium"
+    android:gravity="start|center_vertical"
+    android:fallbackLineSpacing="false"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    tools:targetApi="p" />

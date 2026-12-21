@@ -19,13 +19,15 @@ struct WidgetAppearance {
 
     let accent: Accent
     let theme: Theme
+    var fontScale: CGFloat = 1
 
     static let `default` = WidgetAppearance(accent: .sage, theme: .system)
 
     static func load(from defaults: UserDefaults?) -> WidgetAppearance {
         WidgetAppearance(
             accent: Accent(rawValue: defaults?.string(forKey: "widgetAccent") ?? "") ?? .sage,
-            theme: Theme(rawValue: defaults?.string(forKey: "widgetTheme") ?? "") ?? .system
+            theme: Theme(rawValue: defaults?.string(forKey: "widgetTheme") ?? "") ?? .system,
+            fontScale: WidgetFontScale.load(from: defaults)
         )
     }
 }

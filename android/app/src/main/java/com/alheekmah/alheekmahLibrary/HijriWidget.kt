@@ -105,7 +105,7 @@ class HijriWidget : HomeWidgetProvider() {
 
     private fun update(context: Context, manager: AppWidgetManager, id: Int, prefs: SharedPreferences) {
         val size = PrayerWidget.resolveSize(context, manager, id, WidgetSize.SMALL)
-        val views = buildViews(context, prefs, HijriConfigStore.load(context, id), size.size)
+        val views = buildViews(context, prefs, HijriConfigStore.load(context, id), size)
         views.setOnClickPendingIntent(com.alheekmah.aqimApp.R.id.widget_root, openCalendar(context))
         manager.updateAppWidget(id, views)
     }
@@ -114,12 +114,15 @@ class HijriWidget : HomeWidgetProvider() {
         private const val MIDNIGHT_REQUEST = 700_001
         private const val OPEN_REQUEST = 700_002
 
-        fun buildViews(context: Context, prefs: SharedPreferences, config: HijriConfig, size: WidgetSize): RemoteViews {
+        fun buildViews(context: Context, prefs: SharedPreferences, config: HijriConfig, size: ResolvedSize): RemoteViews {
             val lang = prefs.getString("app_language", null) ?: Locale.getDefault().language
             val text = WidgetText(context, lang)
             val state = HijriState(LocalDate.now(), HijriAdjustment.load(prefs), config.showWhiteDays)
             val palette = WidgetPalette.make(context, prefs, InstanceConfig(systemColors = config.systemColors))
-            return HijriRenderer(context, state, HijriStrings(prefs, text), text, palette, config).render(size)
+            val strings = HijriStrings(prefs, text)
+            return WidgetFont.fit(context, prefs, size) { font ->
+                HijriRenderer(context, state, strings, text, palette, config, font).render(size.size)
+            }
         }
 
         /** يفتح تقويم المناسبات في التطبيق؛ يصل إلى Flutter عبر HomeWidget.widgetClicked. */

@@ -149,7 +149,7 @@ struct HijriEntryView: View {
     }
 
     var body: some View {
-        content
+        WidgetFontFit(scale: entry.appearance.fontScale) { content }
             .foregroundStyle(palette.primary)
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.locale, widgetLocale(entry.lang))
@@ -262,35 +262,36 @@ private struct HijriSmallView: View {
     @ViewBuilder private var top: some View {
         switch model.line {
         case .day:
-            Text(model.strings.today).font(.footnote).foregroundStyle(palette.secondary)
+            Text(model.strings.today).widgetFont(.footnote).foregroundStyle(palette.secondary)
         case .season(let occasion, _) where occasion.fixedLength != nil || occasion == .lastTen:
             Text(model.strings.name(occasion))
-                .font(.footnote.weight(.medium))
+                .widgetFont(.footnote, .medium)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
                 .lineLimit(1)
         default:
-            Text(model.weekdayLine).font(.footnote).foregroundStyle(palette.secondary).lineLimit(1)
+            Text(model.weekdayLine).widgetFont(.footnote).foregroundStyle(palette.secondary).lineLimit(1)
+                .widgetMinScale(0.8)
         }
     }
 
     @ViewBuilder private var middle: some View {
         if case .day(let occasion) = model.line {
             Text(model.strings.name(occasion))
-                .font(.system(size: 28, weight: .semibold))
+                .widgetFont(28, .semibold)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
                 .lineLimit(2)
-                .minimumScaleFactor(0.6)
+                .widgetMinScale(0.6)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 Text(model.dayNumber)
-                    .font(.system(size: 46, weight: .semibold))
+                    .widgetFont(46, .semibold)
                     .lineLimit(1)
                 Text(model.monthYear)
-                    .font(.system(size: 16, weight: .medium))
+                    .widgetFont(16, .medium)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .widgetMinScale(0.7)
             }
         }
     }
@@ -298,23 +299,23 @@ private struct HijriSmallView: View {
     @ViewBuilder private var bottom: some View {
         switch model.line {
         case .day:
-            Text(model.hijriFull).font(.footnote).foregroundStyle(palette.secondary).lineLimit(1)
-                .minimumScaleFactor(0.8)
+            Text(model.hijriFull).widgetFont(.footnote).foregroundStyle(palette.secondary).lineLimit(1)
+                .widgetMinScale(0.8)
         case .season(let occasion, let index) where occasion.fixedLength != nil:
             SeasonSegments(done: index, total: occasion.fixedLength ?? 10, palette: palette)
         case .season, .upcoming:
             if let next = model.state.next, model.config.showOccasion {
                 Text(model.strings.upcoming(next))
-                    .font(.footnote.weight(next.days == 1 ? .semibold : .medium))
+                    .widgetFont(.footnote, next.days == 1 ? .semibold : .medium)
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
             }
         case .none:
             if model.config.showGregorian {
                 Text(formatGregorianDayMonth(model.state.date, lang: model.lang))
-                    .font(.footnote).foregroundStyle(palette.tertiary)
+                    .widgetFont(.footnote).foregroundStyle(palette.tertiary)
             }
         }
     }
@@ -331,20 +332,20 @@ private struct HijriMediumView: View {
         HStack(spacing: 16) {
             VStack(spacing: 2) {
                 Text(model.dayNumber)
-                    .font(.system(size: 44, weight: .semibold))
+                    .widgetFont(44, .semibold)
                     .lineLimit(1)
                 Text(model.monthYear)
-                    .font(.system(size: 15, weight: .medium))
+                    .widgetFont(15, .medium)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .widgetMinScale(0.7)
                 Text(model.weekdayLine)
-                    .font(.caption)
+                    .widgetFont(.caption)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .widgetMinScale(0.7)
             }
             .multilineTextAlignment(.center)
-            .frame(width: 118)
+            .widgetFrame(width: 118, share: 0.5)
 
             Rectangle().fill(palette.track).frame(width: 1)
 
@@ -357,57 +358,57 @@ private struct HijriMediumView: View {
     @ViewBuilder private var side: some View {
         switch model.line {
         case .day(let occasion):
-            Text(model.strings.today).font(.caption).foregroundStyle(palette.secondary)
+            Text(model.strings.today).widgetFont(.caption).foregroundStyle(palette.secondary)
             Text(model.strings.name(occasion))
-                .font(.system(size: 26, weight: .semibold))
+                .widgetFont(26, .semibold)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
                 .lineLimit(2)
-                .minimumScaleFactor(0.6)
+                .widgetMinScale(0.6)
             if let after = model.afterCurrent {
-                Text(after).font(.subheadline).foregroundStyle(palette.secondary).lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text(after).widgetFont(.subheadline).foregroundStyle(palette.secondary).lineLimit(1)
+                    .widgetMinScale(0.8)
             }
         case .season(let occasion, let index):
             Text(model.strings.name(occasion))
-                .font(.system(size: 20, weight: .semibold))
+                .widgetFont(20, .semibold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .widgetMinScale(0.7)
             if let total = occasion.fixedLength {
                 Text(model.strings.dayOf(index, total: total))
-                    .font(.footnote).foregroundStyle(palette.secondary)
+                    .widgetFont(.footnote).foregroundStyle(palette.secondary)
                 SeasonSegments(done: index, total: total, palette: palette).padding(.vertical, 4)
             } else {
                 Text(model.strings.dayIn(index, occasion))
-                    .font(.footnote).foregroundStyle(palette.secondary).lineLimit(1)
+                    .widgetFont(.footnote).foregroundStyle(palette.secondary).lineLimit(1)
             }
             if let after = model.afterCurrent {
                 Text(after)
-                    .font(.subheadline.weight(.medium))
+                    .widgetFont(.subheadline, .medium)
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
             }
         case .upcoming(let next):
-            Text(model.strings.nextOccasion).font(.caption).foregroundStyle(palette.secondary)
+            Text(model.strings.nextOccasion).widgetFont(.caption).foregroundStyle(palette.secondary)
             Text(model.strings.name(next.occasion))
-                .font(.system(size: 24, weight: .semibold))
+                .widgetFont(24, .semibold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .widgetMinScale(0.6)
             Text(model.strings.relative(days: next.days))
-                .font(.system(size: next.days == 1 ? 20 : 16, weight: next.days == 1 ? .semibold : .medium))
+                .widgetFont(next.days == 1 ? 20 : 16, next.days == 1 ? .semibold : .medium)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
                 .lineLimit(1)
-            Text(model.dateLine(next.date)).font(.caption).foregroundStyle(palette.tertiary).lineLimit(1)
+            Text(model.dateLine(next.date)).widgetFont(.caption).foregroundStyle(palette.tertiary).lineLimit(1)
         case .none:
-            Text(model.weekday).font(.caption).foregroundStyle(palette.secondary)
+            Text(model.weekday).widgetFont(.caption).foregroundStyle(palette.secondary)
             if model.config.showGregorian {
                 Text(formatGregorianFull(model.state.date, lang: model.lang))
-                    .font(.system(size: 20, weight: .semibold))
+                    .widgetFont(20, .semibold)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .widgetMinScale(0.7)
             }
         }
     }
@@ -449,18 +450,18 @@ private struct HijriLargeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(model.monthYear).font(.system(size: 20, weight: .semibold)).lineLimit(1)
+                Text(model.monthYear).widgetFont(20, .semibold).lineLimit(1)
                 Spacer(minLength: 8)
                 if model.config.showGregorian {
                     Text(formatGregorianSpan(model.state, lang: model.lang))
-                        .font(.caption).foregroundStyle(palette.tertiary).lineLimit(1).minimumScaleFactor(0.7)
+                        .widgetFont(.caption).foregroundStyle(palette.tertiary).lineLimit(1).widgetMinScale(0.7)
                 }
             }
 
             VStack(spacing: 3) {
                 HStack(spacing: 4) {
                     ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                        Text(symbol).font(.caption).foregroundStyle(palette.tertiary).frame(maxWidth: .infinity)
+                        Text(symbol).widgetFont(.caption).foregroundStyle(palette.tertiary).frame(maxWidth: .infinity)
                     }
                 }
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -477,10 +478,10 @@ private struct HijriLargeView: View {
             if let text = footer {
                 Rectangle().fill(palette.track).frame(height: 1)
                 HStack(alignment: .firstTextBaseline) {
-                    Text(text.leading).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(text.leading).widgetFont(.subheadline).lineLimit(1).widgetMinScale(0.8)
                     Spacer(minLength: 8)
                     Text(text.trailing)
-                        .font(.subheadline.weight(.medium))
+                        .widgetFont(.subheadline, .medium)
                         .foregroundStyle(palette.accent)
                         .widgetAccentable()
                         .lineLimit(1)
@@ -512,15 +513,15 @@ private struct HijriLargeView: View {
             let marked = !isToday && model.config.showOccasion && occasion.map { !$0.isSeason } == true
             VStack(spacing: 0) {
                 Text(model.strings.number(day))
-                    .font(.system(size: 15, weight: isToday ? .bold : .medium))
+                    .widgetFont(15, isToday ? .bold : .medium)
                 if model.config.showGregorian {
                     Text(model.strings.number(Calendar.current.component(.day, from: model.state.gregorian(forHijriDay: day))))
-                        .font(.system(size: 10.5))
+                        .widgetFont(10.5)
                         .foregroundStyle(isToday && palette.isFullColor ? AnyShapeStyle(palette.background.opacity(0.72)) : AnyShapeStyle(palette.tertiary))
                 }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .widgetMinScale(0.7)
             .foregroundStyle(isToday && palette.isFullColor ? palette.background : palette.primary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {

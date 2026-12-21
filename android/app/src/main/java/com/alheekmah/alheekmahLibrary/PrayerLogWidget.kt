@@ -83,7 +83,7 @@ class PrayerLogWidget : HomeWidgetProvider() {
     }
 
     private fun update(context: Context, manager: AppWidgetManager, id: Int, prefs: SharedPreferences) {
-        val size = PrayerWidget.resolveSize(context, manager, id, WidgetSize.MEDIUM).size
+        val size = PrayerWidget.resolveSize(context, manager, id, WidgetSize.MEDIUM)
         val views = buildViews(context, prefs, PrayerLogConfigStore.load(context, id), size, interactive = true)
         views.setOnClickPendingIntent(R.id.widget_root, openApp(context))
         manager.updateAppWidget(id, views)
@@ -109,7 +109,7 @@ class PrayerLogWidget : HomeWidgetProvider() {
             context: Context,
             prefs: SharedPreferences,
             config: PrayerLogConfig,
-            size: WidgetSize,
+            size: ResolvedSize,
             interactive: Boolean,
         ): RemoteViews {
             val lang = prefs.getString("app_language", null) ?: Locale.getDefault().language
@@ -130,7 +130,9 @@ class PrayerLogWidget : HomeWidgetProvider() {
                 config = config,
             )
             val toggle: ((Int) -> PendingIntent)? = if (interactive) { index -> toggleIntent(context, model.day, index) } else null
-            return PrayerLogRenderer(context, model, palette, toggle).render(size)
+            return WidgetFont.fit(context, prefs, size) { font ->
+                PrayerLogRenderer(context, model, palette, toggle, font).render(size.size)
+            }
         }
 
         /** لمسة صلاة: بثّ صريح إلى المزوّد، رمز طلب لكل صلاة كي لا تتشارك الإضافات. */

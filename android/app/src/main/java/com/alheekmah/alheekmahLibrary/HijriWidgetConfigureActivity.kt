@@ -22,7 +22,7 @@ class HijriWidgetConfigureActivity : AppCompatActivity() {
 
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var config: HijriConfig
-    private lateinit var size: WidgetSize
+    private lateinit var size: ResolvedSize
     private lateinit var text: WidgetText
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +40,7 @@ class HijriWidgetConfigureActivity : AppCompatActivity() {
         val prefs = HomeWidgetPlugin.getData(this)
         text = WidgetText(this, prefs.getString("app_language", null) ?: Locale.getDefault().language)
         config = HijriConfigStore.load(this, widgetId)
-        size = PrayerWidget.resolveSize(this, AppWidgetManager.getInstance(this), widgetId, WidgetSize.SMALL).size
+        size = PrayerWidget.resolveSize(this, AppWidgetManager.getInstance(this), widgetId, WidgetSize.SMALL)
 
         setContentView(R.layout.activity_hijri_configure)
         findViewById<View>(R.id.config_root).layoutDirection =
@@ -92,7 +92,7 @@ class HijriWidgetConfigureActivity : AppCompatActivity() {
         container.removeAllViews()
         val views = HijriWidget.buildViews(this, HomeWidgetPlugin.getData(this), config, size)
         val density = resources.displayMetrics.density
-        val (w, h) = when (size) {
+        val (w, h) = when (size.size) {
             WidgetSize.SMALL -> 170 to 170
             WidgetSize.MEDIUM -> 340 to 170
             WidgetSize.LARGE -> 340 to 360

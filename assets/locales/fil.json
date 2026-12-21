@@ -514,13 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_5_0": "۞ Dinagdag ang mga oras ng Iqama na may mako-customize na oras at mga notification.\n۞ Pagkakataong baguhin ang itsura ng screen ng Qibla.\n۞ Pinapanatili ng menu bar mode sa macOS ang mga notification ng panalangin nang hindi binubuksan ang app.\n۞ Mas maaasahang mga notification kahit nakasara ang auto-location, kasama ang pag-aayos ng pag-update ng widget sa Android.\n۞ Mga pagpapabuti sa performance at stability.",
-  "@whatsNew_1_5_0": {
-    "type": "text",
-    "placeholders": {}
-  },
   "whatsNew_1_6_0": "۞ Bagong disenyo ng mga kard ng dasal sa home screen na may live na progreso ng kasalukuyang dasal: mga haligi ng araw, orbit ng araw na may countdown ng adhan bawat segundo, at buong buwang kalendaryong Hijri na may countdown sa Ramadan at sa mga puting araw.\n۞ Mga bagong kard: mga ikatlo ng gabi, compact na bar ng dasal, at \"Mga dasal ko ngayon\" para itala ang iyong mga dasal at sundan ang sunod-sunod mong kumpletong araw.\n۞ Ipinapakita na ang oras ng pagdarasal para sa huling naka-save na lokasyon kahit naka-off ang awtomatikong lokasyon.\n۞ Hanafi na ang default para sa Asr sa 14 na bansa (kabilang ang Turkey, Pakistan at Bangladesh) para sa hindi pa pumili ng madhab, kasama ang 62 bagong bansa at mga pangalan ng bansa sa bawat wika.\n۞ Naayos ang napiling madhab (Hanafi/Shafi) na hindi nailalapat nang tama sa Asr, at agad nang nailalapat ang patakaran sa mataas na latitude.\n۞ Bagong disenyo ng mga prayer widget sa iOS at Android na may iba't ibang istilo ng pagpapakita, at pahinang \"I-customize ang mga widget\" para piliin ang hitsura, kulay at nilalaman ng bawat laki.\n۞ Mga bagong widget: petsang Hijri kasama ang susunod na okasyon, at \"Aking mga salah ngayon\" para itala ang salah sa isang tap nang hindi binubuksan ang app.\n۞ Awtomatikong Ramadan mode sa prayer widget: countdown sa iftar at suhoor, may badge ng huling sampung gabi.\n۞ Pumili ng font ng app mula sa ilang font.\n۞ Naayos ang Live Activity na humihinto sa 0:00 pagkatapos ng oras ng salah.\n۞ Mga pagpapabuti sa performance at katatagan.",
   "whatsNew_1_6_1": "۞ Salamin at transparent na background para sa mga widget, mula sa \"I-customize ang mga widget\".\n۞ Prayer capsule sa Android 16 pataas: ang oras mula nang adhan at ang oras ng iqama, saka ang countdown sa susunod na salah. Sa mga suportadong telepono, lumalabas ito sa tabi ng camera. I-on ang \"Capsule sa status bar\" sa mga setting ng panalangin.\n۞ Bagong disenyo ng Live Activity at Dynamic Island sa iPhone, na nagpapakita ng oras ng iqama at ng oras mula nang adhan.\n۞ Naayos ang mga numerong naputol sa patuloy na notification ng panalangin sa Android.",
+  "whatsNew_1_6_2": "۞ Piliin ang laki ng font ng mga widget: buksan ang \"I-customize ang mga widget\", saka ang \"Laki ng font\". Lumalaki ang teksto sa bawat widget hanggang sa kasya.\n۞ Ipinapakita na ng prayer capsule sa Android 16 pataas ang pangalan ng salah kasama ang oras. Palawakin ito para makita ang adhan, ang iqama at ang susunod na salah.\n۞ Mas malaki at mas malinaw na ang mga pamagat at countdown na Arabic sa mga widget sa Android.",
   "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
@@ -1584,6 +1580,12 @@
   "widgetBackground_solid": "Solid",
   "widgetBackground_glass": "Salamin",
   "widgetBackground_transparent": "Transparent",
+  "widgetFontTitle": "Laki ng font",
+  "widgetFont_small": "Maliit",
+  "widgetFont_normal": "Default",
+  "widgetFont_large": "Malaki",
+  "widgetFont_largest": "Pinakamalaki",
+  "widgetFontHint": "Lumalaki ang teksto sa bawat widget hanggang sa kasya lang. Bawasan ang mga item para mas lumaki.",
   "prayerCountdownCapsule": "Capsule sa status bar",
   "prayerCountdownCapsulePermission": "I-on ang “Live notifications” para sa Aqim sa system settings para lumabas ang capsule",
   "widgetConfigTitle": "Widget ng salah",

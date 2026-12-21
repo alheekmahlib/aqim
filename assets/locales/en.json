@@ -514,13 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_5_0": "۞ Added Iqama times with customizable timing and notifications.\n۞ Ability to change the Qibla screen style.\n۞ Menu bar mode on macOS keeps prayer notifications coming without opening the app.\n۞ More reliable notifications even with auto-location turned off, plus a fix for the Android widget.\n۞ Performance and stability improvements.",
-  "@whatsNew_1_5_0": {
-    "type": "text",
-    "placeholders": {}
-  },
   "whatsNew_1_6_0": "۞ Redesigned prayer cards on the home screen with live progress for the current prayer: day pillars, a sun orbit with a per-second adhan countdown, and a full Hijri month calendar counting down to Ramadan and the white days.\n۞ New cards: night thirds, a compact prayer bar, and \"My prayers today\" to log your prayers and track your streak of complete days.\n۞ Prayer times now show for your last saved location even with auto-location turned off.\n۞ Hanafi is now the default for Asr in 14 countries (including Turkey, Pakistan and Bangladesh) for anyone who hasn't chosen a madhab, plus 62 new countries and country names in every language.\n۞ Fixed the chosen madhab (Hanafi/Shafi) not applying correctly to Asr, and the high-latitude rule now applies immediately.\n۞ Redesigned prayer widgets on iOS and Android with several display styles, plus a \"Customize widgets\" page to pick the look, color and content for each size.\n۞ New widgets: Hijri date with the next occasion, and \"My prayers today\" to log a prayer with one tap without opening the app.\n۞ Automatic Ramadan mode in the prayer widget: countdown to iftar and suhoor, with a last-ten-nights badge.\n۞ Choose the app font from several fonts.\n۞ Fixed the Live Activity freezing on 0:00 after the prayer time.\n۞ Performance and stability improvements.",
   "whatsNew_1_6_1": "۞ Glass and transparent backgrounds for widgets, from \"Customize widgets\".\n۞ A prayer capsule on Android 16 and later: time since the adhan and the iqama time, then the countdown to the next prayer. On supported phones it appears next to the camera. Turn on \"Status bar capsule\" in the prayer settings.\n۞ Redesigned Live Activity and Dynamic Island on iPhone, showing the iqama time and the time since the adhan.\n۞ Fixed the numbers being cut off in the persistent prayer notification on Android.",
+  "whatsNew_1_6_2": "۞ Choose the font size of your widgets: open \"Customize widgets\", then \"Font size\". Text grows in each widget as far as it fits.\n۞ The prayer capsule on Android 16 and later now shows the prayer name together with the time. Expand it to see the adhan, the iqama and the next prayer.\n۞ Arabic titles and countdowns in Android widgets are now larger and clearer.",
   "@whatsNew_1_6_0": {
     "type": "text",
     "placeholders": {}
@@ -1649,6 +1645,12 @@
   "widgetBackground_solid": "Solid",
   "widgetBackground_glass": "Glass",
   "widgetBackground_transparent": "Transparent",
+  "widgetFontTitle": "Font size",
+  "widgetFont_small": "Small",
+  "widgetFont_normal": "Default",
+  "widgetFont_large": "Large",
+  "widgetFont_largest": "Largest",
+  "widgetFontHint": "Text grows in each widget only as far as it fits. Show fewer items to make it larger.",
   "prayerCountdownCapsule": "Status bar capsule",
   "prayerCountdownCapsulePermission": "Turn on “Live notifications” for Aqim in system settings to show the capsule",
   "widgetConfigTitle": "Prayer widget",

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/c"
     android:layout_width="match_parent"
     android:layout_height="46dp"
+    android:fallbackLineSpacing="false"
     android:includeFontPadding="false"
     android:fontFamily="sans-serif-medium"
     android:gravity="start|center_vertical"
@@ -10,4 +12,5 @@
     android:autoSizeTextType="uniform"
     android:autoSizeMinTextSize="14sp"
     android:autoSizeMaxTextSize="38sp"
-    android:autoSizeStepGranularity="1sp" />
+    android:autoSizeStepGranularity="1sp"
+    tools:targetApi="p" />

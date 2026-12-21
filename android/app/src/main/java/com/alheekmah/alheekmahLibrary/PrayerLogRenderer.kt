@@ -10,7 +10,6 @@ import android.graphics.RectF
 import android.icu.text.DateFormatSymbols
 import android.icu.util.ULocale
 import android.os.Build
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
@@ -27,6 +26,7 @@ class PrayerLogRenderer(
     private val model: PrayerLogModel,
     private val palette: WidgetPalette,
     private val toggle: ((Int) -> PendingIntent)?,
+    private val font: WidgetFont,
 ) {
     private val pkg = context.packageName
     private val strings = model.strings
@@ -63,7 +63,7 @@ class PrayerLogRenderer(
     private fun small() = buildList {
         add(label(heading, 13f, palette.secondary))
         add(spacer())
-        add(RemoteViews(pkg, R.layout.pl_count).apply {
+        add(font.part(R.layout.pl_count).apply {
             val (before, after) = strings.countParts
             setTextViewText(R.id.n, strings.number(model.count))
             paint(this, R.id.n, "setTextColor", palette.primary)
@@ -83,7 +83,7 @@ class PrayerLogRenderer(
 
     private fun smallBottom(): RemoteViews? {
         model.smallTarget?.let { index ->
-            return RemoteViews(pkg, R.layout.pl_pill).apply {
+            return font.part(R.layout.pl_pill).apply {
                 setTextViewText(R.id.t, "✓  ${strings.prayedButton(model.prayers[index].name)}")
                 paint(this, R.id.t, "setTextColor", palette.accent)
                 paint(this, R.id.bg, "setColorFilter", palette.accent)
@@ -101,9 +101,9 @@ class PrayerLogRenderer(
         )
     }
 
-    private fun segments() = RemoteViews(pkg, R.layout.wh_segments).apply {
+    private fun segments() = font.part(R.layout.wh_segments).apply {
         for (i in 0 until PrayerLogStore.PRAYER_COUNT) {
-            addView(R.id.s, RemoteViews(pkg, R.layout.wh_segment).apply {
+            addView(R.id.s, font.part(R.layout.wh_segment).apply {
                 if (model.state(i) == SlotState.DONE) fill(this, R.id.i, palette.accent, 1f)
                 else fill(this, R.id.i, palette.primary, TRACK_ALPHA)
             })
@@ -113,15 +113,15 @@ class PrayerLogRenderer(
     // MARK: - المتوسطة
 
     private fun medium() = listOf(
-        RemoteViews(pkg, R.layout.wh_footer).apply {
+        font.part(R.layout.wh_footer).apply {
             setTextViewText(R.id.a, heading)
-            setTextViewTextSize(R.id.a, TypedValue.COMPLEX_UNIT_SP, 15f)
+            font.size(this, R.id.a, 15f)
             paint(this, R.id.a, "setTextColor", palette.primary)
             setTextViewText(R.id.b,
                 if (model.isComplete && model.streak > 0) strings.streakShort(model.streak) else model.countText)
             paint(this, R.id.b, "setTextColor", palette.accent)
         },
-        RemoteViews(pkg, R.layout.pl_columns).apply {
+        font.part(R.layout.pl_columns).apply {
             for (i in 0 until PrayerLogStore.PRAYER_COUNT) addView(R.id.r, slot(R.layout.pl_column, i))
         },
     )
@@ -139,7 +139,7 @@ class PrayerLogRenderer(
         if (model.config.showWeek) add(week())
     }
 
-    private fun header() = RemoteViews(pkg, R.layout.pl_header).apply {
+    private fun header() = font.part(R.layout.pl_header).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, PrayerLogStore.PRAYER_COUNT, model.count, false)
@@ -164,7 +164,7 @@ class PrayerLogRenderer(
         }
     }
 
-    private fun week() = RemoteViews(pkg, R.layout.pl_week).apply {
+    private fun week() = font.part(R.layout.pl_week).apply {
         setTextViewText(R.id.h, strings.thisWeek)
         paint(this, R.id.h, "setTextColor", palette.secondary)
         val symbols = DateFormatSymbols(ULocale(text.lang))
@@ -174,7 +174,7 @@ class PrayerLogRenderer(
             val count = model.store.count(day)
             val full = count == PrayerLogStore.PRAYER_COUNT
             val isToday = offset == days.lastIndex
-            addView(R.id.r, RemoteViews(pkg, R.layout.pl_day).apply {
+            addView(R.id.r, font.part(R.layout.pl_day).apply {
                 setTextViewText(R.id.w, symbols.getOrNull(day.dayOfWeek.value % 7 + 1).orEmpty())
                 paint(this, R.id.w, "setTextColor", palette.tertiary)
                 setTextViewText(R.id.c, strings.number(count))
@@ -203,7 +203,7 @@ class PrayerLogRenderer(
     // MARK: - خانة الصلاة
 
     /** عمود المتوسطة أو صف الكبيرة. تُلمس إن دخل وقتها، وإلا تُعرض باهتة بلا لمسة. */
-    private fun slot(layout: Int, index: Int) = RemoteViews(pkg, layout).apply {
+    private fun slot(layout: Int, index: Int) = font.part(layout).apply {
         val state = model.state(index)
         val isRow = layout == R.layout.pl_row
         box(this, state)
@@ -254,18 +254,18 @@ class PrayerLogRenderer(
     // MARK: - الأجزاء
 
     private fun label(value: String, size: Float, tone: Tone, medium: Boolean = false) =
-        RemoteViews(pkg, if (medium) R.layout.wh_text_medium else R.layout.wh_text).apply {
+        font.part(if (medium) R.layout.wh_text_medium else R.layout.wh_text).apply {
             setTextViewText(R.id.t, value)
-            setTextViewTextSize(R.id.t, TypedValue.COMPLEX_UNIT_SP, size)
+            font.size(this, R.id.t, size)
             paint(this, R.id.t, "setTextColor", tone)
         }
 
     /** أجزاء متتالية تُضاف كما هي إلى المحتوى العمودي. */
-    private fun stack(vararg views: RemoteViews) = RemoteViews(pkg, R.layout.pl_stack).apply {
+    private fun stack(vararg views: RemoteViews) = font.part(R.layout.pl_stack).apply {
         views.forEach { addView(R.id.s, it) }
     }
 
-    private fun spacer() = RemoteViews(pkg, R.layout.wp_spacer)
+    private fun spacer() = font.part(R.layout.wp_spacer)
 
     private fun px(dp: Float) = (dp * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
 

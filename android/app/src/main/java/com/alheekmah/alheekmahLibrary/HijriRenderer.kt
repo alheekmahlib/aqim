@@ -4,7 +4,6 @@ import android.content.Context
 import android.icu.text.DateFormatSymbols
 import android.icu.util.ULocale
 import android.os.Build
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
@@ -43,6 +42,7 @@ class HijriRenderer(
     private val text: WidgetText,
     private val palette: WidgetPalette,
     private val config: HijriConfig,
+    private val font: WidgetFont,
 ) {
     private val pkg = context.packageName
     private val line = OccasionLine.of(state, config.showOccasion)
@@ -120,7 +120,7 @@ class HijriRenderer(
     // MARK: - المتوسطة
 
     private fun medium(): List<RemoteViews> {
-        val view = RemoteViews(pkg, R.layout.wh_medium)
+        val view = font.part(R.layout.wh_medium)
         fill(view, R.id.div, palette.primary, TRACK_ALPHA)
         listOf(
             label(dayNumber, 42f, palette.primary, medium = true, center = true),
@@ -168,8 +168,8 @@ class HijriRenderer(
         add(weekdays())
         add(grid())
         footer()?.let { (leading, trailing) ->
-            add(RemoteViews(pkg, R.layout.wp_divider).apply { fill(this, R.id.d, palette.primary, TRACK_ALPHA) })
-            add(RemoteViews(pkg, R.layout.wh_footer).apply {
+            add(font.part(R.layout.wp_divider).apply { fill(this, R.id.d, palette.primary, TRACK_ALPHA) })
+            add(font.part(R.layout.wh_footer).apply {
                 setTextViewText(R.id.a, leading)
                 setTextViewText(R.id.b, trailing)
                 paint(this, R.id.a, "setTextColor", palette.primary)
@@ -178,13 +178,13 @@ class HijriRenderer(
         }
     }
 
-    private fun header() = RemoteViews(pkg, R.layout.wh_footer).apply {
+    private fun header() = font.part(R.layout.wh_footer).apply {
         setTextViewText(R.id.a, monthYear)
-        setTextViewTextSize(R.id.a, TypedValue.COMPLEX_UNIT_SP, 20f)
+        font.size(this, R.id.a, 20f)
         paint(this, R.id.a, "setTextColor", palette.primary)
         if (config.showGregorian) {
             setTextViewText(R.id.b, formatGregorianSpan(state, text))
-            setTextViewTextSize(R.id.b, TypedValue.COMPLEX_UNIT_SP, 12f)
+            font.size(this, R.id.b, 12f)
             paint(this, R.id.b, "setTextColor", palette.tertiary)
         } else {
             setViewVisibility(R.id.b, View.GONE)
@@ -196,29 +196,29 @@ class HijriRenderer(
 
     private fun weekdayIndex(date: LocalDate) = date.dayOfWeek.value % 7 + 1
 
-    private fun weekdays() = RemoteViews(pkg, R.layout.wh_week_row).apply {
+    private fun weekdays() = font.part(R.layout.wh_week_row).apply {
         val symbols = DateFormatSymbols(ULocale(text.lang))
             .getWeekdays(DateFormatSymbols.STANDALONE, DateFormatSymbols.NARROW)
         for (i in 0 until 7) {
             val day = (firstWeekday - 1 + i) % 7 + 1
-            addView(R.id.r, RemoteViews(pkg, R.layout.wh_weekday).apply {
+            addView(R.id.r, font.part(R.layout.wh_weekday).apply {
                 setTextViewText(R.id.t, symbols.getOrNull(day).orEmpty())
                 paint(this, R.id.t, "setTextColor", palette.tertiary)
             })
         }
     }
 
-    private fun grid() = RemoteViews(pkg, R.layout.wh_grid).apply {
+    private fun grid() = font.part(R.layout.wh_grid).apply {
         val blanks = (weekdayIndex(state.monthStart) - firstWeekday + 7) % 7
         val cells: List<Int?> = List(blanks) { null } + (1..state.monthLength).toList()
         cells.chunked(7).forEach { week ->
-            val row = RemoteViews(pkg, R.layout.wh_grid_row)
+            val row = font.part(R.layout.wh_grid_row)
             (week + List(7 - week.size) { null }).forEach { row.addView(R.id.r, cell(it)) }
             addView(R.id.g, row)
         }
     }
 
-    private fun cell(day: Int?) = RemoteViews(pkg, R.layout.wh_cell).apply {
+    private fun cell(day: Int?) = font.part(R.layout.wh_cell).apply {
         if (day == null) {
             setViewVisibility(R.id.d, View.GONE)
             setViewVisibility(R.id.g, View.GONE)
@@ -274,24 +274,24 @@ class HijriRenderer(
         lines: Int = 1,
         center: Boolean = false,
         top: Int = 0,
-    ) = RemoteViews(pkg, when {
+    ) = font.part(when {
         center && medium -> R.layout.wh_text_medium_center
         center -> R.layout.wh_text_center
         medium -> R.layout.wh_text_medium
         else -> R.layout.wh_text
     }).apply {
         setTextViewText(R.id.t, value)
-        setTextViewTextSize(R.id.t, TypedValue.COMPLEX_UNIT_SP, size)
+        font.size(this, R.id.t, size)
         paint(this, R.id.t, "setTextColor", tone)
         if (lines != 1) setInt(R.id.t, "setMaxLines", lines)
         if (top > 0) setViewPadding(R.id.t, 0, px(top), 0, 0)
     }
 
-    private fun spacer() = RemoteViews(pkg, R.layout.wp_spacer)
+    private fun spacer() = font.part(R.layout.wp_spacer)
 
-    private fun segments(done: Int, total: Int) = RemoteViews(pkg, R.layout.wh_segments).apply {
+    private fun segments(done: Int, total: Int) = font.part(R.layout.wh_segments).apply {
         for (i in 0 until total) {
-            addView(R.id.s, RemoteViews(pkg, R.layout.wh_segment).apply {
+            addView(R.id.s, font.part(R.layout.wh_segment).apply {
                 if (i < done) fill(this, R.id.i, palette.accent, 1f)
                 else fill(this, R.id.i, palette.primary, TRACK_ALPHA)
             })

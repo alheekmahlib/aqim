@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:adhan/adhan.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:hijri_date/hijri_date.dart';
@@ -36,6 +38,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   WidgetThemeMode _mode = WidgetAppearanceService.themeMode;
   WidgetAccent _accent = WidgetAppearanceService.accent;
   WidgetBackground _background = WidgetAppearanceService.background;
+  WidgetFontSize _fontSize = WidgetAppearanceService.fontSize;
   int _hijriAdjust = EventController.instance.adjustHijriDays.value;
   late final Timer _ticker;
 
@@ -101,6 +104,11 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   void _selectBackground(WidgetBackground value) {
     setState(() => _background = value);
     WidgetAppearanceService.setBackground(value, appIsDark: _appIsDark);
+  }
+
+  void _selectFontSize(WidgetFontSize value) {
+    setState(() => _fontSize = value);
+    WidgetAppearanceService.setFontSize(value, appIsDark: _appIsDark);
   }
 
   /// يوم واحد في كل لمسة، وحتى يومين في كل اتجاه: يكفي اختلاف بداية الشهر بين البلدان.
@@ -170,10 +178,26 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
               isDark: previewIsDark,
               accent: _accent,
               background: _background,
+              fontScale: _fontSize.scale,
             ),
           ),
           const Gap(12),
           _Hint(_platformHint('widgetCustomHint')),
+          const Gap(20),
+          _SectionTitle('widgetFontTitle'.tr),
+          const Gap(8),
+          _ChoiceRow(
+            children: [
+              for (final font in WidgetFontSize.values)
+                _ChoiceChip(
+                  label: font.labelKey.tr,
+                  selected: font == _fontSize,
+                  onTap: () => _selectFontSize(font),
+                ),
+            ],
+          ),
+          const Gap(8),
+          _Hint('widgetFontHint'.tr),
           const Gap(20),
           _SectionTitle('widgetMainTitle'.tr),
           const Gap(8),
@@ -649,6 +673,7 @@ class _WidgetPreview extends StatelessWidget {
     required this.isDark,
     required this.accent,
     this.background = WidgetBackground.solid,
+    this.fontScale = 1,
   });
 
   final WidgetSize size;
@@ -658,6 +683,18 @@ class _WidgetPreview extends StatelessWidget {
 
   /// أرضية أندرويد: شفافيتها ولمعة الزجاج كما في WidgetSettings.kt وwidget_glass.xml.
   final WidgetBackground background;
+
+  /// الحجم المطلوب؛ تنزل المعاينة عنه حتى يتسع لها المقاس كما تفعل الودجت.
+  final double fontScale;
+
+  static const _fontStep = .05;
+
+  Iterable<double> get _fontScales sync* {
+    for (var s = fontScale; s > 1 + _fontStep / 2; s -= _fontStep) {
+      yield s;
+    }
+    yield fontScale < 1 ? fontScale : 1;
+  }
 
   Size get _dimensions => switch (size) {
     WidgetSize.small => const Size(170, 170),
@@ -718,16 +755,72 @@ class _WidgetPreview extends StatelessWidget {
             style: TextStyle(color: palette.primary, height: 1.25),
             child: data == null
                 ? const SizedBox.shrink()
-                : _PreviewBody(
-                    size: size,
-                    layout: layout,
-                    palette: palette,
-                    data: data,
+                : _FirstFit(
+                    children: [
+                      for (final scale in _fontScales)
+                        MediaQuery(
+                          data: MediaQuery.of(
+                            context,
+                          ).copyWith(textScaler: TextScaler.linear(scale)),
+                          child: _PreviewBody(
+                            size: size,
+                            layout: layout,
+                            palette: palette,
+                            data: data,
+                            fontScale: scale,
+                          ),
+                        ),
+                    ],
                   ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// يعرض أول ابن يتسع له الارتفاع، وإلا فالأخير؛ نظير ViewThatFits في ودجات iOS.
+class _FirstFit extends MultiChildRenderObjectWidget {
+  const _FirstFit({required super.children});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFirstFit();
+}
+
+class _FirstFitParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFirstFit extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FirstFitParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FirstFitParentData> {
+  RenderBox? _shown;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FirstFitParentData) {
+      child.parentData = _FirstFitParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    _shown = null;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      final fits = child.getMaxIntrinsicHeight(size.width) <= size.height;
+      if (_shown == null && (fits || child == lastChild)) _shown = child;
+      child.layout(BoxConstraints.tight(size));
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_shown case final shown?) context.paintChild(shown, offset);
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    if (_shown case final shown?) visitor(shown);
   }
 }
 
@@ -977,12 +1070,14 @@ class _PreviewBody extends StatelessWidget {
     required this.layout,
     required this.palette,
     required this.data,
+    required this.fontScale,
   });
 
   final WidgetSize size;
   final WidgetLayout layout;
   final _Palette palette;
   final _PreviewData data;
+  final double fontScale;
 
   @override
   Widget build(BuildContext context) {
@@ -1213,14 +1308,15 @@ class _PreviewBody extends StatelessWidget {
     final labelColor = highlighted ? palette.accent : palette.secondary;
     return Row(
       children: [
-        Icon(icon, size: _rowSize, color: palette.accent),
+        Icon(icon, size: _rowSize * fontScale, color: palette.accent),
         const Gap(6),
         Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: _rowSize, color: labelColor),
+          child: _fit(
+            Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(fontSize: _rowSize, color: labelColor),
+            ),
           ),
         ),
         if (value != null)
@@ -1280,7 +1376,7 @@ class _PreviewBody extends StatelessWidget {
     children: [
       for (final (index, prayer) in data.prayers.indexed)
         Container(
-          height: 24,
+          height: 24 * (1 + math.max(fontScale - 1, 0) * .5),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: index == data.nextIndex ? palette.highlight : null,

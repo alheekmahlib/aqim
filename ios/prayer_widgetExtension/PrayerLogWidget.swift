@@ -188,7 +188,7 @@ struct PrayerLogEntryView: View {
     }
 
     var body: some View {
-        content
+        WidgetFontFit(scale: entry.appearance.fontScale) { content }
             .foregroundStyle(palette.primary)
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.locale, widgetLocale(entry.strings.lang))
@@ -200,7 +200,7 @@ struct PrayerLogEntryView: View {
     private var content: some View {
         let model = PrayerLogModel(entry: entry)
         if model.prayers.count != PrayerLogStore.prayerCount {
-            Text(entry.strings.title).font(.footnote).foregroundStyle(palette.secondary)
+            Text(entry.strings.title).widgetFont(.footnote).foregroundStyle(palette.secondary)
         } else {
             switch family {
             case .systemSmall: PrayerLogSmallView(model: model, palette: palette)
@@ -292,17 +292,17 @@ private struct PrayerLogSmallView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(model.isComplete ? model.strings.complete : model.strings.title)
-                .font(.footnote)
+                .widgetFont(.footnote)
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .widgetMinScale(0.8)
             Spacer(minLength: 4)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     let parts = model.strings.countParts
-                    if !parts.before.isEmpty { Text(parts.before).font(.system(size: 15)).foregroundStyle(palette.secondary) }
-                    Text(model.strings.number(model.count)).font(.system(size: 40, weight: .semibold))
-                    Text(parts.after).font(.system(size: 15)).foregroundStyle(palette.secondary)
+                    if !parts.before.isEmpty { Text(parts.before).widgetFont(15).foregroundStyle(palette.secondary) }
+                    Text(model.strings.number(model.count)).widgetFont(40, .semibold)
+                    Text(parts.after).widgetFont(15).foregroundStyle(palette.secondary)
                 }
                 .lineLimit(1)
                 .accessibilityElement(children: .ignore)
@@ -319,13 +319,14 @@ private struct PrayerLogSmallView: View {
         if let index = model.smallTarget {
             Button(intent: model.intent(index)) {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
+                    Image(systemName: "checkmark").widgetFont(13, .bold)
                     Text(model.strings.prayedButton(model.prayers[index].name))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .widgetMinScale(0.7)
                 }
-                .font(.subheadline.weight(.semibold))
+                .widgetFont(.subheadline, .semibold)
                 .foregroundStyle(palette.accent)
+                .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay(Capsule().strokeBorder(palette.accent, lineWidth: 1.5))
                 .contentShape(Capsule())
@@ -335,18 +336,18 @@ private struct PrayerLogSmallView: View {
         } else if model.isComplete {
             if model.streak > 0 {
                 Text(model.strings.streakShort(model.streak))
-                    .font(.subheadline.weight(.semibold))
+                    .widgetFont(.subheadline, .semibold)
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()
                     .frame(maxHeight: .infinity, alignment: .bottom)
             }
         } else if let next = model.nextIndex {
             VStack(alignment: .leading, spacing: 0) {
-                Text(model.strings.next).font(.caption).foregroundStyle(palette.secondary)
+                Text(model.strings.next).widgetFont(.caption).foregroundStyle(palette.secondary)
                 Text("\(model.prayers[next].name) \(model.time(next, withPeriod: true))")
-                    .font(.subheadline.weight(.semibold))
+                    .widgetFont(.subheadline, .semibold)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
@@ -363,11 +364,11 @@ private struct PrayerLogMediumView: View {
         VStack(spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(model.isComplete ? model.strings.complete : model.strings.title)
-                    .font(.subheadline.weight(.semibold))
+                    .widgetFont(.subheadline, .semibold)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text(model.isComplete && model.streak > 0 ? model.strings.streakShort(model.streak) : model.countText)
-                    .font(.subheadline.weight(.semibold))
+                    .widgetFont(.subheadline, .semibold)
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()
                     .lineLimit(1)
@@ -386,12 +387,12 @@ private struct PrayerLogMediumView: View {
         return VStack(spacing: 4) {
             CheckBox(state: state, size: 26, palette: palette)
             Text(model.prayers[index].name)
-                .font(.system(size: 13, weight: .semibold))
+                .widgetFont(13, .semibold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .widgetMinScale(0.7)
             if model.config.showTimes {
                 Text(model.time(index, withPeriod: false))
-                    .font(.system(size: 11))
+                    .widgetFont(11)
                     .foregroundStyle(state == .current ? palette.accent : palette.secondary)
                     .lineLimit(1)
             }
@@ -422,12 +423,12 @@ private struct PrayerLogLargeView: View {
                             Text(model.countText).foregroundStyle(palette.accent).widgetAccentable()
                         }
                     }
-                    .font(.system(size: 17, weight: .semibold))
+                    .widgetFont(17, .semibold)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
                     if model.config.showWeek, model.streak > 0 {
                         Text(model.strings.streak(model.streak))
-                            .font(.caption)
+                            .widgetFont(.caption)
                             .foregroundStyle(model.isComplete ? palette.accent : palette.secondary)
                             .lineLimit(1)
                     }
@@ -465,23 +466,23 @@ private struct PrayerLogLargeView: View {
         return HStack(spacing: 10) {
             CheckBox(state: state, size: 22, palette: palette)
             Text(model.prayers[index].name)
-                .font(.system(size: 14, weight: .semibold))
+                .widgetFont(14, .semibold)
                 .lineLimit(1)
             Spacer(minLength: 6)
             Text(model.stateText(index))
-                .font(.caption)
+                .widgetFont(.caption)
                 .foregroundStyle(state == .current ? palette.accent : palette.secondary)
                 .lineLimit(1)
             if model.config.showTimes {
                 Text(model.time(index, withPeriod: true))
-                    .font(.caption)
+                    .widgetFont(.caption)
                     .foregroundStyle(palette.tertiary)
                     .lineLimit(1)
                     .frame(minWidth: 52, alignment: .trailing)
             }
         }
         .padding(.horizontal, 8)
-        .frame(height: 32)
+        .widgetFrame(height: 32, share: 0.5)
         .background {
             if state == .current { RoundedRectangle(cornerRadius: 10).fill(palette.highlight) }
         }
@@ -494,20 +495,20 @@ private struct PrayerLogLargeView: View {
         formatter.locale = Locale(identifier: model.lang)
         formatter.dateFormat = "EEEEE"
         return VStack(alignment: .leading, spacing: 6) {
-            Text(model.strings.thisWeek).font(.caption).foregroundStyle(palette.secondary)
+            Text(model.strings.thisWeek).widgetFont(.caption).foregroundStyle(palette.secondary)
             HStack(spacing: 4) {
                 ForEach(Array(days.enumerated()), id: \.offset) { offset, day in
                     let count = model.store.count(day)
                     let full = count == PrayerLogStore.prayerCount
                     let isToday = offset == days.count - 1
                     VStack(spacing: 3) {
-                        Text(formatter.string(from: day)).font(.system(size: 10)).foregroundStyle(palette.tertiary)
+                        Text(formatter.string(from: day)).widgetFont(10).foregroundStyle(palette.tertiary)
                         Text(model.strings.number(count))
-                            .font(.system(size: 11, weight: .bold))
+                            .widgetFont(11, .bold)
                             .foregroundStyle(full && palette.isFullColor ? palette.background
                                              : isToday ? palette.accent : palette.secondary)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 24)
+                            .widgetFrame(height: 24, share: 0.5)
                             .background {
                                 let shape = RoundedRectangle(cornerRadius: 7)
                                 if full {

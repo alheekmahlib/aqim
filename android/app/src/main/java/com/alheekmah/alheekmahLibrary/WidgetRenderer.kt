@@ -27,6 +27,7 @@ class WidgetRenderer(
     private val config: InstanceConfig,
     /** عرض المحتوى بعد الحواف، لرسم الشريط صورةً قبل أندرويد ١٢. */
     private val contentWidthDp: Int,
+    private val font: WidgetFont,
 ) {
     private val pkg = context.packageName
 
@@ -146,7 +147,7 @@ class WidgetRenderer(
     }
 
     private fun mediumMinimal(): List<RemoteViews> {
-        val view = RemoteViews(pkg, R.layout.wp_split_fill)
+        val view = font.part(R.layout.wp_split_fill)
         listOf(ramadanLabel?.let { label(R.drawable.ic_w_moon, it) } ?: icon(next.kind.icon),
             spacer(), title(Title.XL, head.name), headTimeLarge())
             .forEach { view.addView(R.id.left, it) }
@@ -285,11 +286,11 @@ class WidgetRenderer(
 
     private enum class Timer(val layout: Int) { S(R.layout.wp_timer_s), L(R.layout.wp_timer_l), XL(R.layout.wp_timer_xl) }
 
-    private fun spacer() = RemoteViews(pkg, R.layout.wp_spacer)
+    private fun spacer() = font.part(R.layout.wp_spacer)
 
-    private fun gap() = RemoteViews(pkg, R.layout.wp_gap)
+    private fun gap() = font.part(R.layout.wp_gap)
 
-    private fun textPart(layout: Int, value: String, tone: Tone) = RemoteViews(pkg, layout).apply {
+    private fun textPart(layout: Int, value: String, tone: Tone) = font.part(layout).apply {
         setTextViewText(R.id.t, value)
         paint(this, R.id.t, "setTextColor", tone)
     }
@@ -304,7 +305,7 @@ class WidgetRenderer(
 
     private fun timeLarge(value: String) = textPart(R.layout.wp_time_l, value, palette.primary)
 
-    private fun label(icon: Int, value: String) = RemoteViews(pkg, R.layout.wp_label).apply {
+    private fun label(icon: Int, value: String) = font.part(R.layout.wp_label).apply {
         setImageViewResource(R.id.i, icon)
         paint(this, R.id.i, "setColorFilter", palette.accent)
         setTextViewText(R.id.t, value)
@@ -317,17 +318,17 @@ class WidgetRenderer(
 
     /** وقت الموعد بخط كبير؛ «حتى ٥:٤٥ ص» أطول فيصغر قليلاً كما في iOS. */
     private fun headTimeLarge() = timeLarge(headTime).apply {
-        if (isSuhoor) setTextViewTextSize(R.id.t, TypedValue.COMPLEX_UNIT_SP, 20f)
+        if (isSuhoor) font.size(this, R.id.t, 20f)
     }
 
-    private fun icon(icon: Int) = RemoteViews(pkg, R.layout.wp_icon).apply {
+    private fun icon(icon: Int) = font.part(R.layout.wp_icon).apply {
         setImageViewResource(R.id.i, icon)
         paint(this, R.id.i, "setColorFilter", palette.accent)
     }
 
     /** عدّاد تنازلي يحسبه النظام؛ لا يحتاج تحديث الودجت كل ثانية. */
     private fun timer(size: Timer, target: Long, prefixed: Boolean = false, end: Boolean = false) =
-        RemoteViews(pkg, size.layout).apply { countdown(this, R.id.c, target, prefixed, palette.accent, end) }
+        font.part(size.layout).apply { countdown(this, R.id.c, target, prefixed, palette.accent, end) }
 
     private fun countdown(views: RemoteViews, id: Int, target: Long, prefixed: Boolean, tone: Tone, end: Boolean = false) {
         val base = SystemClock.elapsedRealtime() + (target - System.currentTimeMillis())
@@ -346,25 +347,25 @@ class WidgetRenderer(
         highlighted: Boolean = false,
         timerTo: Long? = null,
         valueTone: Tone = palette.primary,
-    ) = RemoteViews(pkg, R.layout.wp_row).apply {
+    ) = font.part(R.layout.wp_row).apply {
         if (icon == null) setViewVisibility(R.id.i, View.GONE)
         else {
             setImageViewResource(R.id.i, icon)
             paint(this, R.id.i, "setColorFilter", palette.accent)
         }
         setTextViewText(R.id.l, label)
-        setTextViewTextSize(R.id.l, TypedValue.COMPLEX_UNIT_SP, size)
+        font.size(this, R.id.l, size)
         paint(this, R.id.l, "setTextColor", if (highlighted) palette.accent else palette.secondary)
         when {
             timerTo != null -> {
                 setViewVisibility(R.id.v, View.GONE)
                 setViewVisibility(R.id.c, View.VISIBLE)
-                setTextViewTextSize(R.id.c, TypedValue.COMPLEX_UNIT_SP, size)
+                font.size(this, R.id.c, size)
                 countdown(this, R.id.c, timerTo, prefixed = false, tone = palette.accent)
             }
             value != null -> {
                 setTextViewText(R.id.v, value)
-                setTextViewTextSize(R.id.v, TypedValue.COMPLEX_UNIT_SP, size)
+                font.size(this, R.id.v, size)
                 paint(this, R.id.v, "setTextColor", if (highlighted) palette.accent else valueTone)
             }
             else -> setViewVisibility(R.id.v, View.GONE)
@@ -372,7 +373,7 @@ class WidgetRenderer(
     }
 
     private fun pair(a: String, b: String, aTone: Tone, bTone: Tone, top: Int = 0) =
-        RemoteViews(pkg, R.layout.wp_pair).apply {
+        font.part(R.layout.wp_pair).apply {
             setTextViewText(R.id.a, a)
             setTextViewText(R.id.b, b)
             paint(this, R.id.a, "setTextColor", aTone)
@@ -383,11 +384,11 @@ class WidgetRenderer(
             }
         }
 
-    private fun divider() = RemoteViews(pkg, R.layout.wp_divider).apply {
+    private fun divider() = font.part(R.layout.wp_divider).apply {
         fill(this, R.id.d, palette.primary, TRACK_ALPHA)
     }
 
-    private fun split(left: List<RemoteViews>, right: List<RemoteViews>) = RemoteViews(pkg, R.layout.wp_split).apply {
+    private fun split(left: List<RemoteViews>, right: List<RemoteViews>) = font.part(R.layout.wp_split).apply {
         left.forEach { addView(R.id.left, it) }
         right.forEach { addView(R.id.right, it) }
         if (right.isEmpty()) setViewVisibility(R.id.right, View.GONE)
@@ -402,7 +403,7 @@ class WidgetRenderer(
     )
 
     /** خانات الصلوات الخمس، والقادمة مميّزة. */
-    private fun cells() = RemoteViews(pkg, R.layout.wp_cells).apply {
+    private fun cells() = font.part(R.layout.wp_cells).apply {
         schedule.prayers.forEachIndexed { i, item ->
             val (bg, name, time) = cellIds[i].let { Triple(it[0], it[1], it[2]) }
             val isNext = schedule.isNext(item)
@@ -432,7 +433,7 @@ class WidgetRenderer(
     )
 
     /** صفوف أوقات اليوم، والشروق اختياري. */
-    private fun rows(includeSunrise: Boolean) = RemoteViews(pkg, R.layout.wp_rows).apply {
+    private fun rows(includeSunrise: Boolean) = font.part(R.layout.wp_rows).apply {
         schedule.items.forEachIndexed { i, item ->
             val (row, bg, name, time) = rowIds[i].let { listOf(it[0], it[1], it[2], it[3]) }
             if (!item.kind.isPrayer && !includeSunrise) {
@@ -446,7 +447,7 @@ class WidgetRenderer(
             setTextViewText(time, text.time(item.time))
             listOf(name, time).forEach {
                 paint(this, it, "setTextColor", tone)
-                setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_SP, size)
+                font.size(this, it, size)
             }
             if (isNext) {
                 setViewVisibility(bg, View.VISIBLE)
@@ -455,7 +456,7 @@ class WidgetRenderer(
         }
     }
 
-    private fun bar(fraction: Float) = RemoteViews(pkg, R.layout.wp_bar).apply {
+    private fun bar(fraction: Float) = font.part(R.layout.wp_bar).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)
@@ -468,7 +469,7 @@ class WidgetRenderer(
     }
 
     /** «١١ رمضان» وشارة «العشر الأواخر» قبل الشريط في سطر واحد. */
-    private fun barLabel(label: String, chip: String?, fraction: Float) = RemoteViews(pkg, R.layout.wp_bar_label).apply {
+    private fun barLabel(label: String, chip: String?, fraction: Float) = font.part(R.layout.wp_bar_label).apply {
         setTextViewText(R.id.l, label)
         paint(this, R.id.l, "setTextColor", palette.secondary)
         if (chip != null) {
@@ -488,7 +489,7 @@ class WidgetRenderer(
         }
     }
 
-    private fun ring(fraction: Float, countdownTo: Long?, centerText: String) = RemoteViews(pkg, R.layout.wp_ring).apply {
+    private fun ring(fraction: Float, countdownTo: Long?, centerText: String) = font.part(R.layout.wp_ring).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)

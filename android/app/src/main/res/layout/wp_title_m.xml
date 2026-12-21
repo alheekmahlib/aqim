@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/t"
     android:layout_width="match_parent"
     android:layout_height="34dp"
+    android:fallbackLineSpacing="false"
     android:includeFontPadding="false"
     android:maxLines="1"
     android:ellipsize="end"
@@ -13,4 +15,5 @@
     android:autoSizeMinTextSize="14sp"
     android:autoSizeStepGranularity="1sp"
     android:fontFamily="sans-serif-medium"
-    android:autoSizeMaxTextSize="26sp" />
+    android:autoSizeMaxTextSize="26sp"
+    tools:targetApi="p" />

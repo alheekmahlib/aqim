@@ -30,7 +30,7 @@ struct prayer_widgetExtensionEntryView: View {
     }
 
     var body: some View {
-        content
+        WidgetFontFit(scale: entry.appearance.fontScale) { content }
             .foregroundStyle(palette.primary)
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.locale, widgetLocale(lang))
@@ -155,11 +155,11 @@ struct FractionWidthLayout: Layout {
 struct PrayerSymbol: View {
     let kind: PrayerKind
     let palette: WidgetPalette
-    var font: Font = .footnote.weight(.semibold)
+    var style: WidgetTextStyle = .footnote
 
     var body: some View {
         Image(systemName: kind.symbol)
-            .font(font)
+            .widgetFont(style, .semibold)
             .foregroundStyle(palette.accent)
             .widgetAccentable()
             .accessibilityHidden(true)
@@ -174,15 +174,15 @@ struct RamadanDayLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "moon")
-                .font(.footnote.weight(.semibold))
+                .widgetFont(.footnote, .semibold)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
                 .accessibilityHidden(true)
             Text(label)
-                .font(.footnote)
+                .widgetFont(.footnote)
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .widgetMinScale(0.8)
         }
     }
 }
@@ -194,7 +194,7 @@ struct LastTenChip: View {
 
     var body: some View {
         Text(label)
-            .font(.system(size: 11, weight: .semibold))
+            .widgetFont(11, .semibold)
             .foregroundStyle(palette.accent)
             .lineLimit(1)
             .padding(.horizontal, 7)
@@ -220,25 +220,25 @@ private struct SmallStandardView: View {
                 HStack(spacing: 6) {
                     PrayerSymbol(kind: next.kind, palette: palette)
                     Text(WidgetText.next.localized(schedule.lang))
-                        .font(.footnote)
+                        .widgetFont(.footnote)
                         .foregroundStyle(palette.secondary)
                 }
             }
             Spacer(minLength: 4)
             Text(next.name)
-                .font(.system(size: 30, weight: .semibold))
+                .widgetFont(30, .semibold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .widgetMinScale(0.6)
                 .widgetAccentable()
             Text(schedule.headlineTime)
-                .font(.subheadline)
+                .widgetFont(.subheadline)
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .widgetMinScale(0.8)
             Spacer(minLength: 4)
             if showCountdown {
                 countdownText(to: next.date, lang: schedule.lang)
-                    .font(.system(size: 17, weight: .medium))
+                    .widgetFont(17, .medium)
                     .monospacedDigit()
                     .foregroundStyle(palette.accent)
                     .widgetAccentable()
@@ -261,10 +261,10 @@ private struct SmallFajrView: View {
             HStack(spacing: 6) {
                 PrayerSymbol(kind: .fajr, palette: palette)
                 Text("\(fajr.name) \(timeText(fajr.date, schedule.lang))")
-                    .font(.footnote)
+                    .widgetFont(.footnote)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 4)
@@ -293,10 +293,10 @@ private struct SmallFajrView: View {
             Spacer(minLength: 4)
             if let lastThird = schedule.lastThird {
                 Text("\(lastThird.name) \(timeText(lastThird.date, schedule.lang))")
-                    .font(.caption)
+                    .widgetFont(.caption)
                     .foregroundStyle(schedule.isInLastThird ? palette.accent : palette.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .widgetMinScale(0.8)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -313,19 +313,19 @@ private struct SmallMinimalView: View {
             if let label = schedule.ramadanLabel {
                 RamadanDayLabel(label: label, palette: palette)
             } else {
-                PrayerSymbol(kind: next.kind, palette: palette, font: .title3.weight(.semibold))
+                PrayerSymbol(kind: next.kind, palette: palette, style: .title3)
             }
             Spacer(minLength: 0)
             Text(next.name)
-                .font(.system(size: 34, weight: .semibold))
+                .widgetFont(34, .semibold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .widgetMinScale(0.6)
                 .widgetAccentable()
             Text(schedule.headlineTime)
-                .font(.system(size: schedule.ramadan?.window == .night ? 20 : 24))
+                .widgetFont(schedule.ramadan?.window == .night ? 20 : 24)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .widgetMinScale(0.7)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -339,22 +339,22 @@ private struct SmallCountdownView: View {
         let next = schedule.headline
         VStack(alignment: .leading, spacing: 0) {
             Text("\(next.name) \(schedule.headlineTime)")
-                .font(.footnote)
+                .widgetFont(.footnote)
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .widgetMinScale(0.8)
             if let label = schedule.ramadanLabel {
                 Text(label)
-                    .font(.caption)
+                    .widgetFont(.caption)
                     .foregroundStyle(palette.tertiary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             countdownText(to: next.date, lang: schedule.lang, prefix: false)
-                .font(.system(size: 38, weight: .semibold))
+                .widgetFont(38, .semibold)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .widgetMinScale(0.5)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
             Spacer(minLength: 4)
@@ -376,31 +376,31 @@ private struct MediumStandardView: View {
         VStack(alignment: .leading, spacing: schedule.ramadanLabel == nil ? 12 : 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(next.name)
-                    .font(.system(size: 26, weight: .semibold))
+                    .widgetFont(26, .semibold)
                     .lineLimit(1)
                     .widgetAccentable()
                 Text(schedule.headlineTime)
-                    .font(.subheadline)
+                    .widgetFont(.subheadline)
                     .foregroundStyle(palette.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 if showCountdown {
                     countdownText(to: next.date, lang: schedule.lang)
-                        .font(.system(size: 20, weight: .medium))
+                        .widgetFont(20, .medium)
                         .monospacedDigit()
                         .foregroundStyle(palette.accent)
                         .widgetAccentable()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .widgetMinScale(0.7)
                         .multilineTextAlignment(.trailing)
                         // Text(.timer) يتمدد بلا حدّ؛ fixedSize يعطيه عرضاً لا نهائياً فيسقط WidgetRenderer.
-                        .frame(width: 118, alignment: .trailing)
+                        .widgetFrame(width: 118, alignment: .trailing, share: 0.5)
                 }
             }
             if let label = schedule.ramadanLabel {
                 HStack(spacing: 8) {
                     Text(label)
-                        .font(.caption)
+                        .widgetFont(.caption)
                         .foregroundStyle(palette.secondary)
                         .lineLimit(1)
                         .fixedSize()
@@ -432,16 +432,16 @@ struct PrayerCell: View {
         let isPassed = schedule.isPassed(item)
         VStack(spacing: 2) {
             Text(item.name)
-                .font(.system(size: 12))
+                .widgetFont(12)
                 .foregroundStyle(isPassed ? palette.tertiary : (isNext ? palette.primary : palette.secondary))
             Text(timeText(item.date, schedule.lang, period: false))
-                .font(.system(size: 15))
+                .widgetFont(15)
                 .monospacedDigit()
                 .foregroundStyle(isPassed ? palette.tertiary : palette.primary)
         }
         .fontWeight(isNext ? .semibold : .regular)
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .widgetMinScale(0.7)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
         .background {
@@ -460,14 +460,14 @@ private struct MediumCountdownView: View {
         let next = schedule.headline
         VStack(alignment: .leading, spacing: 0) {
             Text([next.name, schedule.headlineTime, schedule.ramadanLabel].compactMap { $0 }.joined(separator: " · "))
-                .font(.subheadline)
+                .widgetFont(.subheadline)
                 .foregroundStyle(palette.secondary)
             Spacer(minLength: 4)
             countdownText(to: next.date, lang: schedule.lang, prefix: false)
-                .font(.system(size: 56, weight: .semibold))
+                .widgetFont(56, .semibold)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .widgetMinScale(0.5)
                 .foregroundStyle(palette.accent)
                 .widgetAccentable()
             Spacer(minLength: 4)
@@ -489,19 +489,19 @@ private struct MediumMinimalView: View {
                 if let label = schedule.ramadanLabel {
                     RamadanDayLabel(label: label, palette: palette)
                 } else {
-                    PrayerSymbol(kind: next.kind, palette: palette, font: .title3.weight(.semibold))
+                    PrayerSymbol(kind: next.kind, palette: palette, style: .title3)
                 }
                 Spacer(minLength: 0)
                 Text(next.name)
-                    .font(.system(size: 34, weight: .semibold))
+                    .widgetFont(34, .semibold)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .widgetMinScale(0.6)
                     .widgetAccentable()
                 Text(schedule.headlineTime)
-                    .font(.system(size: schedule.ramadan?.window == .night ? 20 : 24))
+                    .widgetFont(schedule.ramadan?.window == .night ? 20 : 24)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .widgetMinScale(0.7)
             }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 6) {
@@ -511,11 +511,12 @@ private struct MediumMinimalView: View {
                         Spacer(minLength: 0)
                         Text(timeText(item.date, schedule.lang)).monospacedDigit()
                     }
-                    .font(.subheadline)
+                    .widgetFont(.subheadline)
+                    .widgetMinScale(0.7)
                     .foregroundStyle(palette.secondary)
                 }
             }
-            .frame(maxWidth: 140)
+            .frame(maxWidth: 150)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -554,31 +555,31 @@ private struct LargeView: View {
                 Text(formatGregorianDayMonth(schedule.now, lang: lang))
                     .foregroundStyle(palette.tertiary)
             }
-            .font(.footnote)
+            .widgetFont(.footnote)
             .lineLimit(1)
 
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(next.name)
-                        .font(.system(size: 32, weight: .semibold))
+                        .widgetFont(32, .semibold)
                         .lineLimit(1)
                         .widgetAccentable()
                     Text(schedule.headlineTime)
-                        .font(.subheadline)
+                        .widgetFont(.subheadline)
                         .foregroundStyle(palette.secondary)
                 }
                 Spacer(minLength: 8)
                 if showCountdown {
                     countdownText(to: next.date, lang: lang)
-                        .font(.system(size: 20, weight: .medium))
+                        .widgetFont(20, .medium)
                         .monospacedDigit()
                         .foregroundStyle(palette.accent)
                         .widgetAccentable()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .widgetMinScale(0.7)
                         .multilineTextAlignment(.trailing)
                         // Text(.timer) يتمدد بلا حدّ؛ fixedSize يعطيه عرضاً لا نهائياً فيسقط WidgetRenderer.
-                        .frame(width: 118, alignment: .trailing)
+                        .widgetFrame(width: 118, alignment: .trailing, share: 0.5)
                 }
             }
 
@@ -589,7 +590,7 @@ private struct LargeView: View {
                     Spacer()
                     Text(next.name)
                 }
-                .font(.caption)
+                .widgetFont(.caption)
                 .foregroundStyle(palette.secondary)
             }
 
@@ -607,10 +608,10 @@ private struct LargeView: View {
                     Text("\(lastThird.name) \(timeText(lastThird.date, lang))")
                         .foregroundStyle(schedule.isInLastThird ? palette.accent : palette.secondary)
                 }
-                .font(.caption)
+                .widgetFont(.caption)
                 .foregroundStyle(palette.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .widgetMinScale(0.8)
                 .padding(.horizontal, 10)
             }
             Spacer(minLength: 0)
@@ -632,10 +633,10 @@ struct PrayerRow: View {
             Spacer(minLength: 8)
             Text(timeText(item.date, schedule.lang)).monospacedDigit()
         }
-        .font(.system(size: item.kind.isPrayer ? 15 : 13, weight: isNext ? .semibold : .regular))
+        .widgetFont(item.kind.isPrayer ? 15 : 13, isNext ? .semibold : .regular)
         .foregroundStyle(isPassed ? palette.tertiary : palette.primary)
         .padding(.horizontal, 10)
-        .frame(height: 24)
+        .widgetFrame(height: 24, share: 0.5)
         .background {
             if isNext {
                 RoundedRectangle(cornerRadius: 8, style: .continuous).fill(palette.highlight)

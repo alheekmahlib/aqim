@@ -50,10 +50,26 @@ enum WidgetThemeMode {
   String get labelKey => 'widgetTheme_$name';
 }
 
+/// حجم خط الودجات في كل المنصات. القيمة حدّ أعلى: تنزل كل ودجت إلى أكبر حجم يتسع له
+/// محتواها (WidgetFont.kt وWidgetFont.swift)، والحدود 0.8–1.4 عقد معهما.
+enum WidgetFontSize {
+  small(.9),
+  normal(1),
+  large(1.2),
+  largest(1.4);
+
+  const WidgetFontSize(this.scale);
+
+  final double scale;
+
+  String get labelKey => 'widgetFont_$name';
+}
+
 /// يحفظ اختيار «مظهر الودجات» ويكتبه في مخزن الودجت المشترك.
 ///
 /// المفتاحان `widgetAccent` و`widgetTheme` يقرؤهما `WidgetAppearance.load` في
 /// WidgetTheme.swift و`WidgetPalette` في أندرويد؛ و`widgetTheme` يقبل system | dark | light فقط.
+/// `widgetFontScale` رقم نصي («1.2») لكل المنصات.
 /// `widgetBackground` (solid | glass | transparent) لأندرويد وحده: iOS يتحكم في شفافية الودجت بنفسه.
 class WidgetAppearanceService {
   WidgetAppearanceService._();
@@ -65,6 +81,9 @@ class WidgetAppearanceService {
   static const String _backgroundKey = 'widgetBackground';
   static const String _storedClearBackground = 'WIDGET_CLEAR_BACKGROUND';
   static const String _storedBackground = 'WIDGET_BACKGROUND_STYLE';
+
+  static const String _fontScaleKey = 'widgetFontScale';
+  static const String _storedFontSize = 'WIDGET_FONT_SIZE';
 
   static final GetStorage _box = GetStorage();
 
@@ -97,6 +116,11 @@ class WidgetAppearanceService {
   static WidgetThemeMode get themeMode => WidgetThemeMode.values.firstWhere(
     (m) => m.name == _box.read<String>(_storedThemeMode),
     orElse: () => WidgetThemeMode.app,
+  );
+
+  static WidgetFontSize get fontSize => WidgetFontSize.values.firstWhere(
+    (f) => f.name == _box.read<String>(_storedFontSize),
+    orElse: () => WidgetFontSize.normal,
   );
 
   /// القيمة التي تفهمها الودجت بعد حلّ «مثل التطبيق».
@@ -137,6 +161,14 @@ class WidgetAppearanceService {
     await sync(appIsDark: appIsDark);
   }
 
+  static Future<void> setFontSize(
+    WidgetFontSize value, {
+    required bool appIsDark,
+  }) async {
+    await _box.write(_storedFontSize, value.name);
+    await sync(appIsDark: appIsDark);
+  }
+
   static Future<void> _pending = Future.value();
 
   /// يكتب الاختيار الحالي في App Group، ولا يطلب إعادة رسم الودجت إلا إذا تغيّر شيء.
@@ -152,6 +184,7 @@ class WidgetAppearanceService {
     final values = <String, String>{
       _themeKey: theme,
       _accentKey: accent.name,
+      _fontScaleKey: '${fontSize.scale}',
       if (supportsClearBackground) _backgroundKey: background.name,
     };
     try {

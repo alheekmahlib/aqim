@@ -98,6 +98,8 @@ class CountdownDisplayData {
     this.iqamaAt,
     this.iqamaTime = '',
     this.iqamaLabel = '',
+    this.nextIndex = -1,
+    this.prevIndex = -1,
   });
 
   final String nextLabel;
@@ -117,6 +119,11 @@ class CountdownDisplayData {
   final String iqamaTime;
   final String iqamaLabel;
 
+  /// خانتا القادمة والسابقة (0 الفجر … 7 الثلث الأخير)، أو -1؛ تختار بهما
+  /// كبسولة أندرويد رمز الصلاة.
+  final int nextIndex;
+  final int prevIndex;
+
   Map<String, Object?> toMap() => {
     'nextLabel': nextLabel,
     'nextName': nextName,
@@ -131,6 +138,8 @@ class CountdownDisplayData {
     if (iqamaAt != null) 'iqamaAt': iqamaAt!.millisecondsSinceEpoch,
     'iqamaTime': iqamaTime,
     'iqamaLabel': iqamaLabel,
+    'nextIndex': nextIndex,
+    'prevIndex': prevIndex,
   };
 }
 

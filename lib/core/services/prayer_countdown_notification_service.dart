@@ -172,6 +172,10 @@ class PrayerCountdownNotificationService {
             .invokeMethod('syncBoundaries', {
               'refreshLabel': 'countdownRefresh'.tr,
               'capsule': capsuleEnabled.value,
+              // نص الكبسولة القصير يُبنى أصليًا كل دقيقة والتطبيق مغلق.
+              'hourLabel': 'h'.tr,
+              'minuteLabel': 'min'.tr,
+              'zeroDigit': '0'.convertNumbersToCurrentLang(),
               'current': current.toMap(),
               'entries': entries.map((e) => e.toMap()).toList(),
             })
@@ -251,6 +255,8 @@ class PrayerCountdownNotificationService {
       iqamaAt: iqamaAt,
       iqamaTime: iqamaAt == null ? '' : _formatTime(iqamaAt),
       iqamaLabel: 'iqama'.tr,
+      nextIndex: next.index,
+      prevIndex: prev?.index ?? -1,
     );
   }
 
@@ -273,6 +279,8 @@ class PrayerCountdownNotificationService {
       iqamaAt: iqamaAt,
       iqamaTime: iqamaAt == null ? '' : _formatTime(iqamaAt),
       iqamaLabel: 'iqama'.tr,
+      nextIndex: next.index,
+      prevIndex: justStarted.index,
     );
   }
 

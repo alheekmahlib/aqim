@@ -95,7 +95,12 @@ class MainActivity : FlutterActivity() {
                     PrayerCountdownNotifier.syncBoundaries(
                         this, current, entries,
                         call.argument<String>("refreshLabel") ?: "Refresh",
-                        call.argument<Boolean>("capsule") ?: false
+                        call.argument<Boolean>("capsule") ?: false,
+                        CapsuleUnits(
+                            hour = call.argument<String>("hourLabel") ?: "h",
+                            minute = call.argument<String>("minuteLabel") ?: "min",
+                            zeroDigit = call.argument<String>("zeroDigit")?.firstOrNull() ?: '0'
+                        )
                     )
                     result.success(true)
                 }

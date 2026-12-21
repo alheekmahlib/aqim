@@ -137,7 +137,7 @@ open class PrayerWidget : HomeWidgetProvider() {
                 width >= 250 && height >= 110 -> WidgetSize.MEDIUM
                 else -> WidgetSize.SMALL
             }
-            return ResolvedSize(size, (width - 32).coerceAtLeast(80))
+            return ResolvedSize(size, (width - 32).coerceAtLeast(80), width, height)
         }
 
         /** واجهة الودجت لإعداد ومقاس معيّنين؛ تستعملها شاشة اختيار النمط للمعاينة أيضاً. */
@@ -152,8 +152,10 @@ open class PrayerWidget : HomeWidgetProvider() {
             val palette = WidgetPalette.make(context, prefs, config)
             val schedule = PrayerSchedule.load(prefs, strings = HijriStrings(prefs, text), ramadanMode = config.ramadanMode)
             val views = if (schedule != null) {
-                WidgetRenderer(context, schedule, palette, text, WidgetContent(prefs), config, size.contentWidthDp)
-                    .render(size.size)
+                WidgetFont.fit(context, prefs, size) { font ->
+                    WidgetRenderer(context, schedule, palette, text, WidgetContent(prefs), config, size.contentWidthDp, font)
+                        .render(size.size)
+                }
             } else {
                 emptyState(context, text, palette)
             }
@@ -189,8 +191,13 @@ open class PrayerWidget : HomeWidgetProvider() {
     }
 }
 
-data class ResolvedSize(val size: WidgetSize, val contentWidthDp: Int) {
+/** المقاس وأبعاد الودجت الكاملة، وعرض محتواها بعد الحواف. */
+data class ResolvedSize(val size: WidgetSize, val contentWidthDp: Int, val widthDp: Int, val heightDp: Int) {
     companion object {
-        fun of(size: WidgetSize) = ResolvedSize(size, if (size == WidgetSize.SMALL) 138 else 300)
+        fun of(size: WidgetSize) = when (size) {
+            WidgetSize.SMALL -> ResolvedSize(size, 138, 170, 170)
+            WidgetSize.MEDIUM -> ResolvedSize(size, 300, 332, 170)
+            WidgetSize.LARGE -> ResolvedSize(size, 300, 332, 378)
+        }
     }
 }
