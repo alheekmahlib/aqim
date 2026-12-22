@@ -514,13 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_6_0": "۞ Ana ekranda namaz kartları yeniden tasarlandı, mevcut namazın canlı ilerlemesiyle: gün sütunları, saniye saniye ezan geri sayımlı güneş yörüngesi ve Ramazan ile Eyyâm-ı bîd'e geri sayan tam aylık Hicri takvim.\n۞ Yeni kartlar: gecenin üçte birleri, kompakt namaz çubuğu ve namazlarınızı kaydedip art arda tamamlanan günlerinizi takip etmeniz için \"Bugünkü namazlarım\".\n۞ Otomatik konum kapalıyken bile namaz vakitleri son kaydedilen konuma göre gösteriliyor.\n۞ Mezhep seçmemiş kullanıcılar için 14 ülkede (Türkiye, Pakistan ve Bangladeş dahil) ikindi vakti için varsayılan artık Hanefî; ayrıca 62 yeni ülke ve tüm dillerde ülke adları eklendi.\n۞ Seçilen mezhebin (Hanefî/Şâfiî) ikindi vaktine doğru uygulanmaması düzeltildi; yüksek enlem kuralı artık hemen uygulanıyor.\n۞ iOS ve Android'de birden fazla görünüm stiline sahip yenilenmiş namaz widget'ları ve her boyut için görünüm, renk ve içerik seçebileceğiniz \"Widget'ları özelleştir\" sayfası.\n۞ Yeni widget'lar: sıradaki özel günle birlikte Hicri tarih ve uygulamayı açmadan tek dokunuşla namaz kaydetmek için \"Bugünkü namazlarım\".\n۞ Namaz widget'ında otomatik Ramazan modu: iftar ve sahura geri sayım, son on gece rozetiyle.\n۞ Uygulama yazı tipini birkaç yazı tipi arasından seçebilme.\n۞ Canlı Etkinlik'in namaz vaktinden sonra 0:00'da donması düzeltildi.\n۞ Performans ve kararlılık iyileştirmeleri.",
   "whatsNew_1_6_1": "۞ \"Widget'ları özelleştir\" sayfasından widget'lar için cam ve şeffaf arka plan.\n۞ Android 16 ve sonrasında namaz kapsülü: ezandan bu yana geçen süre ve ikamet vakti, ardından sonraki namaza geri sayım. Destekleyen telefonlarda kameranın yanında görünür. Namaz ayarlarından \"Durum çubuğu kapsülü\"nü açın.\n۞ iPhone'da yenilenen Canlı Etkinlik ve Dynamic Island: ikamet vaktini ve ezandan bu yana geçen süreyi gösterir.\n۞ Android'deki kalıcı namaz bildiriminde rakamların kesilmesi düzeltildi.",
   "whatsNew_1_6_2": "۞ Widget'ların yazı boyutunu seçin: \"Widget'ları özelleştir\" sayfasını, ardından \"Yazı boyutu\"nu açın. Yazı her widget'ta sığdığı kadar büyür.\n۞ Android 16 ve sonrasındaki namaz kapsülü artık namazın adını ve süreyi birlikte gösterir. Genişletince ezan, ikamet ve sonraki namaz görünür.\n۞ Android widget'larındaki Arapça başlıklar ve geri sayımlar artık daha büyük ve net.",
-  "@whatsNew_1_6_0": {
-    "type": "text",
-    "placeholders": {}
-  },
+  "whatsNew_1_6_3": "۞ Android’de namaz, kamet ve hatırlatma bildirimlerinin gelmemesi düzeltildi.\n۞ Android’de ezanın tamamını vaktinde duymak için uygulama istediğinde “Alarmlar ve hatırlatıcılar” iznini verin.\n۞ Android’de bildirimler ve ezan, telefon yeniden başlatıldıktan sonra uygulamayı açmadan çalışmaya devam eder.",
   "whatsNewVersion": "Sürüm @version",
   "@whatsNewVersion": {
     "type": "text",

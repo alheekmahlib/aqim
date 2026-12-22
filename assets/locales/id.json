@@ -514,13 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_6_0": "۞ Desain baru kartu salat di layar utama dengan progres langsung salat saat ini: pilar waktu, orbit matahari dengan hitung mundur azan per detik, dan kalender Hijriah satu bulan penuh dengan hitung mundur ke Ramadan dan Ayyamul bidh.\n۞ Kartu baru: sepertiga malam, bilah salat ringkas, dan \"Salatku hari ini\" untuk mencatat salat dan memantau rangkaian hari lengkapmu.\n۞ Waktu salat kini tampil untuk lokasi tersimpan terakhir meski lokasi otomatis dimatikan.\n۞ Hanafi kini menjadi bawaan untuk Asar di 14 negara (termasuk Turki, Pakistan, dan Bangladesh) bagi yang belum memilih mazhab, ditambah 62 negara baru dan nama negara dalam semua bahasa.\n۞ Perbaikan mazhab pilihan (Hanafi/Syafi'i) yang tidak diterapkan dengan benar pada Asar, dan aturan lintang tinggi kini langsung berlaku.\n۞ Desain baru widget salat di iOS dan Android dengan beberapa gaya tampilan, serta halaman \"Sesuaikan widget\" untuk memilih tampilan, warna, dan isi di setiap ukuran.\n۞ Widget baru: tanggal Hijriah dengan momen berikutnya, dan \"Salatku hari ini\" untuk mencatat salat dengan sekali ketuk tanpa membuka aplikasi.\n۞ Mode Ramadan otomatis di widget salat: hitung mundur ke berbuka dan sahur, dengan lencana sepuluh malam terakhir.\n۞ Pilih font aplikasi dari beberapa pilihan font.\n۞ Perbaikan Live Activity yang berhenti di 0:00 setelah waktu salat tiba.\n۞ Peningkatan performa dan stabilitas.",
   "whatsNew_1_6_1": "۞ Latar kaca dan transparan untuk widget, dari \"Sesuaikan widget\".\n۞ Kapsul salat di Android 16 ke atas: waktu sejak azan dan waktu iqamah, lalu hitung mundur ke salat berikutnya. Di ponsel yang mendukung, kapsul ini muncul di samping kamera. Aktifkan \"Kapsul bilah status\" di pengaturan salat.\n۞ Desain baru Live Activity dan Dynamic Island di iPhone, menampilkan waktu iqamah dan waktu sejak azan.\n۞ Perbaikan angka yang terpotong di notifikasi salat permanen di Android.",
   "whatsNew_1_6_2": "۞ Pilih ukuran font widget: buka \"Sesuaikan widget\", lalu \"Ukuran font\". Teks membesar di setiap widget sejauh muat.\n۞ Kapsul salat di Android 16 ke atas kini menampilkan nama salat beserta waktunya. Perluas untuk melihat azan, iqamah, dan salat berikutnya.\n۞ Judul dan hitung mundur berbahasa Arab di widget Android kini lebih besar dan jelas.",
-  "@whatsNew_1_6_0": {
-    "type": "text",
-    "placeholders": {}
-  },
+  "whatsNew_1_6_3": "۞ Memperbaiki notifikasi salat, iqamah, dan pengingat yang tidak muncul di Android.\n۞ Agar azan lengkap terdengar tepat waktu di Android, izinkan “Alarm & pengingat” saat aplikasi memintanya.\n۞ Di Android, notifikasi dan azan tetap berjalan setelah ponsel dimulai ulang, tanpa membuka aplikasi.",
   "whatsNewVersion": "Versi @version",
   "@whatsNewVersion": {
     "type": "text",
