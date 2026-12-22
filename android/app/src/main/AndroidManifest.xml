@@ -173,6 +173,30 @@
         <receiver
             android:name=".AdhanAlarmReceiver"
             android:exported="false" />
+        <!-- أندرويد يمسح المنبّهات عند الإقلاع، ومنح الإذن يعيدها دقيقة -->
+        <receiver
+            android:name=".AdhanRearmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <!-- flutter_local_notifications لا تعرّف مستقبِليها بنفسها، ودونهما
+             تُجدول الإشعارات ولا تظهر أبدًا. MY_PACKAGE_REPLACED محذوف عمدًا:
+             المنبّهات تبقى بعد التحديث، وإعادتها تُظهر المخزَّن الفائت دفعة واحدة. -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- تصميت الصلاة: منبّهات بدء/نهاية الفترة وإعادة التسوية بعد
              الإقلاع وتغيّر الوقت/المنطقة الزمنية/التاريخ -->
         <receiver

@@ -564,11 +564,18 @@ class LocalNotificationsService {
 
   /// معرفات الإشعارات المؤجلة حاليًا لدى المنصة؛ null إن تعذر قراءتها
   /// (يستخدمها التحقق الذاتي بعد إعادة الجدولة).
-  Future<Set<int>?> pendingNotificationIds() async {
+  Future<Set<int>?> pendingNotificationIds() async =>
+      (await pendingNotificationTimes())?.keys.toSet();
+
+  /// المؤجل حاليًا: المعرف ← الموعد من payload (null إن غاب).
+  Future<Map<int, DateTime?>?> pendingNotificationTimes() async {
     try {
       await initialize(onTap: _onTap ?? (_) {});
       final requests = await _plugin.pendingNotificationRequests();
-      return requests.map((request) => request.id).toSet();
+      return {
+        for (final request in requests)
+          request.id: scheduledTimeFromPayload(request.payload),
+      };
     } catch (e) {
       log(
         'Failed reading pending notifications: $e',
@@ -576,6 +583,11 @@ class LocalNotificationsService {
       );
       return null;
     }
+  }
+
+  static DateTime? scheduledTimeFromPayload(String? payload) {
+    final millis = int.tryParse(decodePayload(payload)['fired_at'] ?? '');
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
   }
 
   // ─── معالجة النقر ───

@@ -125,6 +125,34 @@ int _enabledAdhanNotificationCount() {
   return count;
 }
 
+/// عدد الصلوات المضبوطة على الأذان الكامل.
+int fullAdhanPrayerCount() {
+  final adhanStorage = GetStorage('AdhanSounds');
+  const prayerNames = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  return prayerNames
+      .where((n) => adhanStorage.read<String?>('scheduledAdhan_$n') == 'sound')
+      .length;
+}
+
+/// أندرويد: يفرغ خانات المنبّهات قبل الجدولة — تجاوز الحدّ يُفشل الجدولة كلها —
+/// ويحذف الفائت الذي لم يُعرض كي لا يظهر دفعة واحدة بعد إعادة التشغيل.
+Future<void> _releaseAndroidAlarmSlots() async {
+  if (!Platform.isAndroid) return;
+  final pending = await NotifyHelper().pendingNotificationTimes();
+  if (pending == null) return;
+  final ids = AndroidSchedulePolicy.idsToRelease(
+    pending: pending,
+    now: DateTime.now(),
+    horizonDays: _daysToSchedule(),
+    baseId: _kPrayerNotificationsBaseId,
+    dayStride: _kPrayerNotificationsDayStride,
+  );
+  for (final id in ids) {
+    await NotifyHelper().cancelNotification(id);
+    await _yieldToUi();
+  }
+}
+
 /// هل إشعارات الصيام (السحور/الإفطار/العشر الأواخر) مفعلة في رمضان حاليًا؟
 bool _isRamadanNotificationsActive() {
   try {
@@ -167,7 +195,15 @@ bool _hasRefillableNotifications() => Platform.isMacOS
 int? macOsFastingHorizonDays() => Platform.isMacOS ? _daysToSchedule() : null;
 
 int _daysToSchedule() {
-  if (Platform.isAndroid) return 30;
+  if (Platform.isAndroid) {
+    return AndroidSchedulePolicy.horizonDays(
+      enabledAdhanCount: _enabledAdhanNotificationCount(),
+      fullAdhanCount: fullAdhanPrayerCount(),
+      iqamaEnabled:
+          AdhanController.instance.state.iqamaNotificationsEnabled.value,
+      remindersEnabled: _prayerRemindersEnabled(),
+    );
+  }
   if (Platform.isMacOS) {
     // أفق موحّد ضمن حدّ الـ100: حدّ macOS يحذف المحجوز عشوائيًا عند تجاوزه.
     return MacOSSchedulePolicy.horizonDays(
@@ -304,7 +340,7 @@ LocalPrayerSilenceScheduler _silenceScheduler() => LocalPrayerSilenceScheduler(
 /// أقصى مدى للإلغاء: الأفق قد يتقلص بعد جدولة أوسع سابقًا، فيُلغى دائمًا على
 /// أقصى أفق ممكن لكل منصة (macOS: أقصى أفق موحّد).
 int _maxDaysToCancel() => Platform.isAndroid
-    ? 30
+    ? AndroidSchedulePolicy.maxHorizonDays
     : Platform.isMacOS
     ? MacOSSchedulePolicy.maxHorizonDays
     : 10;
@@ -316,7 +352,10 @@ int _maxDaysToCancel() => Platform.isAndroid
 Future<void> _notificationsSyncChain = Future<void>.value();
 
 Future<void> _runNotificationsSync(Future<void> Function() action) {
-  final run = _notificationsSyncChain.then((_) => action());
+  final run = _notificationsSyncChain.then((_) async {
+    await _releaseAndroidAlarmSlots();
+    await action();
+  });
   // فشل خطوة لا يُجهض الخطوات اللاحقة في السلسلة.
   _notificationsSyncChain = run.then((_) {}, onError: (_) {});
   return run;
@@ -350,6 +389,9 @@ extension ScheduleDailyExtension on PrayersNotificationsCtrl {
         athanCtrl.state.sunnahTimes == null) {
       return;
     }
+
+    // تغيير نوع صلاة واحدة من الواجهة لا يمرّ بسلسلة المزامنة.
+    await _releaseAndroidAlarmSlots();
 
     final prayerKey = _prayerKeyFromIndex(prayerIndex);
     final daysToSchedule = _daysToSchedule();

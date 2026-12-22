@@ -1646,5 +1646,7 @@
   "playpenFont": "Playpen",
   "naskhFont": "Naskh",
   "kufiFont": "Cúfico",
-  "thmanyahFont": "Thmanyah"
+  "thmanyahFont": "Thmanyah",
+  "exactAlarmTitle": "Recibe el adhan a su hora",
+  "exactAlarmBody": "Reproducir el adhan completo requiere el permiso «Alarmas y recordatorios». Actívalo para Aqim en los ajustes del sistema."
 }

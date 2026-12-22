@@ -57,6 +57,9 @@ const String IQAMA_NOTIFICATIONS_ENABLED = 'IQAMA_NOTIFICATIONS_ENABLED';
 const String ADHAN_WINDOW_SCHEDULED_UNTIL = 'ADHAN_WINDOW_SCHEDULED_UNTIL';
 const String SHOW_IQAMA_TIMES = 'SHOW_IQAMA_TIMES';
 
+/// أندرويد: عُرض طلب إذن المنبّهات الدقيقة على من فعّل الأذان الكامل سابقًا.
+const String EXACT_ALARM_PROMPTED = 'EXACT_ALARM_PROMPTED';
+
 /// إشعار العدّ التنازلي الدائم لوقت الصلاة القادمة (أندرويد).
 const String PRAYER_COUNTDOWN_NOTIFICATION_ENABLED =
     'PRAYER_COUNTDOWN_NOTIFICATION_ENABLED';

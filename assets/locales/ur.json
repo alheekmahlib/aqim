@@ -1646,5 +1646,7 @@
   "playpenFont": "پلے پین",
   "naskhFont": "نسخ",
   "kufiFont": "کوفی",
-  "thmanyahFont": "ثمانیہ"
+  "thmanyahFont": "ثمانیہ",
+  "exactAlarmTitle": "اذان وقت پر سنیں",
+  "exactAlarmBody": "مکمل اذان چلانے کے لیے “الارمز اور یاد دہانیاں” کی اجازت درکار ہے۔ سسٹم سیٹنگز میں اقیم کے لیے اسے آن کریں۔"
 }

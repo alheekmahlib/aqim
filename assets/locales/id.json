@@ -1646,5 +1646,7 @@
   "playpenFont": "Playpen",
   "naskhFont": "Naskh",
   "kufiFont": "Kufi",
-  "thmanyahFont": "Thmanyah"
+  "thmanyahFont": "Thmanyah",
+  "exactAlarmTitle": "Terima azan tepat waktu",
+  "exactAlarmBody": "Memutar azan lengkap memerlukan izin “Alarm & pengingat”. Aktifkan untuk Aqim di setelan sistem."
 }

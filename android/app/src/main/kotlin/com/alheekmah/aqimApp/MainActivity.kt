@@ -1,15 +1,11 @@
 package com.alheekmah.aqimApp
 
-import android.app.AlarmManager
-import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.media.MediaPlayer
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
@@ -27,7 +23,6 @@ class MainActivity : FlutterActivity() {
     private val SILENCE_CHANNEL = "com.alheekmah.aqimApp/prayer_silence"
     private val ADHAN_STOP_CHANNEL = "com.alheekmah.aqimApp/adhan_stop"
     private val ADHAN_MOTION_CHANNEL = "com.alheekmah.aqimApp/adhan_motion"
-    private val ADHAN_ALARM_ACTION = "com.alheekmah.aqimApp.ADAN_ALARM"
     private var mediaPlayer: MediaPlayer? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -159,11 +154,11 @@ class MainActivity : FlutterActivity() {
                 }
                 "cancelAdhanAlarms" -> {
                     val ids = call.argument<List<Int>>("ids") ?: emptyList()
-                    cancelAdhanAlarms(ids)
+                    AdhanAlarms.cancel(this, ids)
                     result.success(true)
                 }
                 "hasExactAlarmPermission" -> {
-                    result.success(hasExactAlarmPermission())
+                    result.success(AdhanAlarms.canScheduleExact(this))
                 }
                 "stopAdhanPlayback" -> {
                     // التطبيق في الواجهة عند الاستدعاء؛ startService مسموح.
@@ -217,80 +212,18 @@ class MainActivity : FlutterActivity() {
 
     // ─── جدولة أذان المنبة الدقيقة (بالتوازي مع إشعارات FLN) ───
 
-    private fun alarmManager(): AlarmManager =
-        getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-    private fun hasExactAlarmPermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            alarmManager().canScheduleExactAlarms()
-
-    private fun alarmPendingIntent(
-        id: Int,
-        filePath: String?,
-        notifId: Int?,
-        notifTitle: String?,
-        notifText: String?,
-        stopLabel: String?
-    ): PendingIntent {
-        val intent = Intent(this, AdhanAlarmReceiver::class.java)
-            .setAction(ADHAN_ALARM_ACTION)
-            .putExtra(AdhanPlaybackService.EXTRA_FILE_PATH, filePath)
-            .putExtra(AdhanPlaybackService.EXTRA_NOTIF_TITLE, notifTitle)
-            .putExtra(AdhanPlaybackService.EXTRA_NOTIF_TEXT, notifText)
-            .putExtra(AdhanPlaybackService.EXTRA_STOP_ACTION_LABEL, stopLabel)
-        notifId?.let { intent.putExtra(AdhanPlaybackService.EXTRA_NOTIF_ID, it) }
-        return PendingIntent.getBroadcast(
-            this,
-            id,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-    }
-
     private fun scheduleAdhanAlarms(alarms: List<Map<String, Any?>>) {
-        val manager = alarmManager()
-        val canExact = hasExactAlarmPermission()
-        for (alarm in alarms) {
-            val id = (alarm["id"] as Number).toInt()
-            val triggerAtMillis = (alarm["triggerAtMillis"] as Number).toLong()
-            val filePath = alarm["filePath"] as String?
-            val notifId = (alarm["notifId"] as? Number)?.toInt()
-            val notifTitle = alarm["notifTitle"] as String?
-            val notifText = alarm["notifText"] as String?
-            val stopLabel = alarm["stopActionLabel"] as String?
-            val pendingIntent =
-                alarmPendingIntent(id, filePath, notifId, notifTitle, notifText, stopLabel)
-            try {
-                if (canExact) {
-                    manager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pendingIntent
-                    )
-                } else {
-                    manager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pendingIntent
-                    )
-                }
-            } catch (e: SecurityException) {
-                // سُحب إذن الإنذارات الدقيقة أثناء التشغيل؛ تراجع لجدولة مرنة.
-                manager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerAtMillis,
-                    pendingIntent
-                )
-            }
-        }
-    }
-
-    private fun cancelAdhanAlarms(ids: List<Int>) {
-        val manager = alarmManager()
-        for (id in ids) {
-            // filterEquals يتجاهل الإضافات؛ نفس المعرف يلغي الإنذار نفسه.
-            manager.cancel(alarmPendingIntent(id, null, null, null, null, null))
-        }
+        AdhanAlarms.schedule(this, alarms.map { alarm ->
+            AdhanAlarmData(
+                id = (alarm["id"] as Number).toInt(),
+                triggerAtMillis = (alarm["triggerAtMillis"] as Number).toLong(),
+                filePath = alarm["filePath"] as String?,
+                notifId = (alarm["notifId"] as? Number)?.toInt(),
+                notifTitle = alarm["notifTitle"] as String?,
+                notifText = alarm["notifText"] as String?,
+                stopActionLabel = alarm["stopActionLabel"] as String?
+            )
+        })
     }
 
     // ─── تشغيل موارد raw الخام (للمعاينة داخل التطبيق) ───

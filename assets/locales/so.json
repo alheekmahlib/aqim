@@ -1646,5 +1646,7 @@
   "playpenFont": "Playpen",
   "naskhFont": "Naskh",
   "kufiFont": "Kufi",
-  "thmanyahFont": "Thmanyah"
+  "thmanyahFont": "Thmanyah",
+  "exactAlarmTitle": "Hel aadaanka waqtigiisa",
+  "exactAlarmBody": "Daarista aadaanka oo dhammaystiran waxay u baahan tahay oggolaanshaha “Alaarmiga iyo xusuusinta”. Ka shid Aqim dejinta nidaamka."
 }

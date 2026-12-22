@@ -148,8 +148,10 @@ class NotifyHelper {
 
     // نظام معرفات إشعارات الصلوات: 20000 + day*10 + prayerKey (الفجر=0)،
     // فالمعرف المنتهي بصفر ضمن النطاق هو إشعار فجر — له صوته الفجري الخاص.
-    final bool isFajrPrayer =
-        reminderId >= 20000 && reminderId < 21000 && reminderId % 10 == 0;
+    // الخانات 0-4 للأذان و5-9 للإقامة.
+    final bool isAdhanId =
+        reminderId >= 20000 && reminderId < 21000 && reminderId % 10 < 5;
+    final bool isFajrPrayer = isAdhanId && reminderId % 10 == 0;
 
     log(
       'audioPath: $audioPath\nsound_type: $soundType\nreminderId: $reminderId',
@@ -191,6 +193,10 @@ class NotifyHelper {
             stopActionLabel: 'stopAdhan'.tr,
           ),
         ]);
+      } else if (Platform.isAndroid && isAdhanId) {
+        // تحوّلت الصلاة من الأذان الكامل إلى جرس/صامت: منبّه الأذان القديم
+        // بالمعرف نفسه يبقى مسلّحًا ما لم يُلغَ.
+        await AdhanAlarmsScheduler.cancel([reminderId]);
       }
 
       log(
@@ -227,6 +233,12 @@ class NotifyHelper {
   Future<Set<int>?> pendingNotificationIds() async {
     if (!_initialized) await ensureInitialized();
     return LocalNotificationsService.instance.pendingNotificationIds();
+  }
+
+  /// الإشعارات المؤجلة ومواعيدها؛ null إن تعذر قراءتها من المنصة.
+  Future<Map<int, DateTime?>?> pendingNotificationTimes() async {
+    if (!_initialized) await ensureInitialized();
+    return LocalNotificationsService.instance.pendingNotificationTimes();
   }
 
   /// طلب صلاحيات الإشعارات لكل المنصات. تُرجع true إذا مُنحت.

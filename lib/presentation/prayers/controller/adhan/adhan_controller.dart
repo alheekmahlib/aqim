@@ -79,6 +79,31 @@ class AdhanController extends GetxController {
     if (BGServices.isHeadless) return;
     await PrayersNotificationsCtrl.instance.reschedulePrayers();
     refillTicker?.start();
+    await _promptExactAlarmsOnce();
+  }
+
+  /// أندرويد: من فعّل الأذان الكامل قبل طلب إذن المنبّهات الدقيقة لا يمرّ بمسار
+  /// الطلب، فيُسأل مرة واحدة. اختيار «الأذان» من الإعدادات يعيد السؤال لاحقًا.
+  Future<void> _promptExactAlarmsOnce() async {
+    if (!Platform.isAndroid ||
+        fullAdhanPrayerCount() == 0 ||
+        (GetStorage().read<bool>(EXACT_ALARM_PROMPTED) ?? false) ||
+        await AdhanAlarmsScheduler.hasExactAlarmPermission()) {
+      return;
+    }
+    // المستخدم غادر التطبيق أو أمامه نافذة أخرى: تُترك للفتح التالي.
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        Get.context == null ||
+        (Get.isDialogOpen ?? false) ||
+        (Get.isBottomSheetOpen ?? false)) {
+      return;
+    }
+    final accepted = await Get.dialog<bool>(const ExactAlarmDialog());
+    await GetStorage().write(EXACT_ALARM_PROMPTED, true);
+    if (accepted != true) return;
+    if (await AdhanAlarmsScheduler.requestExactAlarmPermissionIfNeeded()) {
+      await PrayersNotificationsCtrl.instance.reschedulePrayers();
+    }
   }
 
   /// يبدأ المؤقتات الدورية فقط بعد أن تصبح بيانات الصلاة جاهزة.
@@ -288,8 +313,7 @@ class AdhanController extends GetxController {
     if (state.autoCalculationMethod.value) {
       await learnStoredCountryCode(autoCountryName);
     }
-    return MonthlyPrayerCache.currentCalculationDefaults()
-        .method
+    return MonthlyPrayerCache.currentCalculationDefaults().method
         .getParameters();
   }
 

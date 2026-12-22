@@ -19,7 +19,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import java.io.File
 
 /**
@@ -38,6 +40,8 @@ class AdhanPlaybackService : Service() {
         /** عتبة محور z للشاشة للأعلى/الأسفل (m/s²) ومدة الاستقرار. */
         const val FACE_UP_THRESHOLD = 7.0f
         const val FLIP_STABILITY_MS = 1200L
+
+        private const val STOP_BUTTON_RESTORE_MS = 1500L
 
         /** هل الخدمة تشغّل الأذان الآن؟ (زر الصوت في الواجهة النشطة). */
         @Volatile
@@ -102,7 +106,24 @@ class AdhanPlaybackService : Service() {
             intent?.getStringExtra(EXTRA_STOP_ACTION_LABEL)
         )
         playAdhan(intent?.getStringExtra(EXTRA_FILE_PATH))
+        restoreStopButton(notifId, intent?.getStringExtra(EXTRA_STOP_ACTION_LABEL))
         return START_NOT_STICKY
+    }
+
+    /**
+     * إشعار FLN يحمل المعرف نفسه وينطلق في اللحظة نفسها؛ إن نُشر بعد إشعار
+     * الخدمة أخفى زر الإيقاف، فيُعاد نشر إشعار الخدمة بعده.
+     */
+    private fun restoreStopButton(notifId: Int, stopLabel: String?) {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isPlaying && activeNotifId == notifId) {
+                (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                    .notify(
+                        notifId,
+                        buildNotification(lastTitle, lastText, stopLabel, ongoing = true)
+                    )
+            }
+        }, STOP_BUTTON_RESTORE_MS)
     }
 
     private fun startForegroundWithType(
@@ -156,6 +177,7 @@ class AdhanPlaybackService : Service() {
             .setContentText(text ?: "")
             .setContentIntent(openAppIntent)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .setOnlyAlertOnce(true)
 
         if (ongoing) {
             // أثناء التشغيل: مثبت مع زر إيقاف.
