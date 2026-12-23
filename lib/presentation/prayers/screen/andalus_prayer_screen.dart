@@ -132,6 +132,7 @@ class AndalusPrayerView extends StatelessWidget {
                 ? AndalusMinaretHero(
                     data: data,
                     period: period,
+                    tick: controller.tick,
                     height: height,
                     topInset: topInset,
                     bottomInset: bottomInset,
@@ -141,6 +142,7 @@ class AndalusPrayerView extends StatelessWidget {
                     bottomInset: bottomInset,
                     data: data,
                     period: period,
+                    tick: controller.tick,
                     height: height,
                     topInset: topInset,
                     showCountdown: inScene.contains(PrayerPanel.currentPrayer),
@@ -482,6 +484,7 @@ class AndalusSceneHero extends StatelessWidget {
     super.key,
     required this.data,
     required this.period,
+    this.tick,
     required this.height,
     required this.topInset,
     this.bottomInset = 0,
@@ -491,6 +494,9 @@ class AndalusSceneHero extends StatelessWidget {
   });
   final DashboardViewData data;
   final PrayerCountdown? period;
+
+  /// نبضة الشاشة كل ثانية، وبغيرها يسكن التايمر.
+  final Rx<DateTime>? tick;
   final double height, topInset;
 
   /// ما يغطيه شريط التنقل من أسفل المشهد حين يملأ الشاشة طولًا.
@@ -500,7 +506,7 @@ class AndalusSceneHero extends StatelessWidget {
   /// أبعاد التصميم تحت شريط الحالة: الأفق، ونهاية العدّاد، والارتفاع الكلي.
   static const _horizon = 419.0, _designHeight = 722.0;
 
-  /// المتبقي بالساعات والدقائق مقرَّبًا إلى أعلى: «١:٢٤».
+  /// المتبقي بالساعات والدقائق مقرَّبًا إلى أعلى: «١:٢٤»، لقارئ الشاشة.
   static String clock(Duration remaining) {
     final minutes = (remaining.inSeconds / 60).ceil().clamp(0, 99 * 60);
     return const DashboardPresenter().number(
@@ -561,14 +567,10 @@ class AndalusSceneHero extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: andalusText(context, 18, bold: true),
                             ),
-                            Text(
-                              clock(c.remaining),
-                              textDirection: TextDirection.ltr,
-                              style: andalusText(
-                                context,
-                                88 * scale,
-                                bold: true,
-                              ),
+                            AndalusTimer(
+                              period: c,
+                              tick: tick,
+                              fontSize: 76 * scale,
                             ),
                           ],
                         ),

@@ -18,7 +18,9 @@ class ThemeController extends GetxController {
 
   AppTheme? initialTheme;
   ThemeData? initialThemeData;
-  final Rx<AppTheme> _currentTheme = AppTheme.blue.obs;
+  /// ثيم من لم يختر ثيمًا بعد.
+  static const defaultTheme = AppTheme.andalus;
+  final Rx<AppTheme> _currentTheme = defaultTheme.obs;
   final box = GetStorage();
 
   /// يُقرأ مباشرة عند الإنشاء كي يُبنى أول إطار بالخط المحفوظ.
@@ -57,15 +59,15 @@ class ThemeController extends GetxController {
         initialThemeData = _andalusThemeData;
         break;
       default:
-        initialThemeData = blueTheme;
+        initialThemeData = _andalusThemeData;
     }
   }
 
   Future<AppTheme> loadThemePreference() async {
-    String themeString = box.read(SET_THEME) ?? AppTheme.blue.toString();
+    String themeString = box.read(SET_THEME) ?? defaultTheme.toString();
     return initialTheme = AppTheme.values.firstWhere(
       (e) => e.toString() == themeString,
-      orElse: () => AppTheme.blue,
+      orElse: () => defaultTheme,
     );
   }
 

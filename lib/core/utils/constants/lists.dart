@@ -42,6 +42,11 @@ final List screensList = [
 
 const List themeList = [
   {
+    'name': AppTheme.andalus,
+    'title': 'andalusMode',
+    'svgUrl': 'assets/svg/theme/theme3.svg',
+  },
+  {
     'name': AppTheme.blue,
     'title': 'oldMode',
     'svgUrl': 'assets/svg/theme/theme1.svg',
@@ -54,11 +59,6 @@ const List themeList = [
   {
     'name': AppTheme.liquidGlass,
     'title': 'liquidGlassMode',
-    'svgUrl': 'assets/svg/theme/theme3.svg',
-  },
-  {
-    'name': AppTheme.andalus,
-    'title': 'andalusMode',
     'svgUrl': 'assets/svg/theme/theme3.svg',
   },
 ];

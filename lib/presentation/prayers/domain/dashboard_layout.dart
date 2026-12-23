@@ -27,6 +27,7 @@ enum PrayerPanel {
 
   /// لوحات تعرض عدّادًا بالثواني، فتحتاج نبضة الشاشة كل ثانية.
   bool get ticksEverySecond => const {
+    PrayerPanel.currentPrayer,
     PrayerPanel.countdown,
     PrayerPanel.verticalTimeline,
     PrayerPanel.nightThirds,

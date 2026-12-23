@@ -324,10 +324,10 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 1500));
       expect(tester.takeException(), isNull, reason: '$size');
-      expect(find.text('١:٣٩'), findsOneWidget);
+      expect(find.byType(AndalusTimer), findsOneWidget);
       // العدّاد كاملًا داخل الشاشة.
       expect(
-        tester.getRect(find.text('١:٣٩')).right,
+        tester.getRect(find.byType(AndalusTimer)).right,
         lessThanOrEqualTo(size.width),
       );
     }
@@ -373,9 +373,7 @@ void main() {
         );
         expect(scene.towerCenter - reach, greaterThanOrEqualTo(0));
         // الأرقام لا تركب المنارة.
-        final clock = tester.getRect(
-          find.text(AndalusSceneHero.clock(period.remaining)),
-        );
+        final clock = tester.getRect(find.byType(AndalusTimer));
         final tower = scene.towerCenter + reach;
         lang == 'en'
             ? expect(clock.right, lessThanOrEqualTo(size.width - tower))
@@ -393,6 +391,45 @@ void main() {
       }
     });
   }
+
+  testWidgets('المتبقي تايمر ينقص كل ثانية بلا اهتزاز', (tester) async {
+    screen(tester, const Size(390, 844));
+    final now = DateTime(2026, 12, 22, 16);
+    final tick = now.obs;
+    final period = PreparePrayerDashboard.period(
+      _day(DateTime(2026, 12, 22)),
+      now,
+    )!;
+    await tester.pumpWidget(
+      host(
+        Center(
+          child: AndalusTimer(period: period, tick: tick, fontSize: 60),
+        ),
+      ),
+    );
+    String shown() => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(AndalusTimer),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .join();
+    // المغرب ١٧:٣٩.
+    expect(shown(), '٠١:٣٩:٠٠');
+    final before = tester.getRect(find.byType(AndalusTimer));
+    tick.value = now.add(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(shown(), '٠١:٣٨:٥٩');
+    expect(tester.getRect(find.byType(AndalusTimer)), before);
+    tick.value = now.add(const Duration(hours: 3));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(shown(), '٠٠:٠٠:٠٠');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('بعد منتصف الليل تُميَّز العشاء والتالية الفجر', (tester) async {
     screen(tester, const Size(390, 844));

@@ -6,6 +6,7 @@ class AndalusMinaretHero extends StatelessWidget {
     super.key,
     required this.data,
     required this.period,
+    this.tick,
     required this.height,
     required this.topInset,
     this.bottomInset = 0,
@@ -13,6 +14,9 @@ class AndalusMinaretHero extends StatelessWidget {
   });
   final DashboardViewData data;
   final PrayerCountdown period;
+
+  /// نبضة الشاشة كل ثانية، وبغيرها يسكن التايمر.
+  final Rx<DateTime>? tick;
   final double height, topInset, bottomInset;
   final bool showTimes;
 
@@ -65,13 +69,10 @@ class AndalusMinaretHero extends StatelessWidget {
                 bottom: height - ground + 70 * scale,
                 child: Align(
                   alignment: const AlignmentDirectional(-1, -.12),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _MinaretClock(
-                      period: period,
-                      scale: (box.maxWidth / 390).clamp(.8, 1.5),
-                    ),
+                  child: _MinaretClock(
+                    period: period,
+                    tick: tick,
+                    scale: (box.maxWidth / 390).clamp(.8, 1.5),
                   ),
                 ),
               ),
@@ -97,8 +98,9 @@ class AndalusMinaretHero extends StatelessWidget {
 
 /// اسم الصلاة القادمة والمتبقي ووقتها، بجوار المنارة.
 class _MinaretClock extends StatelessWidget {
-  const _MinaretClock({required this.period, required this.scale});
+  const _MinaretClock({required this.period, required this.scale, this.tick});
   final PrayerCountdown period;
+  final Rx<DateTime>? tick;
   final double scale;
 
   @override
@@ -106,21 +108,148 @@ class _MinaretClock extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        'dashboardTimeUntil'.trParams({'prayer': period.next.name.tr}),
-        style: andalusText(context, 19 * scale, bold: true),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          'dashboardTimeUntil'.trParams({'prayer': period.next.name.tr}),
+          style: andalusText(context, 19 * scale, bold: true),
+        ),
       ),
-      Text(
-        AndalusSceneHero.clock(period.remaining),
-        textDirection: TextDirection.ltr,
-        style: andalusText(context, 78 * scale, bold: true),
-      ),
+      Gap(4 * scale),
+      AndalusTimer(period: period, tick: tick, fontSize: 66 * scale),
+      Gap(6 * scale),
       Text(
         const DashboardPresenter().time(period.next.at),
         style: andalusText(context, 18 * scale, muted: true),
       ),
     ],
   );
+}
+
+/// المتبقي تايمرًا حيًّا «٠١:٥٦:٢٣»، ينزلق كل رقم إلى أعلى حين يتبدّل.
+class AndalusTimer extends StatelessWidget {
+  const AndalusTimer({
+    super.key,
+    required this.period,
+    required this.fontSize,
+    this.tick,
+  });
+  final PrayerCountdown period;
+  final Rx<DateTime>? tick;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = andalusText(context, fontSize, bold: true);
+    final slot = _digitSlot(context, style);
+    final still = dashReduceMotion(context);
+    final tick = this.tick;
+
+    Widget row(Duration remaining) => Semantics(
+      label: AndalusSceneHero.clock(remaining),
+      excludeSemantics: true,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          textDirection: TextDirection.ltr,
+          children: [
+            for (final (i, char)
+                in const DashboardPresenter()
+                    .countdownClock(remaining)
+                    .characters
+                    .indexed)
+              char == ':'
+                  ? Text(char, style: style)
+                  : _SlidingDigit(
+                      key: ValueKey(i),
+                      digit: char,
+                      style: style,
+                      size: slot,
+                      still: still,
+                    ),
+          ],
+        ),
+      ),
+    );
+
+    if (tick == null) return row(period.remaining);
+    return Obx(() => row(period.next.at.difference(tick.value)));
+  }
+
+  /// خانة ثابتة العرض، فلا يهتزّ السطر مع كل ثانية؛ وأضيق قليلًا من أعرض رقم
+  /// كي لا تتباعد الأرقام النحيلة.
+  static Size _digitSlot(BuildContext context, TextStyle style) {
+    final painter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var width = 0.0, height = 0.0;
+    for (var d = 0; d < 10; d++) {
+      painter
+        ..text = TextSpan(
+          text: const DashboardPresenter().number('$d'),
+          style: DefaultTextStyle.of(context).style.merge(style),
+        )
+        ..layout();
+      width = math.max(width, painter.width);
+      height = math.max(height, painter.height);
+    }
+    painter.dispose();
+    return Size(width * .88, height);
+  }
+}
+
+class _SlidingDigit extends StatelessWidget {
+  const _SlidingDigit({
+    super.key,
+    required this.digit,
+    required this.style,
+    required this.size,
+    required this.still,
+  });
+  final String digit;
+  final TextStyle style;
+  final Size size;
+  final bool still;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(
+    size: size,
+    child: ClipRect(
+      clipper: const _VerticalClip(),
+      child: AnimatedSwitcher(
+        duration: still ? Duration.zero : const Duration(milliseconds: 320),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => SlideTransition(
+          // الداخل يصعد من أسفل، والخارج يخرج من أعلى.
+          position: Tween(
+            begin: Offset(0, child.key == ValueKey(digit) ? 1 : -1),
+            end: Offset.zero,
+          ).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: OverflowBox(
+          key: ValueKey(digit),
+          maxWidth: double.infinity,
+          child: Text(digit, style: style, maxLines: 1, softWrap: false),
+        ),
+      ),
+    ),
+  );
+}
+
+/// يقصّ أعلى الخانة وأسفلها وحدهما: الرقم العريض يتجاوزها يمينًا ويسارًا.
+class _VerticalClip extends CustomClipper<Rect> {
+  const _VerticalClip();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-size.width, 0, size.width * 2, size.height);
+
+  @override
+  bool shouldReclip(_VerticalClip oldClipper) => false;
 }
 
 /// اختيار شكل العدّاد أعلى نافذة التخصيص: صورة مصغّرة لكل شكل واسمه.
