@@ -17,6 +17,8 @@ class DashboardLayoutController extends GetxController {
       _persist(layout.value.toggle(panel, visible));
   void reorder(int oldIndex, int newIndex) =>
       _persist(layout.value.reorder(oldIndex, newIndex));
+  void reorderExcept(Set<PrayerPanel> pinned, int oldIndex, int newIndex) =>
+      _persist(layout.value.reorderExcept(pinned, oldIndex, newIndex));
   void reset() => _persist(customize.defaults());
   void retrySave() => _persist(layout.value);
 

@@ -1644,5 +1644,11 @@
   "kufiFont": "Cúfico",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Recibe el adhan a su hora",
-  "exactAlarmBody": "Reproducir el adhan completo requiere el permiso «Alarmas y recordatorios». Actívalo para Aqim en los ajustes del sistema."
+  "exactAlarmBody": "Reproducir el adhan completo requiere el permiso «Alarmas y recordatorios». Actívalo para Aqim en los ajustes del sistema.",
+  "andalusMode": "Memoria de Al-Ándalus",
+  "andalusLighting": "Iluminación de Al-Ándalus",
+  "andalusFollowTime": "Según la hora",
+  "andalusPinned": "Fijo en la escena",
+  "andalusProhibitedNow": "Tiempo prohibido ahora",
+  "andalusNotProhibited": "Sin prohibición ahora"
 }

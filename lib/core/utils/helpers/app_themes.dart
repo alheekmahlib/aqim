@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'andalus_tokens.dart';
 import 'app_fonts.dart';
 import 'glass_tokens.dart';
 
@@ -259,3 +260,98 @@ ThemeData _buildLiquidGlassTheme() =>
       ),
       extensions: <ThemeExtension<dynamic>>[GlassTokens.defaults],
     );
+
+/// ثيم «ذكرى الأندلس»: أرضية فاتحة أو ليلية ولون مرجاني واحد للتمييز. مشهد
+/// العقود وألوانه حسب الوقت في شاشة الصلاة، ويصل إليها عبر [AndalusTokens].
+ThemeData andalusTheme({
+  AndalusLighting lighting = AndalusLighting.time,
+  bool dark = false,
+}) => _cachedTheme(
+  'andalus/${lighting.name}/$dark',
+  () => _buildAndalusTheme(lighting, dark),
+);
+
+ThemeData _buildAndalusTheme(AndalusLighting lighting, bool dark) {
+  final tokens = AndalusTokens(lighting: lighting, dark: dark);
+  final palette = tokens.palette;
+  const petrol = Color(0xff17242C);
+  const onDark = Color(0xffFFF6F2);
+  // لون التمييز يُكتب به على الخلفية، ويُملأ به تحت نص فاتح: متوازن بينهما.
+  final accent = dark ? const Color(0xffE45A3C) : const Color(0xffB83013);
+  final base = dark
+      ? ThemeData.dark(useMaterial3: false)
+      : ThemeData.light(useMaterial3: false);
+  final buttonShape = WidgetStateProperty.all<OutlinedBorder>(
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+  );
+  final buttonText = WidgetStateProperty.all(
+    TextStyle(fontFamily: AppFonts.current, fontSize: 16),
+  );
+  return base.copyWith(
+    colorScheme: ColorScheme(
+      brightness: dark ? Brightness.dark : Brightness.light,
+      primary: petrol,
+      onPrimary: petrol,
+      secondary: onDark,
+      onSecondary: const Color(0xff22333D),
+      error: AndalusPalette.coralStone,
+      onError: AndalusPalette.coralStone,
+      surface: accent,
+      onSurface: AndalusPalette.coralStone,
+      inversePrimary: palette.ink,
+      inverseSurface: const Color(0xffE9A98C),
+      primaryContainer: palette.floor,
+      onPrimaryContainer: dark ? palette.card : const Color(0xffF5E3DA),
+      onInverseSurface: const Color(0xff000000),
+      surfaceContainer: palette.card,
+      secondaryContainer: palette.card,
+    ),
+    primaryColor: petrol,
+    primaryColorLight: accent,
+    primaryColorDark: petrol,
+    dividerColor: palette.track,
+    highlightColor: accent.withValues(alpha: dark ? .2 : .25),
+    scaffoldBackgroundColor: palette.floor,
+    canvasColor: onDark,
+    hoverColor: onDark.withValues(alpha: .3),
+    disabledColor: const Color(0xff000000),
+    hintColor: palette.ink,
+    focusColor: AndalusPalette.coralStone,
+    secondaryHeaderColor: accent,
+    cardColor: dark ? onDark : petrol,
+    dividerTheme: DividerThemeData(color: palette.track),
+    textSelectionTheme: TextSelectionThemeData(
+      selectionColor: AndalusPalette.coral.withValues(alpha: .3),
+      selectionHandleColor: AndalusPalette.coral,
+    ),
+    cupertinoOverrideTheme: CupertinoThemeData(primaryColor: accent),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: palette.floor,
+      dialBackgroundColor: palette.card,
+      dialHandColor: accent,
+      dialTextColor: palette.ink,
+      entryModeIconColor: palette.muted,
+      hourMinuteTextColor: palette.ink,
+      dayPeriodTextColor: palette.ink,
+      cancelButtonStyle: ButtonStyle(
+        foregroundColor: WidgetStateProperty.all(palette.ink),
+        shape: buttonShape,
+        textStyle: buttonText,
+      ),
+      confirmButtonStyle: ButtonStyle(
+        backgroundColor: WidgetStateProperty.all(AndalusPalette.coral),
+        foregroundColor: WidgetStateProperty.all(AndalusPalette.onCoral),
+        shape: buttonShape,
+        textStyle: buttonText,
+      ),
+    ),
+    textTheme: _appTextTheme(
+      titleMedium: TextStyle(
+        fontWeight: FontWeight.bold,
+        fontSize: 12,
+        color: palette.ink,
+      ),
+    ),
+    extensions: <ThemeExtension<dynamic>>[tokens],
+  );
+}

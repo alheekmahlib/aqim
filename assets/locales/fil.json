@@ -1644,5 +1644,11 @@
   "kufiFont": "Kufi",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Marinig ang adhan sa tamang oras",
-  "exactAlarmBody": "Kailangan ng pahintulot na “Mga alarm at paalala” para patugtugin ang buong adhan. I-on ito para sa Aqim sa system settings."
+  "exactAlarmBody": "Kailangan ng pahintulot na “Mga alarm at paalala” para patugtugin ang buong adhan. I-on ito para sa Aqim sa system settings.",
+  "andalusMode": "Alaala ng Andalus",
+  "andalusLighting": "Ilaw ng Andalus",
+  "andalusFollowTime": "Sundin ang oras",
+  "andalusPinned": "Nakapirmi sa tanawin",
+  "andalusProhibitedNow": "Ipinagbabawal ngayon",
+  "andalusNotProhibited": "Hindi ipinagbabawal ngayon"
 }

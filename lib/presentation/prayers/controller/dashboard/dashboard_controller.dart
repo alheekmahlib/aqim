@@ -27,7 +27,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
   bool _visible = true;
   bool _resumed = true;
   bool _countdownVisible = false;
-  Worker? _layoutWorker;
+  final List<Worker> _workers = [];
 
   bool get canGoBack => selectedDate.value.isAfter(
     PreparePrayerDashboard.shiftDay(now.value, -7),
@@ -36,7 +36,7 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     PreparePrayerDashboard.shiftDay(now.value, 7),
   );
 
-  void attachLayoutWorker(Worker worker) => _layoutWorker = worker;
+  void attachWorker(Worker worker) => _workers.add(worker);
   void setCountdownVisible(bool visible) {
     _countdownVisible = visible;
     _updateTicker();
@@ -115,6 +115,11 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     );
     await reload();
   }
+
+  /// الفترة الجارية من المواقيت الحية (الشروق فترة)، أيًّا كان اليوم المعروض.
+  PrayerCountdown? get period => data.value == null
+      ? null
+      : PreparePrayerDashboard.period(data.value!.liveTimes, now.value);
 
   void previousDay() => unawaited(
     selectDate(PreparePrayerDashboard.shiftDay(selectedDate.value, -1)),
@@ -199,7 +204,9 @@ class DashboardController extends GetxController with WidgetsBindingObserver {
     _request++;
     _ticks?.cancel();
     _changes?.cancel();
-    _layoutWorker?.dispose();
+    for (final worker in _workers) {
+      worker.dispose();
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.onClose();
   }

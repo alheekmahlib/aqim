@@ -16,6 +16,21 @@ class DashPalette {
   });
 
   factory DashPalette.of(BuildContext context) {
+    if (context.andalusTokens != null) {
+      final p = AndalusPalette.of(context);
+      return DashPalette._(
+        ink: p.ink,
+        muted: p.muted,
+        accent: p.accent,
+        sage: AndalusPalette.coral,
+        sageText: p.accent,
+        card: p.card,
+        inset: p.track.withValues(alpha: .5),
+        track: p.track,
+        border: Colors.transparent,
+        isDark: p.isDark,
+      );
+    }
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final ink = scheme.inversePrimary;

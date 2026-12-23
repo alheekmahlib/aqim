@@ -56,6 +56,11 @@ const List themeList = [
     'title': 'liquidGlassMode',
     'svgUrl': 'assets/svg/theme/theme3.svg',
   },
+  {
+    'name': AppTheme.andalus,
+    'title': 'andalusMode',
+    'svgUrl': 'assets/svg/theme/theme3.svg',
+  },
 ];
 
 const List<Map<String, dynamic>> prayerHadithsList = [

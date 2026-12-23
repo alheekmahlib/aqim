@@ -83,7 +83,8 @@ class SplashScreen extends StatelessWidget {
                 curve: Curves.easeInOutCirc,
                 height: s.state.firstContainerHeight.value,
                 width: Get.width,
-                color: context.theme.colorScheme.surface.withValues(alpha: .5),
+                color: context.andalusTokens?.dock ??
+                    context.theme.colorScheme.surface.withValues(alpha: .5),
               )),
         ),
         Align(
@@ -94,7 +95,8 @@ class SplashScreen extends StatelessWidget {
                 curve: Curves.easeInOutCirc,
                 height: s.state.firstContainerHeight.value,
                 width: Get.width,
-                color: context.theme.colorScheme.surface.withValues(alpha: .5),
+                color: context.andalusTokens?.dock ??
+                    context.theme.colorScheme.surface.withValues(alpha: .5),
               )),
         ),
         Align(

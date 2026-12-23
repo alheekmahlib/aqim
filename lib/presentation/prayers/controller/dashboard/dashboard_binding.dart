@@ -35,7 +35,18 @@ class PrayerDashboardBinding extends Bindings {
         value.panels.any((p) => p.panel.ticksEverySecond && p.visible),
       );
       sync(layout.layout.value);
-      controller.attachLayoutWorker(ever(layout.layout, sync));
+      controller.attachWorker(ever(layout.layout, sync));
+      // إضاءة «ذكرى الأندلس» تتبع الفترة الجارية في التطبيق كله.
+      void syncPeriod(_) {
+        final period = controller.period;
+        if (period == null) return;
+        ThemeController.instance.setAndalusPeriod(
+          AndalusPeriod.values[period.previous.index],
+        );
+      }
+
+      controller.attachWorker(ever(controller.data, syncPeriod));
+      controller.attachWorker(ever(controller.now, syncPeriod));
     } else {
       Get.find<DashboardController>().setVisible(true);
     }

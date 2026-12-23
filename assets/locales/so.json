@@ -1644,5 +1644,11 @@
   "kufiFont": "Kufi",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Hel aadaanka waqtigiisa",
-  "exactAlarmBody": "Daarista aadaanka oo dhammaystiran waxay u baahan tahay oggolaanshaha “Alaarmiga iyo xusuusinta”. Ka shid Aqim dejinta nidaamka."
+  "exactAlarmBody": "Daarista aadaanka oo dhammaystiran waxay u baahan tahay oggolaanshaha “Alaarmiga iyo xusuusinta”. Ka shid Aqim dejinta nidaamka.",
+  "andalusMode": "Xusuusta Andalus",
+  "andalusLighting": "Iftiinka Andalus",
+  "andalusFollowTime": "Raac waqtiga",
+  "andalusPinned": "Ku go’an muuqaalka",
+  "andalusProhibitedNow": "Hadda waa waqti mamnuuc ah",
+  "andalusNotProhibited": "Hadda ma aha mamnuuc"
 }

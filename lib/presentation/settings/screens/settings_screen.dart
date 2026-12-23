@@ -6,6 +6,7 @@ import '/core/utils/constants/extensions/bottom_sheet_extension.dart';
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '/presentation/prayers/prayers.dart';
 import '../../../core/utils/constants/svg_constants.dart';
+import '../../../core/utils/helpers/andalus_tokens.dart';
 import '../../../core/widgets/glass/glass_container.dart';
 import '../../home/home.dart';
 import '../widgets/settings_list.dart';
@@ -17,6 +18,10 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // قائمة «ذكرى الأندلس» بلون البطاقة لا بلون الثيم، فالنص عليها داكن.
+    final ink = context.andalusTokens != null
+        ? context.theme.colorScheme.inversePrimary
+        : context.theme.canvasColor;
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       child: Column(
@@ -39,8 +44,8 @@ class SettingsScreen extends StatelessWidget {
               radius: 24,
               variant: GlassVariant.subtle,
               padding: const EdgeInsets.all(8),
-              border: Border.all(color: context.theme.canvasColor, width: 1),
-              backgroundColor: context.theme.canvasColor.withValues(alpha: .3),
+              border: Border.all(color: ink, width: 1),
+              backgroundColor: ink.withValues(alpha: .3),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -48,14 +53,14 @@ class SettingsScreen extends StatelessWidget {
                   customSvgWithColor(
                     SvgPath.svgHomeSettings,
                     height: 22,
-                    color: context.theme.canvasColor,
+                    color: ink,
                   ),
                   const Gap(16),
                   Text(
                     'prayerSetting'.tr,
                     style: TextStyle(
                       fontSize: 18,
-                      color: context.theme.canvasColor,
+                      color: ink,
                       fontWeight: FontWeight.bold,
                       fontFamily: AppFonts.current,
                       height: 1.4,

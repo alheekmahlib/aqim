@@ -1861,5 +1861,11 @@
   "kufiFont": "الكوفي",
   "thmanyahFont": "ثمانية",
   "exactAlarmTitle": "ليصلك الأذان في وقته",
-  "exactAlarmBody": "يحتاج تشغيل الأذان كاملًا إلى إذن «المنبّهات والتذكيرات». فعّله لتطبيق أقِم من إعدادات النظام."
+  "exactAlarmBody": "يحتاج تشغيل الأذان كاملًا إلى إذن «المنبّهات والتذكيرات». فعّله لتطبيق أقِم من إعدادات النظام.",
+  "andalusMode": "ذكرى الأندلس",
+  "andalusLighting": "إضاءة الأندلس",
+  "andalusFollowTime": "تتبع الوقت",
+  "andalusPinned": "ثابت أعلى المشهد",
+  "andalusProhibitedNow": "الآن وقت نهي",
+  "andalusNotProhibited": "لا نهي الآن"
 }

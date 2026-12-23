@@ -1644,5 +1644,11 @@
   "kufiFont": "Kufi",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Terima azan tepat pada waktunya",
-  "exactAlarmBody": "Azan penuh memerlukan kebenaran “Penggera & peringatan”. Hidupkannya untuk Aqim dalam tetapan sistem."
+  "exactAlarmBody": "Azan penuh memerlukan kebenaran “Penggera & peringatan”. Hidupkannya untuk Aqim dalam tetapan sistem.",
+  "andalusMode": "Kenangan Andalusia",
+  "andalusLighting": "Pencahayaan Andalusia",
+  "andalusFollowTime": "Ikut waktu",
+  "andalusPinned": "Tetap dalam pemandangan",
+  "andalusProhibitedNow": "Waktu larangan sekarang",
+  "andalusNotProhibited": "Tiada larangan sekarang"
 }

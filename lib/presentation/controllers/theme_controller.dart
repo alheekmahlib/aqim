@@ -5,11 +5,12 @@ import 'package:get_storage/get_storage.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/utils/constants/shared_preferences_constants.dart';
+import '../../core/utils/helpers/andalus_tokens.dart';
 import '../../core/utils/helpers/app_fonts.dart';
 import '../../core/utils/helpers/app_themes.dart';
 import '../../core/widgets/home_widget/widget_appearance_service.dart';
 
-enum AppTheme { blue, dark, liquidGlass }
+enum AppTheme { blue, dark, liquidGlass, andalus }
 
 class ThemeController extends GetxController {
   static ThemeController get instance =>
@@ -27,6 +28,11 @@ class ThemeController extends GetxController {
     // يُحمَّل عند الإنشاء كي يُبنى أول إطار بالخط المحفوظ.
     final saved = box.read<String>(APP_FONT_FAMILY);
     if (saved != null) AppFonts.current = saved;
+    final lighting = box.read<String>(ANDALUS_LIGHTING);
+    _andalusLighting.value = AndalusLighting.values.firstWhere(
+      (l) => l.name == lighting,
+      orElse: () => AndalusLighting.time,
+    );
   }
 
   @override
@@ -46,6 +52,9 @@ class ThemeController extends GetxController {
         break;
       case AppTheme.liquidGlass:
         initialThemeData = liquidGlassTheme;
+        break;
+      case AppTheme.andalus:
+        initialThemeData = _andalusThemeData;
         break;
       default:
         initialThemeData = blueTheme;
@@ -73,13 +82,16 @@ class ThemeController extends GetxController {
       case AppTheme.liquidGlass:
         newThemeData = liquidGlassTheme;
         break;
+      case AppTheme.andalus:
+        newThemeData = _andalusThemeData;
+        break;
     }
 
     Get.changeTheme(newThemeData);
 
     // Save theme preference
     box.write(SET_THEME, theme.toString());
-    unawaited(WidgetAppearanceService.sync(appIsDark: theme == AppTheme.dark));
+    unawaited(WidgetAppearanceService.sync(appIsDark: isDarkMode));
     update();
     Get.forceAppUpdate();
   }
@@ -92,14 +104,67 @@ class ThemeController extends GetxController {
         return darkTheme;
       case AppTheme.liquidGlass:
         return liquidGlassTheme;
+      case AppTheme.andalus:
+        return _andalusThemeData;
     }
   }
 
   AppTheme get currentTheme => _currentTheme.value;
 
   bool get isBlueMode => _currentTheme.value == AppTheme.blue;
-  bool get isDarkMode => _currentTheme.value == AppTheme.dark;
+
+  /// المظهر المعروض داكن: الثيم الداكن، أو «ذكرى الأندلس» في إضاءتها الليلية.
+  bool get isDarkMode =>
+      _currentTheme.value == AppTheme.dark || (isAndalus && _andalusIsDark);
   bool get isLiquidGlass => _currentTheme.value == AppTheme.liquidGlass;
+  bool get isAndalus => _currentTheme.value == AppTheme.andalus;
+
+  // ══════════════════════════════════════════════
+  //              إضاءة «ذكرى الأندلس»
+  // ══════════════════════════════════════════════
+
+  final Rx<AndalusLighting> _andalusLighting = AndalusLighting.time.obs;
+
+  /// الفترة الجارية من مواقيت المستخدم؛ وقبل تحميلها تُقدَّر من ساعة الجهاز.
+  AndalusPeriod? _andalusPeriod;
+
+  AndalusLighting get andalusLighting => _andalusLighting.value;
+
+  bool get _andalusIsNight {
+    final period = _andalusPeriod;
+    if (period != null) return period == AndalusPeriod.isha;
+    final hour = DateTime.now().hour;
+    return hour >= 19 || hour < 5;
+  }
+
+  bool get _andalusIsDark => switch (_andalusLighting.value) {
+    AndalusLighting.light => false,
+    AndalusLighting.dark => true,
+    AndalusLighting.time => _andalusIsNight,
+  };
+
+  ThemeData get _andalusThemeData =>
+      andalusTheme(lighting: _andalusLighting.value, dark: _andalusIsDark);
+
+  void setAndalusLighting(AndalusLighting lighting) {
+    if (_andalusLighting.value == lighting) return;
+    _andalusLighting.value = lighting;
+    box.write(ANDALUS_LIGHTING, lighting.name);
+    if (isAndalus) _applyAndalus();
+  }
+
+  /// تُستدعى كلما عُرفت الفترة الجارية؛ لا يتبدّل الثيم إلا بين النهار والليل.
+  void setAndalusPeriod(AndalusPeriod period) {
+    final wasDark = _andalusIsDark;
+    _andalusPeriod = period;
+    if (isAndalus && wasDark != _andalusIsDark) _applyAndalus();
+  }
+
+  void _applyAndalus() {
+    Get.changeTheme(currentThemeData);
+    unawaited(WidgetAppearanceService.sync(appIsDark: isDarkMode));
+    update();
+  }
 
   // ══════════════════════════════════════════════
   //                  FONT FAMILY

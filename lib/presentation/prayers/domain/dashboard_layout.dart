@@ -18,6 +18,13 @@ enum PrayerPanel {
   final String id;
   final bool visibleByDefault;
 
+  /// في ثيم «ذكرى الأندلس» هذه أجزاء من مشهد العقود نفسه: تُخفى ولا تُرتَّب.
+  static const Set<PrayerPanel> inAndalusScene = {
+    PrayerPanel.currentPrayer,
+    PrayerPanel.locationDate,
+    PrayerPanel.timeline,
+  };
+
   /// لوحات تعرض عدّادًا بالثواني، فتحتاج نبضة الشاشة كل ثانية.
   bool get ticksEverySecond => const {
     PrayerPanel.countdown,
@@ -41,6 +48,26 @@ class DashboardLayout {
   );
 
   final List<PanelPreference> panels;
+
+  /// اللوحات عدا [pinned] بترتيبها.
+  List<PanelPreference> without(Set<PrayerPanel> pinned) =>
+      panels.where((p) => !pinned.contains(p.panel)).toList();
+
+  /// يرتّب ما عدا [pinned] (الفهرسان ضمن [without])، وتبقى المثبتة في مواضعها
+  /// المحفوظة فلا يتغيّر ترتيبها في الثيمات الأخرى.
+  DashboardLayout reorderExcept(
+    Set<PrayerPanel> pinned,
+    int oldIndex,
+    int newIndex,
+  ) {
+    final moved = DashboardLayout(
+      without(pinned),
+    ).reorder(oldIndex, newIndex).panels.iterator;
+    return DashboardLayout([
+      for (final p in panels)
+        if (pinned.contains(p.panel)) p else (moved..moveNext()).current,
+    ]);
+  }
 
   DashboardLayout toggle(PrayerPanel panel, bool visible) => DashboardLayout(
     panels.map((p) => p.panel == panel ? PanelPreference(panel, visible) : p),

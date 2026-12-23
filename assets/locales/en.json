@@ -1709,5 +1709,11 @@
   "kufiFont": "Kufi",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Get the adhan on time",
-  "exactAlarmBody": "Playing the full adhan needs the “Alarms & reminders” permission. Turn it on for Aqim in system settings."
+  "exactAlarmBody": "Playing the full adhan needs the “Alarms & reminders” permission. Turn it on for Aqim in system settings.",
+  "andalusMode": "Andalusian Memory",
+  "andalusLighting": "Andalusian lighting",
+  "andalusFollowTime": "Follow time",
+  "andalusPinned": "Fixed in the scene",
+  "andalusProhibitedNow": "Prohibited now",
+  "andalusNotProhibited": "Not prohibited now"
 }
