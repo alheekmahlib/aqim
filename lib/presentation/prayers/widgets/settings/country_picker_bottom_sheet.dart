@@ -89,25 +89,31 @@ class CountryPickerBottomSheet extends StatelessWidget {
                   constraints: const BoxConstraints(maxHeight: 45),
                   filled: true,
                   fillColor:
-                      context.theme.colorScheme.surface.withValues(alpha: .2),
+                      context.panelColor(.2),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(
-                      color: context.theme.colorScheme.surface,
+                      color: context.isAndalus
+                          ? Colors.transparent
+                          : context.theme.colorScheme.surface,
                       width: 1,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(
-                      color: context.theme.colorScheme.surface,
+                      color: context.isAndalus
+                          ? Colors.transparent
+                          : context.theme.colorScheme.surface,
                       width: 1,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(
-                      color: context.theme.colorScheme.surface,
+                      color: context.isAndalus
+                          ? Colors.transparent
+                          : context.theme.colorScheme.surface,
                       width: 1,
                     ),
                   ),
@@ -156,8 +162,7 @@ class CountryPickerBottomSheet extends StatelessWidget {
                       child: Container(
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? context.theme.colorScheme.surface
-                                  .withValues(alpha: 0.22)
+                              ? context.panelColor(0.22)
                               : Colors.transparent,
                           borderRadius: const BorderRadius.all(
                             Radius.circular(12),
@@ -187,7 +192,7 @@ class CountryPickerBottomSheet extends StatelessWidget {
                           trailing: isSelected
                               ? Icon(
                                   Icons.check_circle,
-                                  color: context.theme.colorScheme.primary,
+                                  color: context.panelAccent,
                                 )
                               : Icon(
                                   Icons.circle_outlined,

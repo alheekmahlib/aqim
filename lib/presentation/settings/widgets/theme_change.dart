@@ -5,15 +5,16 @@ import 'package:get/get.dart';
 
 import '../../../core/utils/constants/lists.dart';
 import '../../../core/utils/constants/svg_constants.dart';
-import '../../../core/utils/helpers/andalus_tokens.dart';
+
 import '../../../core/utils/helpers/app_themes.dart';
 import '../../../core/utils/helpers/glass_tokens.dart';
+import '../../../core/widgets/andalus/andalus_ui.dart';
 import '../../controllers/theme_controller.dart';
 import '../../prayers/widgets/andalus/cordoba_scene.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
 
-/// اختيار المظهر: معاينة مصغّرة لكل ثيم باسمه، وإضاءة «ذكرى الأندلس» حين تُختار.
+/// اختيار المظهر: معاينة مصغّرة لكل ثيم باسمه، وإضاءة «أندلسي» حين تُختار.
 class ThemeChange extends StatelessWidget {
   ThemeChange({super.key});
 
@@ -22,7 +23,7 @@ class ThemeChange extends StatelessWidget {
   Future<void> _select(AppTheme theme) async {
     await themeCtrl.setTheme(theme);
     await Get.forceAppUpdate();
-    // تبقى القائمة مفتوحة مع «ذكرى الأندلس» لاختيار إضاءته.
+    // تبقى القائمة مفتوحة مع «أندلسي» لاختيار إضاءته.
     if (theme != AppTheme.andalus) Get.back();
   }
 
@@ -38,7 +39,7 @@ class ThemeChange extends StatelessWidget {
             style: TextStyle(
               color: context.theme.colorScheme.inversePrimary,
               fontFamily: AppFonts.current,
-              fontStyle: FontStyle.italic,
+              fontStyle: context.panelSlant,
               fontWeight: FontWeight.bold,
               fontSize: 14,
             ),
@@ -247,65 +248,17 @@ class _LightingChoice extends StatelessWidget {
   final ValueChanged<AndalusLighting> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final p = AndalusPalette.of(context);
-    final style = TextStyle(
-      fontFamily: AppFonts.current,
-      fontSize: 14,
-      height: 1.3,
-      fontWeight: FontWeight.bold,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('andalusLighting'.tr, style: style.copyWith(color: p.ink)),
-        const Gap(6),
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: p.track,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            children: [
-              for (final lighting in AndalusLighting.values)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: lighting == value,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => onChanged(lighting),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        height: 44,
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: lighting == value
-                              ? AndalusPalette.coral
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            lighting.labelKey.tr,
-                            style: style.copyWith(
-                              color: lighting == value
-                                  ? AndalusPalette.onCoral
-                                  : p.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('andalusLighting'.tr, style: andalusText(context, 14, bold: true)),
+      const Gap(6),
+      AndalusSegments(
+        values: AndalusLighting.values,
+        selected: value,
+        label: (lighting) => lighting.labelKey.tr,
+        onChanged: onChanged,
+      ),
+    ],
+  );
 }

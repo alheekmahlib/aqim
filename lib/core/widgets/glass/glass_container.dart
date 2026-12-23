@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_plus/liquid_glass_plus.dart';
 
 import '../../utils/helpers/glass_tokens.dart';
+import '../andalus/andalus_ui.dart';
 
 /// Intensity preset of a glass surface.
 enum GlassVariant {
@@ -54,6 +55,14 @@ class GlassContainer extends StatelessWidget {
     final content = padding == null
         ? child
         : Padding(padding: padding!, child: child);
+    if (context.isAndalus) {
+      return Material(
+        color: AndalusPalette.of(context).card,
+        borderRadius: BorderRadius.circular(radius < 18 ? 18 : radius),
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+      );
+    }
     final borderRadius = BorderRadius.circular(radius);
 
     final tokens = context.glassTokens;

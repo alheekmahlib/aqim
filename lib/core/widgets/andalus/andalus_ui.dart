@@ -1,4 +1,16 @@
-part of '../../prayers.dart';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+
+import '../../utils/helpers/andalus_tokens.dart';
+import '../../utils/helpers/app_fonts.dart';
+
+export '../../utils/helpers/andalus_tokens.dart';
+
+part 'andalus_controls.dart';
+part 'andalus_ring.dart';
 
 /// بطاقة الثيم الأندلسي: سطح واحد بزوايا ٢٦ وظل خفيف بلا إطار.
 class AndalusCard extends StatelessWidget {
@@ -9,6 +21,8 @@ class AndalusCard extends StatelessWidget {
     this.trailing,
     this.pinTrailing = false,
     this.padding = const EdgeInsets.all(18),
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
+    this.color,
     this.onTap,
   });
   final Widget child;
@@ -17,7 +31,10 @@ class AndalusCard extends StatelessWidget {
 
   /// يبقى الجانبي في سطر العنوان مهما ضاق، للأزرار.
   final bool pinTrailing;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry padding, margin;
+
+  /// لون غير لون البطاقة المعتاد، كالمرجاني للعنصر المختار.
+  final Color? color;
   final VoidCallback? onTap;
 
   @override
@@ -25,7 +42,7 @@ class AndalusCard extends StatelessWidget {
     final p = AndalusPalette.of(context);
     const radius = BorderRadius.all(Radius.circular(26));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: margin,
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
@@ -40,7 +57,7 @@ class AndalusCard extends StatelessWidget {
                 ],
         ),
         child: Material(
-          color: p.card,
+          color: color ?? p.card,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -98,11 +115,10 @@ TextStyle andalusText(
   Color? color,
 }) {
   final p = AndalusPalette.of(context);
-  return dashboardText(
-    context,
-    size,
-    color ?? (muted ? p.muted : p.ink),
-  ).copyWith(
+  return TextStyle(
+    fontFamily: AppFonts.current,
+    fontSize: size,
+    color: color ?? (muted ? p.muted : p.ink),
     fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
     height: size > 40 ? 1.12 : 1.35,
   );
@@ -306,16 +322,4 @@ class _StoneBarPainter extends CustomPainter {
     }
     return true;
   }
-}
-
-/// يفتح تفاصيل الصلاة (الأذان والتنبيهات) كما في القائمة المعتادة، أو null في
-/// المعاينات التي لا تحمل اسم الصلاة.
-VoidCallback? _prayerDetailsAction(BuildContext context, PrayerTimeView p) {
-  final title = p.legacy['title'];
-  if (title is! String) return null;
-  return () => context.customBottomSheet(
-    textTitle: 'prayerDetails'.tr,
-    containerColor: Theme.of(context).colorScheme.primaryContainer,
-    child: PrayerDetails(prayerName: title),
-  );
 }

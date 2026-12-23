@@ -1,6 +1,6 @@
 part of '../../prayers.dart';
 
-/// عرض لوحات الشاشة في ثيم «ذكرى الأندلس»: اللوحات نفسها وترتيبها المحفوظ
+/// عرض لوحات الشاشة في ثيم «أندلسي»: اللوحات نفسها وترتيبها المحفوظ
 /// نفسه، بشكل مختلف. لوحات المشهد لا [builder] لها لأنها جزء منه.
 class AndalusPanelDefinition {
   const AndalusPanelDefinition(this.previewBuilder, [this.builder]);

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '/core/utils/constants/extensions/extensions.dart';
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '/core/utils/helpers/glass_tokens.dart';
+import '/core/widgets/andalus/andalus_ui.dart';
 import '/core/widgets/glass/glass_container.dart';
 import '../../../widgets/custom_button.dart';
 import '../svg_constants.dart';
@@ -27,7 +28,8 @@ extension BottomSheetExtension on void {
       mainContentPadding: EdgeInsets.zero,
       mainContentBorderRadius: BorderRadius.zero,
       isScrollControlled: true,
-      useSafeArea: true,
+      // إطار الأندلس يمتد إلى الحافة ويحجز هامشها السفلي بنفسه.
+      useSafeArea: !context.isAndalus,
       showDragHandle: false,
       constraints: BoxConstraints(
         maxWidth: context.customOrientation(Get.width, Get.width * .5),
@@ -100,6 +102,18 @@ extension BottomSheetExtension on void {
         maxWidth: Get.context!.customOrientation(Get.width, Get.width * .5),
       ),
       builder: (context) {
+        if (context.isAndalus) {
+          return AndalusSheetFrame(
+            title: textTitle?.tr,
+            titleChild: titleChild,
+            child: scrollChild
+                ? SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    child: Column(children: [child]),
+                  )
+                : child,
+          );
+        }
         final Widget body = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -274,7 +288,23 @@ class _FamilySheetPage extends StatelessWidget {
         ],
       ),
     );
-    final surface = context.glassTokens == null
+    final surface = context.isAndalus
+        ? ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * .88,
+            ),
+            child: AndalusSheetFrame(
+              title: title.tr,
+              onBack: isSubpage
+                  ? () => FamilyModalSheet.of(context).popPage()
+                  : null,
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: child,
+              ),
+            ),
+          )
+        : context.glassTokens == null
         ? Container(
             padding: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(

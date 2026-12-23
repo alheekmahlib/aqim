@@ -8,6 +8,14 @@ extension ShowSearchBottomSheet on BuildContext {
     BuildContext context, {
     ValueChanged<Map<String, dynamic>>? onCitySelected,
   }) {
+    if (context.isAndalus) {
+      const SizedBox().customBottomSheet(
+        textTitle: 'searchForCity'.tr,
+        scrollChild: false,
+        child: _AndalusCitySearch(onCitySelected: onCitySelected),
+      );
+      return;
+    }
     const SizedBox().customBottomSheet(
       textTitle: 'searchForCity'.tr,
       containerColor: context.theme.colorScheme.primaryContainer,
@@ -124,5 +132,103 @@ extension ShowSearchBottomSheet on BuildContext {
         ),
       ),
     );
+  }
+}
+
+/// بحث المدن في ثيم «أندلسي»: حقل ممتلئ، وبطاقة لكل نتيجة.
+class _AndalusCitySearch extends StatelessWidget {
+  const _AndalusCitySearch({this.onCitySelected});
+  final ValueChanged<Map<String, dynamic>>? onCitySelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AndalusPalette.of(context);
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(26),
+      borderSide: BorderSide.none,
+    );
+    return SizedBox(
+      height: Get.height * .8,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              controller: mapCtrl.searchController,
+              autofocus: true,
+              cursorColor: p.accent,
+              style: andalusText(context, 16),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: p.card,
+                hintText: 'enterCityName'.tr,
+                hintStyle: andalusText(context, 16, muted: true),
+                prefixIcon: Icon(Icons.search_rounded, color: p.accent),
+                suffixIcon: Obx(
+                  () => mapCtrl.isSearching.value
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                border: border,
+                enabledBorder: border,
+                focusedBorder: border.copyWith(
+                  borderSide: BorderSide(color: p.accent, width: 1.5),
+                ),
+              ),
+              onChanged: (value) =>
+                  Future.delayed(const Duration(milliseconds: 500), () {
+                    if (mapCtrl.searchController.text == value) {
+                      mapCtrl.searchCities(value);
+                    }
+                  }),
+            ),
+          ),
+          const Gap(14),
+          Expanded(
+            child: Obx(
+              () => ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  16 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                children: [
+                  for (final city in mapCtrl.searchResults.toList())
+                    AndalusRow(
+                      title: '${city['name']}',
+                      subtitle: '${city['country']}',
+                      leading: const AndalusArchIcon(
+                        icon: Icons.location_on_outlined,
+                      ),
+                      chevron: false,
+                      onTap: () => _select(city),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _select(Map<String, dynamic> city) {
+    final onSelected = onCitySelected;
+    if (onSelected == null) {
+      mapCtrl.selectCity(city);
+      return;
+    }
+    onSelected(city);
+    mapCtrl.searchController.clear();
+    mapCtrl.searchResults.clear();
+    Get.back();
   }
 }

@@ -4,7 +4,19 @@ class PlayButton extends StatelessWidget {
   final List<AdhanData> adhanData;
   final int index;
 
-  PlayButton({super.key, required this.adhanData, required this.index});
+  /// لون الرمز فوق بطاقات الأندلس؛ وبدونه يبقى الرمز بألوانه.
+  final Color? color;
+
+  PlayButton({
+    super.key,
+    required this.adhanData,
+    required this.index,
+    this.color,
+  });
+
+  Widget _icon(String path) => color == null
+      ? customSvg(path, height: 26)
+      : customSvgWithColor(path, height: 26, color: color);
 
   final notificationCtrl = PrayersNotificationsCtrl.instance;
 
@@ -30,10 +42,7 @@ class PlayButton extends StatelessWidget {
                 );
               } else if (isCurrentlyPlaying && isPlaying) {
                 return IconButton(
-                  icon: customSvg(
-                    SvgPath.svgPrayerPauseArrow,
-                    height: 26,
-                  ),
+                  icon: _icon(SvgPath.svgPrayerPauseArrow),
                   onPressed: () {
                     notificationCtrl.state.audioPlayer.pause();
                     notificationCtrl.state.currentlyPlayingIndex.value = null;
@@ -41,10 +50,7 @@ class PlayButton extends StatelessWidget {
                 );
               } else {
                 return IconButton(
-                  icon: customSvg(
-                    SvgPath.svgPrayerPlayArrow,
-                    height: 26,
-                  ),
+                  icon: _icon(SvgPath.svgPrayerPlayArrow),
                   onPressed: () async {
                     notificationCtrl.state.currentlyPlayingIndex.value = index;
                     await notificationCtrl.playButtonOnTap(adhanData, index);

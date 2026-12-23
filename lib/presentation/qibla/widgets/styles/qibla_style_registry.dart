@@ -8,7 +8,25 @@ typedef QiblaStyleBuilder =
 const QiblaReading _sampleReading = QiblaReading(bearing: 299.3, heading: 272);
 
 /// The localized name of [style].
-String qiblaStyleTitle(QiblaStyle style) => 'qiblaStyle_${style.id}'.tr;
+///
+/// في «أندلسي» يحلّ المحراب محل الإبرة الكلاسيكية ويحمل اسم الثيم.
+String qiblaStyleTitle(BuildContext context, QiblaStyle style) =>
+    style == QiblaStyle.classic && context.isAndalus
+    ? 'andalusMode'.tr
+    : 'qiblaStyle_${style.id}'.tr;
+
+/// تعريف الشكل المختار، أو null للإبرة الكلاسيكية التي ترسم نفسها.
+QiblaStyleDefinition? qiblaStyleDefinition(
+  BuildContext context,
+  QiblaStyle style,
+) => style == QiblaStyle.classic && context.isAndalus
+    ? _mihrabDefinition
+    : qiblaStyleRegistry[style];
+
+final _mihrabDefinition = QiblaStyleDefinition(
+  QiblaStyle.classic,
+  (_, reading) => QiblaMihrabStyle(reading: reading),
+);
 
 /// How one reading-driven style is rendered.
 class QiblaStyleDefinition {
@@ -55,10 +73,8 @@ final qiblaStyleRegistry = <QiblaStyle, QiblaStyleDefinition>{
 
 /// A still of [style] for the picker.
 Widget qiblaStylePreview(BuildContext context, QiblaStyle style) =>
-    switch (style) {
-      QiblaStyle.classic => const QiblaClassicPreview(),
-      _ => qiblaStyleRegistry[style]!.builder(context, _sampleReading),
-    };
+    qiblaStyleDefinition(context, style)?.builder(context, _sampleReading) ??
+    const QiblaClassicPreview();
 
 /// A still of the classic needle, which only renders with a live compass.
 ///

@@ -36,7 +36,7 @@ class PrayerDashboardBinding extends Bindings {
       );
       sync(layout.layout.value);
       controller.attachWorker(ever(layout.layout, sync));
-      // إضاءة «ذكرى الأندلس» تتبع الفترة الجارية في التطبيق كله.
+      // إضاءة «أندلسي» تتبع الفترة الجارية في التطبيق كله.
       void syncPeriod(_) {
         final period = controller.period;
         if (period == null) return;

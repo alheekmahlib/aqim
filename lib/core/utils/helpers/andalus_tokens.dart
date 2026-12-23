@@ -199,20 +199,25 @@ class AndalusScope extends InheritedWidget {
       !identical(oldWidget.palette, palette);
 }
 
-/// يُرفق بثيم «ذكرى الأندلس» وحده؛ غيابه يعني أن الشاشات تُعرض بشكلها المعتاد.
+/// يُرفق بثيم «أندلسي» وحده؛ غيابه يعني أن الشاشات تُعرض بشكلها المعتاد.
 class AndalusTokens extends ThemeExtension<AndalusTokens> {
-  const AndalusTokens({required this.lighting, required this.dark});
+  const AndalusTokens({
+    this.lighting = AndalusLighting.time,
+    this.period = AndalusPeriod.asr,
+  });
   final AndalusLighting lighting;
-  final bool dark;
 
-  AndalusPalette get palette =>
-      AndalusPalette.byPeriod[dark ? AndalusPeriod.isha : AndalusPeriod.asr]!;
+  /// الفترة الجارية؛ تتلوّن بها صفحات التطبيق كلها.
+  final AndalusPeriod period;
 
-  /// ألوان [period] بعد مراعاة الإضاءة المختارة.
+  AndalusPalette get palette => paletteFor(period);
+  bool get dark => palette.isDark;
+
   /// سطح شريط التنقل: أفتح من البطاقة ليلًا كي لا يندمج معها حين تمرّ تحته.
   Color get dock =>
       dark ? Color.lerp(palette.card, Colors.white, .1)! : palette.card;
 
+  /// ألوان [period] بعد مراعاة الإضاءة المختارة.
   AndalusPalette paletteFor(AndalusPeriod period) =>
       AndalusPalette.byPeriod[switch (lighting) {
         AndalusLighting.time => period,
@@ -223,10 +228,10 @@ class AndalusTokens extends ThemeExtension<AndalusTokens> {
       }]!;
 
   @override
-  AndalusTokens copyWith({AndalusLighting? lighting, bool? dark}) =>
+  AndalusTokens copyWith({AndalusLighting? lighting, AndalusPeriod? period}) =>
       AndalusTokens(
         lighting: lighting ?? this.lighting,
-        dark: dark ?? this.dark,
+        period: period ?? this.period,
       );
 
   @override

@@ -79,7 +79,7 @@ class QiblaStyleSheet extends StatelessWidget {
                 icon: Icons.restore,
                 borderRadius: 12,
                 horizontalPadding: 16.0,
-                backgroundColor: scheme.surface.withValues(alpha: .1),
+                backgroundColor: context.panelColor(.1),
                 iconWidget: FittedBox(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -127,13 +127,15 @@ class _QiblaStyleTile extends StatelessWidget {
     final accent = _QiblaPalette.of(context).accent;
     final radius = BorderRadius.circular(18);
     return Semantics(
-      label: qiblaStyleTitle(style),
+      label: qiblaStyleTitle(context, style),
       button: true,
       selected: selected,
       excludeSemantics: true,
       onTap: onPressed,
       child: Material(
-        color: scheme.surface.withValues(alpha: selected ? .22 : .07),
+        color: context.isAndalus
+            ? AndalusPalette.of(context).card
+            : scheme.surface.withValues(alpha: selected ? .22 : .07),
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
@@ -145,6 +147,8 @@ class _QiblaStyleTile extends StatelessWidget {
               border: Border.all(
                 color: selected
                     ? accent
+                    : context.isAndalus
+                    ? Colors.transparent
                     : scheme.inversePrimary.withValues(alpha: .16),
                 width: selected ? 2 : 1,
               ),
@@ -172,7 +176,7 @@ class _QiblaStyleTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      qiblaStyleTitle(style),
+                      qiblaStyleTitle(context, style),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

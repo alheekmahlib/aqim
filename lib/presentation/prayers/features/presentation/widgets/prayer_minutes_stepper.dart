@@ -5,6 +5,7 @@ import '../../../../../../core/utils/constants/extensions/convert_number_extensi
 import '../../../../../../core/widgets/custom_button.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class PrayerMinutesStepper extends StatelessWidget {
   const PrayerMinutesStepper({
@@ -55,7 +56,14 @@ class PrayerMinutesStepper extends StatelessWidget {
         ignoring: !active,
         child: Opacity(
           opacity: active ? 1 : .4,
-          child: CustomButton(
+          child: context.isAndalus
+              ? AndalusRoundButton(
+                  key: ValueKey(delta > 0 ? 'increase' : 'decrease'),
+                  icon: delta > 0 ? Icons.add_rounded : Icons.remove_rounded,
+                  color: AndalusPalette.of(context).track,
+                  onPressed: () => onAdjust(delta),
+                )
+              : CustomButton(
             key: ValueKey(delta > 0 ? 'increase' : 'decrease'),
             width: 48,
             icon: delta > 0 ? Icons.add : Icons.remove,

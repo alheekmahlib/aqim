@@ -13,8 +13,8 @@ class QiblaStyleHost extends StatelessWidget {
     final controller = QiblaController.instance;
     return Obx(() {
       final style = controller.style.value;
-      if (style == QiblaStyle.classic) return QiblaCompassWidget();
-      final definition = qiblaStyleRegistry[style]!;
+      final definition = qiblaStyleDefinition(context, style);
+      if (definition == null) return QiblaCompassWidget();
       // Built once here, so the header is rebuilt only when alignment changes.
       final header = Obx(
         () => HeaderCardWidget(aligned: controller.isAligned.value),
@@ -37,7 +37,9 @@ class QiblaStyleHost extends StatelessWidget {
             shouldCalibrate: event.shouldCalibrate,
           );
           return Padding(
-            padding: const EdgeInsets.all(16),
+            padding: context.isAndalus
+                ? const EdgeInsets.fromLTRB(16, 8, 16, 96)
+                : const EdgeInsets.all(16),
             child: definition.present(context, reading),
           );
         }),
@@ -81,6 +83,14 @@ class QiblaStyleButton extends StatelessWidget {
     builder: (context, snapshot) {
       if (snapshot.data != true) return const SizedBox.shrink();
       final scheme = Theme.of(context).colorScheme;
+      if (context.isAndalus) {
+        return AndalusRoundButton(
+          key: const ValueKey('customize-qibla-style'),
+          icon: Icons.dashboard_customize_outlined,
+          label: 'qiblaStyle'.tr,
+          onPressed: () => showQiblaStyleSheet(context),
+        );
+      }
       return Padding(
         padding: const EdgeInsetsDirectional.only(end: 8),
         child: SizedBox(

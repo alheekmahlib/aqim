@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
 import '/core/utils/constants/extensions/svg_extensions.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class ButtonWithNewStyle<T extends GetxController> extends StatelessWidget {
   final VoidCallback onTap;
@@ -42,11 +45,13 @@ class ButtonWithNewStyle<T extends GetxController> extends StatelessWidget {
       init: controller,
       builder: (c) => GestureDetector(
           onTap: onTap,
-          child: Container(
+          child: context.isAndalus
+              ? _andalus(context)
+              : Container(
             height: containerHeight,
             width: containerWidth,
             decoration: BoxDecoration(
-                color: context.theme.colorScheme.surface.withValues(alpha: .2),
+                color: context.panelColor(.2),
                 border: Border.all(
                     color: isWithBorder!
                         ? value
@@ -114,6 +119,41 @@ class ButtonWithNewStyle<T extends GetxController> extends StatelessWidget {
               ],
             ),
           )),
+    );
+  }
+
+  /// خيار في قائمة: علامة الاختيار دائرة مرجانية، والخلفية بلون البطاقة.
+  Widget _andalus(BuildContext context) {
+    final p = AndalusPalette.of(context);
+    return Container(
+      constraints: BoxConstraints(minHeight: math.max(containerHeight ?? 0, 46)),
+      width: containerWidth,
+      margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: value ? p.card : Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            value ? Icons.check_circle_rounded : Icons.circle_outlined,
+            size: 22,
+            color: value ? AndalusPalette.coral : p.muted,
+          ),
+          const Gap(12),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: imagePath != null
+                  ? Image.asset(imagePath!, height: 30)
+                  : svgPath != null
+                  ? customSvg(svgPath!, height: 30)
+                  : child,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

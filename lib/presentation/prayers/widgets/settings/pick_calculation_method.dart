@@ -60,7 +60,7 @@ class PickCalculationMethod extends StatelessWidget {
                       Icon(
                         Icons.keyboard_arrow_down_outlined,
                         size: 20,
-                        color: context.theme.colorScheme.primary,
+                        color: context.panelAccent,
                       ),
                     ],
                   ),

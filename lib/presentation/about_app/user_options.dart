@@ -6,12 +6,33 @@ import '/core/utils/constants/extensions/share_app_extension.dart';
 import '/core/utils/helpers/app_router.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class UserOptions extends StatelessWidget {
   const UserOptions({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) {
+      return Column(
+        children: [
+          for (final (title, icon, onTap) in <(String, IconData, VoidCallback)>[
+            ('share', Icons.share_outlined, shareApp),
+            (
+              'email',
+              Icons.email_outlined,
+              () => Get.toNamed(AppRouter.feedback),
+            ),
+            ('facebook', Icons.facebook_rounded, launchAlheekmahUrl),
+          ])
+            AndalusRow(
+              title: title.tr,
+              leading: AndalusArchIcon(icon: icon),
+              onTap: onTap,
+            ),
+        ],
+      );
+    }
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8.0),
       padding: const EdgeInsets.all(8.0),

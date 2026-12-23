@@ -868,3 +868,15 @@ class AndalusPrayerLogCard extends StatelessWidget {
     );
   }
 }
+
+/// يفتح تفاصيل الصلاة (الأذان والتنبيهات) كما في القائمة المعتادة، أو null في
+/// المعاينات التي لا تحمل اسم الصلاة.
+VoidCallback? _prayerDetailsAction(BuildContext context, PrayerTimeView p) {
+  final title = p.legacy['title'];
+  if (title is! String) return null;
+  return () => context.customBottomSheet(
+    textTitle: 'prayerDetails'.tr,
+    containerColor: Theme.of(context).colorScheme.primaryContainer,
+    child: PrayerDetails(prayerName: title),
+  );
+}

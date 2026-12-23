@@ -7,6 +7,7 @@ import '../../../core/widgets/animated_drawing_widget.dart';
 import '../../core/widgets/app_bar_widget.dart';
 import 'about_app_text.dart';
 import 'user_options.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class AboutApp extends StatelessWidget {
   const AboutApp({super.key});
@@ -17,25 +18,28 @@ class AboutApp extends StatelessWidget {
       color: context.theme.colorScheme.primaryContainer,
       child: Scaffold(
         backgroundColor:
-            context.theme.colorScheme.surface.withValues(alpha: .1),
+            context.isAndalus
+                ? context.theme.colorScheme.primaryContainer
+                : context.theme.colorScheme.surface.withValues(alpha: .1),
         body: SafeArea(
+          bottom: !context.isAndalus,
           child: Container(
             color: context.theme.colorScheme.primaryContainer,
             child: Column(
               children: [
-                const AppBarWidget(withBackButton: true),
+                const AppBarWidget(withBackButton: true, title: 'aboutApp'),
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: context.customOrientation(
                       ListView(
                         children: [
-                          const Gap(64),
+                          Gap(context.isAndalus ? 24 : 64),
                           AnimatedDrawingWidget(
                               opacity: 1,
                               width: Get.width * .6,
                               height: Get.width * .3),
-                          const Gap(64),
+                          Gap(context.isAndalus ? 32 : 64),
                           const AboutAppText(),
                           const Gap(16),
                           const UserOptions(),

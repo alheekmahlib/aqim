@@ -96,12 +96,15 @@ void main() {
 
     test('سطوع الثيم يتبع الإضاءة', () {
       expect(andalusTheme().brightness, Brightness.light);
-      expect(andalusTheme(dark: true).brightness, Brightness.dark);
+      expect(
+        andalusTheme(period: AndalusPeriod.isha).brightness,
+        Brightness.dark,
+      );
     });
 
     test('ألوان الشاشة حسب الإضاءة والفترة', () {
       AndalusPalette of(AndalusLighting l, AndalusPeriod p) =>
-          AndalusTokens(lighting: l, dark: false).paletteFor(p);
+          AndalusTokens(lighting: l).paletteFor(p);
       for (final p in AndalusPeriod.values) {
         expect(of(AndalusLighting.time, p), AndalusPalette.byPeriod[p]);
         expect(of(AndalusLighting.light, p).isDark, isFalse);
@@ -239,7 +242,9 @@ void main() {
   Widget host(Widget child, {bool dark = false, bool ltr = false}) =>
       GetMaterialApp(
         locale: Get.locale,
-        theme: andalusTheme(dark: dark),
+        theme: andalusTheme(
+          period: dark ? AndalusPeriod.isha : AndalusPeriod.asr,
+        ),
         home: Directionality(
           textDirection: ltr ? TextDirection.ltr : TextDirection.rtl,
           child: Scaffold(body: child),

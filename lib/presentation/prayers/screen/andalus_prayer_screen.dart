@@ -1,6 +1,6 @@
 part of '../prayers.dart';
 
-/// شاشة الصلاة في ثيم «ذكرى الأندلس»: مشهد العقود أعلى الشاشة وفيه العدّاد
+/// شاشة الصلاة في ثيم «أندلسي»: مشهد العقود أعلى الشاشة وفيه العدّاد
 /// والمواقيت، وتحته بقية اللوحات بالترتيب الذي اختاره المستخدم.
 class AndalusPrayerView extends StatelessWidget {
   const AndalusPrayerView({
@@ -31,9 +31,7 @@ class AndalusPrayerView extends StatelessWidget {
     final now = controller.now.value;
     final refreshing = controller.refreshingLocation.value;
     final locationFailed = controller.locationFailed.value;
-    final tokens =
-        context.andalusTokens ??
-        const AndalusTokens(lighting: AndalusLighting.time, dark: false);
+    final tokens = context.andalusTokens ?? const AndalusTokens();
 
     if (status != DashboardStatus.ready || source == null || panels.isEmpty) {
       return AndalusScope(

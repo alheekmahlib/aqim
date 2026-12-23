@@ -18,7 +18,7 @@ enum PrayerPanel {
   final String id;
   final bool visibleByDefault;
 
-  /// في ثيم «ذكرى الأندلس» هذه أجزاء من مشهد العقود نفسه: تُخفى ولا تُرتَّب.
+  /// في ثيم «أندلسي» هذه أجزاء من مشهد العقود نفسه: تُخفى ولا تُرتَّب.
   static const Set<PrayerPanel> inAndalusScene = {
     PrayerPanel.currentPrayer,
     PrayerPanel.locationDate,

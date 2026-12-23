@@ -8,7 +8,7 @@ class HomeScreen extends StatelessWidget {
     return GetBuilder<HomeController>(
       init: HomeController.instance,
       builder: (ctrl) {
-        // مشهد «ذكرى الأندلس» يمتد خلف شريط الحالة وأسفل الشاشة.
+        // مشهد «أندلسي» يمتد خلف شريط الحالة وأسفل الشاشة.
         final andalus = context.andalusTokens;
         final fullBleed =
             andalus != null &&
@@ -31,7 +31,8 @@ class HomeScreen extends StatelessWidget {
             backgroundColor: context.theme.colorScheme.primaryContainer,
             body: SafeArea(
               top: !fullBleed,
-              bottom: !fullBleed,
+              // صفحات الأندلس تمتد خلف الشريط العائم حتى الحافة.
+              bottom: andalus == null,
               left: !fullBleed,
               right: !fullBleed,
               child: Stack(
@@ -40,6 +41,8 @@ class HomeScreen extends StatelessWidget {
                       .map((nav) => nav.currentScreen)
                       .toList()[ctrl.currentIndex],
                   SafeArea(
+                    // الشريط يحجز هامشه السفلي بنفسه، وحاجب القائمة يبلغ الحافة.
+                    bottom: andalus == null,
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       child: FloatyNavBar(

@@ -113,14 +113,14 @@ class ThemeController extends GetxController {
 
   bool get isBlueMode => _currentTheme.value == AppTheme.blue;
 
-  /// المظهر المعروض داكن: الثيم الداكن، أو «ذكرى الأندلس» في إضاءتها الليلية.
+  /// المظهر المعروض داكن: الثيم الداكن، أو «أندلسي» في إضاءتها الليلية.
   bool get isDarkMode =>
       _currentTheme.value == AppTheme.dark || (isAndalus && _andalusIsDark);
   bool get isLiquidGlass => _currentTheme.value == AppTheme.liquidGlass;
   bool get isAndalus => _currentTheme.value == AppTheme.andalus;
 
   // ══════════════════════════════════════════════
-  //              إضاءة «ذكرى الأندلس»
+  //              إضاءة «أندلسي»
   // ══════════════════════════════════════════════
 
   final Rx<AndalusLighting> _andalusLighting = AndalusLighting.time.obs;
@@ -130,21 +130,20 @@ class ThemeController extends GetxController {
 
   AndalusLighting get andalusLighting => _andalusLighting.value;
 
-  bool get _andalusIsNight {
-    final period = _andalusPeriod;
-    if (period != null) return period == AndalusPeriod.isha;
-    final hour = DateTime.now().hour;
-    return hour >= 19 || hour < 5;
-  }
+  AndalusPeriod get _period =>
+      _andalusPeriod ??
+      switch (DateTime.now().hour) {
+        >= 19 || < 5 => AndalusPeriod.isha,
+        _ => AndalusPeriod.asr,
+      };
 
-  bool get _andalusIsDark => switch (_andalusLighting.value) {
-    AndalusLighting.light => false,
-    AndalusLighting.dark => true,
-    AndalusLighting.time => _andalusIsNight,
-  };
+  AndalusTokens get _andalusTokens =>
+      AndalusTokens(lighting: _andalusLighting.value, period: _period);
+
+  bool get _andalusIsDark => _andalusTokens.dark;
 
   ThemeData get _andalusThemeData =>
-      andalusTheme(lighting: _andalusLighting.value, dark: _andalusIsDark);
+      andalusTheme(lighting: _andalusLighting.value, period: _period);
 
   void setAndalusLighting(AndalusLighting lighting) {
     if (_andalusLighting.value == lighting) return;
@@ -153,11 +152,13 @@ class ThemeController extends GetxController {
     if (isAndalus) _applyAndalus();
   }
 
-  /// تُستدعى كلما عُرفت الفترة الجارية؛ لا يتبدّل الثيم إلا بين النهار والليل.
+  /// تُستدعى كلما عُرفت الفترة الجارية؛ لا يتبدّل الثيم إلا بتبدّل ألوانها.
   void setAndalusPeriod(AndalusPeriod period) {
-    final wasDark = _andalusIsDark;
+    final before = _andalusTokens.palette;
     _andalusPeriod = period;
-    if (isAndalus && wasDark != _andalusIsDark) _applyAndalus();
+    if (isAndalus && !identical(before, _andalusTokens.palette)) {
+      _applyAndalus();
+    }
   }
 
   void _applyAndalus() {

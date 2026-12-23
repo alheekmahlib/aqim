@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../core/utils/helpers/app_fonts.dart';
 import '../../controllers/theme_controller.dart';
 import 'button_with_new_style.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// منتقي خط التطبيق: كل خيار يُكتب بخطه نفسه.
 /// App font picker; each option is rendered in its own font.
@@ -40,7 +41,7 @@ class FontFamilyPicker extends StatelessWidget {
               style: TextStyle(
                 color: context.theme.colorScheme.inversePrimary,
                 fontFamily: AppFonts.current,
-                fontStyle: FontStyle.italic,
+                fontStyle: context.panelSlant,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
               ),
@@ -48,31 +49,33 @@ class FontFamilyPicker extends StatelessWidget {
             const Gap(4),
             Container(
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: context.theme.highlightColor,
-                  width: 1.5,
-                ),
-                borderRadius: BorderRadius.circular(16),
+                border: context.isAndalus
+                    ? null
+                    : Border.all(
+                        color: context.theme.highlightColor,
+                        width: 1.5,
+                      ),
+                borderRadius: BorderRadius.circular(context.panelRadius(16)),
               ),
               child: ExpansionTile(
-                textColor: context.theme.colorScheme.primary,
+                textColor: context.panelAccent,
                 backgroundColor: context.theme.colorScheme.primaryContainer,
                 collapsedBackgroundColor:
                     context.theme.colorScheme.primaryContainer,
                 collapsedIconColor: context.theme.colorScheme.inversePrimary,
                 iconColor: context.theme.colorScheme.inversePrimary,
                 collapsedShape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.panelRadius(16)),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.panelRadius(16)),
                 ),
                 title: Text(
                   themeCtrl.currentFontDisplayName.tr,
                   style: TextStyle(
                     fontSize: 18,
                     color: context.theme.colorScheme.inversePrimary.withValues(
-                      alpha: .6,
+                      alpha: context.isAndalus ? 1 : .6,
                     ),
                     fontWeight: FontWeight.bold,
                     fontFamily: AppFonts.current,
@@ -96,7 +99,10 @@ class FontFamilyPicker extends StatelessWidget {
                         value: isSelected,
                         svgPath: null,
                         imagePath: null,
-                        child: Center(
+                        child: Align(
+                          alignment: context.isAndalus
+                              ? AlignmentDirectional.centerStart
+                              : Alignment.center,
                           child: Obx(
                             () => _loadingFont.value == font
                                 ? SizedBox(
@@ -119,7 +125,11 @@ class FontFamilyPicker extends StatelessWidget {
                                                 .theme
                                                 .colorScheme
                                                 .inversePrimary
-                                                .withValues(alpha: .5),
+                                                .withValues(
+                                                  alpha: context.isAndalus
+                                                      ? .8
+                                                      : .5,
+                                                ),
                                       fontSize: AppFonts.previewSize(font),
                                       fontWeight: isSelected
                                           ? FontWeight.bold

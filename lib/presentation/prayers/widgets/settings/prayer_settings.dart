@@ -237,18 +237,29 @@ class _PrayerSettingsEntry extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => context.isAndalus
+      ? AndalusRow(
+          title: title.tr,
+          subtitle: description.tr,
+          leading: AndalusArchIcon(icon: icon),
+          onTap: () => _open(context),
+        )
+      : _classic(context);
+
+  void _open(BuildContext context) => context.customPushToPage(
+    context: context,
+    textTitle: title,
+    containerColor: context.theme.colorScheme.primaryContainer,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: child,
+    ),
+  );
+
+  Widget _classic(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: GlassContainer(
-      onTap: () => context.customPushToPage(
-        context: context,
-        textTitle: title,
-        containerColor: context.theme.colorScheme.primaryContainer,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: child,
-        ),
-      ),
+      onTap: () => _open(context),
       radius: 24,
       variant: GlassVariant.hero,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

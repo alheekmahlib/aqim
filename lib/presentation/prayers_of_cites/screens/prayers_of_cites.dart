@@ -8,14 +8,20 @@ class PrayersOfCites extends StatelessWidget {
     final ctrl = PrayersOfCitesController.instance;
 
     return Scaffold(
-      backgroundColor: context.theme.colorScheme.surface.withValues(alpha: .1),
+      backgroundColor: context.isAndalus
+          ? context.theme.colorScheme.primaryContainer
+          : context.theme.colorScheme.surface.withValues(alpha: .1),
       body: SafeArea(
+        bottom: !context.isAndalus,
         child: Container(
           color: context.theme.colorScheme.primaryContainer,
           child: GetBuilder<PrayersOfCitesController>(
             id: 'cities',
             init: ctrl,
             builder: (controller) {
+              if (context.isAndalus) {
+                return _AndalusCitiesView(controller: controller);
+              }
               return Column(
                 children: [
                   const AppBarWidget(withBackButton: false),

@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
 
+import 'andalus/andalus_ui.dart';
+
 /// صف إعدادات قابل للنقر مع مفتاح تبديل ومؤشر تحميل مدمج.
 ///
 /// عند النقر يعرض المفتاح القيمة الجديدة فورًا (وضع متفائل) مع دائرة تحميل
@@ -90,12 +92,15 @@ class _CustomSwitchWidgetState<T extends GetxController>
 
   @override
   Widget build(BuildContext context) {
+    // الشفاف صفّ داخل بطاقة قائمة، فلا تُضاف له بطاقة ولا هوامش.
+    final andalus =
+        context.isAndalus && widget.continerColor != Colors.transparent;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         widget.startMargin ?? 0.0,
-        widget.topMargin ?? 0.0,
+        (widget.topMargin ?? 0.0) + (andalus ? 3 : 0),
         widget.endMargin ?? 0.0,
-        widget.bottomMargin ?? 0.0,
+        (widget.bottomMargin ?? 0.0) + (andalus ? 3 : 0),
       ),
       child: GestureDetector(
         onTap: () => _run(!_displayValue),
@@ -103,16 +108,19 @@ class _CustomSwitchWidgetState<T extends GetxController>
           opacity: _busy ? 0.6 : 1.0,
           child: Container(
             padding: EdgeInsetsDirectional.fromSTEB(
-              widget.startPadding ?? 0.0,
-              widget.topPadding ?? 0.0,
-              widget.endPadding ?? 0.0,
-              widget.bottomPadding ?? 0.0,
+              andalus ? 16 : widget.startPadding ?? 0.0,
+              (widget.topPadding ?? 0.0) + (andalus ? 4 : 0),
+              andalus ? 14 : widget.endPadding ?? 0.0,
+              (widget.bottomPadding ?? 0.0) + (andalus ? 4 : 0),
             ),
             decoration: BoxDecoration(
-              color:
-                  widget.continerColor ??
-                  Theme.of(context).colorScheme.surface.withValues(alpha: .3),
-              borderRadius: BorderRadius.circular(8),
+              color: andalus
+                  ? AndalusPalette.of(context).card
+                  : widget.continerColor ??
+                        Theme.of(
+                          context,
+                        ).colorScheme.surface.withValues(alpha: .3),
+              borderRadius: BorderRadius.circular(andalus ? 18 : 8),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -126,13 +134,18 @@ class _CustomSwitchWidgetState<T extends GetxController>
                           fit: BoxFit.scaleDown,
                           child: Text(
                             widget.title.tr,
-                            style: TextStyle(
-                              fontFamily: AppFonts.current,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: context.theme.colorScheme.inversePrimary
-                                  .withValues(alpha: .7),
-                            ),
+                            style: andalus
+                                ? andalusText(context, 16, bold: true)
+                                : TextStyle(
+                                    fontFamily: AppFonts.current,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: context
+                                        .theme
+                                        .colorScheme
+                                        .inversePrimary
+                                        .withValues(alpha: .7),
+                                  ),
                           ),
                         ),
                   ),
@@ -200,11 +213,14 @@ class CustomSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final trackColor = value
+    final andalus = context.isAndalus ? AndalusPalette.of(context) : null;
+    final trackColor = andalus != null
+        ? (value ? AndalusPalette.coral : andalus.track)
+        : value
         ? (activeColor ?? context.theme.primaryColorLight)
         : (inactiveTrackColor ?? context.theme.colorScheme.primaryContainer);
     const thumbPadding = 3.0;
-    const thumbWidth = 40.0;
+    final thumbWidth = andalus != null ? height - thumbPadding * 2 : 40.0;
     final maxOffset = width - thumbWidth - (thumbPadding * 2);
 
     final thumbAtEnd = isRtl ? !value : value;
@@ -238,7 +254,7 @@ class CustomSwitch extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(andalus != null ? height : 10),
           color: trackColor,
         ),
         padding: const EdgeInsets.all(thumbPadding),
@@ -254,8 +270,12 @@ class CustomSwitch extends StatelessWidget {
               child: Container(
                 width: thumbWidth,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: value
+                  borderRadius: BorderRadius.circular(
+                    andalus != null ? height : 8,
+                  ),
+                  color: andalus != null
+                      ? (value ? AndalusPalette.onCoral : andalus.muted)
+                      : value
                       ? (thumbColor ?? context.theme.colorScheme.surface)
                       : (thumbColor ?? context.theme.colorScheme.surface)
                             .withValues(alpha: .5),

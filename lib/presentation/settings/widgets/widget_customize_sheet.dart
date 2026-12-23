@@ -20,6 +20,7 @@ import '/presentation/ramadan/events.dart';
 import '../../controllers/theme_controller.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// صفحة «تخصيص الودجات»: محتوى كل مقاس (لنمط «مخصّص»)، والمظهر ولون التمييز لكل الودجات.
 class WidgetCustomizeSheet extends StatefulWidget {
@@ -482,8 +483,10 @@ class _ChoiceChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             color: selected
-                ? scheme.inversePrimary
-                : scheme.surface.withValues(alpha: .3),
+                ? (context.isAndalus
+                    ? AndalusPalette.coral
+                    : scheme.inversePrimary)
+                : context.panelColor(.3),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: scheme.inversePrimary.withValues(alpha: .25),
@@ -495,7 +498,11 @@ class _ChoiceChip extends StatelessWidget {
               fontSize: 14,
               fontFamily: AppFonts.current,
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              color: selected ? scheme.primaryContainer : scheme.inversePrimary,
+              color: selected
+                  ? (context.isAndalus
+                      ? AndalusPalette.onCoral
+                      : scheme.primaryContainer)
+                  : scheme.inversePrimary,
             ),
           ),
         ),
@@ -530,9 +537,7 @@ class _ItemTile extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : .4,
         child: Material(
-          color: context.theme.colorScheme.surface.withValues(
-            alpha: selected ? .35 : .15,
-          ),
+          color: context.panelColor(selected ? .35 : .15),
           borderRadius: BorderRadius.circular(14),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(

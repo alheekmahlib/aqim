@@ -17,12 +17,15 @@ class QiblaMapWidget extends StatelessWidget {
       }
 
       qiblaCtrl.geodesicPoints = qiblaCtrl.calculateGeodesicPoints(
-          qiblaCtrl.userLocation.value!, qiblaCtrl.qiblaLocation, 100);
+        qiblaCtrl.userLocation.value!,
+        qiblaCtrl.qiblaLocation,
+        100,
+      );
 
       return SizedBox(
         height: Get.height,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(context.isAndalus ? 0 : 8),
           child: Stack(
             alignment: Alignment.topCenter,
             children: [
@@ -33,7 +36,8 @@ class QiblaMapWidget extends StatelessWidget {
                     return const Center(child: CircularProgressIndicator());
                   } else if (snapshot.hasError) {
                     return const Center(
-                        child: Text('Error calculating Qiblah direction.'));
+                      child: Text('Error calculating Qiblah direction.'),
+                    );
                   }
 
                   double? direction = snapshot.data?.heading;
@@ -53,140 +57,156 @@ class QiblaMapWidget extends StatelessWidget {
                     }
                   });
 
-                  return Obx(() => Stack(
-                        alignment: Alignment.topCenter,
-                        children: [
-                          FlutterMap(
-                            mapController: qiblaCtrl.mapController.value,
-                            options: MapOptions(
-                              initialCenter: qiblaCtrl.userLocation.value!,
-                              initialZoom: 17,
-                              backgroundColor: Colors.transparent,
-                              interactionOptions: const InteractionOptions(
-                                flags: ~InteractiveFlag.doubleTapZoom,
-                              ),
+                  return Obx(
+                    () => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        FlutterMap(
+                          mapController: qiblaCtrl.mapController.value,
+                          options: MapOptions(
+                            initialCenter: qiblaCtrl.userLocation.value!,
+                            initialZoom: 17,
+                            backgroundColor: Colors.transparent,
+                            interactionOptions: const InteractionOptions(
+                              flags: ~InteractiveFlag.doubleTapZoom,
                             ),
-                            children: [
-                              TileLayer(
-                                urlTemplate: themeCtrl.isDarkMode
-                                    ? ApiConstants.mapDarkUrl
-                                    : ApiConstants.mapLightUrl,
-                                // إلزامي لمصادر MapTiler: المفتاح مقيّد
-                                // بحقل Allowed User-Agent header = Aqim-app.
-                                userAgentPackageName:
-                                    ApiConstants.mapTilerUserAgent,
-                                // tileProvider: CachedTileProvider(),
-                              ),
-                              PolylineLayer(
-                                polylines: [
-                                  Polyline(
-                                    points: qiblaCtrl.geodesicPoints!,
-                                    strokeWidth: 10.0,
-                                    color: qiblaCtrl
-                                            .isDirectionCorrect(direction)
-                                            .value
-                                        ? context.theme.colorScheme.surface
-                                        : context.theme.colorScheme.surface
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate: themeCtrl.isDarkMode
+                                  ? ApiConstants.mapDarkUrl
+                                  : ApiConstants.mapLightUrl,
+                              // إلزامي لمصادر MapTiler: المفتاح مقيّد
+                              // بحقل Allowed User-Agent header = Aqim-app.
+                              userAgentPackageName:
+                                  ApiConstants.mapTilerUserAgent,
+                              // tileProvider: CachedTileProvider(),
+                            ),
+                            PolylineLayer(
+                              polylines: [
+                                Polyline(
+                                  points: qiblaCtrl.geodesicPoints!,
+                                  strokeWidth: 10.0,
+                                  color:
+                                      qiblaCtrl
+                                          .isDirectionCorrect(direction)
+                                          .value
+                                      ? context.theme.colorScheme.surface
+                                      : context.theme.colorScheme.surface
                                             .withValues(alpha: .3),
-                                  ),
-                                ],
-                              ),
-                              MarkerLayer(
-                                markers: [
-                                  Marker(
-                                    point: qiblaCtrl.userLocation.value!,
-                                    width: 60,
-                                    height: 60,
-                                    child: Transform.rotate(
-                                      angle: direction * (3.14159265359 / 180),
-                                      child: Transform.translate(
-                                        offset: const Offset(0, -15),
-                                        child: customSvgWithCustomColor(
-                                          SvgPath.svgQiblaPrayerRug,
-                                          height: 20,
-                                        ),
+                                ),
+                              ],
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                Marker(
+                                  point: qiblaCtrl.userLocation.value!,
+                                  width: 60,
+                                  height: 60,
+                                  child: Transform.rotate(
+                                    angle: direction * (3.14159265359 / 180),
+                                    child: Transform.translate(
+                                      offset: const Offset(0, -15),
+                                      child: customSvgWithCustomColor(
+                                        SvgPath.svgQiblaPrayerRug,
+                                        height: 20,
                                       ),
                                     ),
                                   ),
-                                  Marker(
-                                    point: qiblaCtrl.qiblaLocation,
-                                    width: 20,
+                                ),
+                                Marker(
+                                  point: qiblaCtrl.qiblaLocation,
+                                  width: 20,
+                                  height: 20,
+                                  child: customSvgWithCustomColor(
+                                    SvgPath.svgQiblaArrow4,
                                     height: 20,
-                                    child: customSvgWithCustomColor(
-                                      SvgPath.svgQiblaArrow4,
-                                      height: 20,
-                                    ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          Align(
-                            alignment: Alignment.topCenter,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16.0, vertical: 16.0),
-                              child: HeaderCardWidget(
-                                  aligned: qiblaCtrl
-                                      .isDirectionCorrect(direction)
-                                      .value),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                              vertical: 16.0,
+                            ),
+                            child: HeaderCardWidget(
+                              aligned: qiblaCtrl
+                                  .isDirectionCorrect(direction)
+                                  .value,
                             ),
                           ),
-                        ],
-                      ));
+                        ),
+                      ],
+                    ),
+                  );
                 },
               ),
               Align(
                 alignment: AlignmentDirectional.bottomStart,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      vertical: 64.0, horizontal: 16.0),
+                    vertical: 64.0,
+                    horizontal: 16.0,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GestureDetector(
-                        onTap: () => qiblaCtrl.currentLocation,
-                        child: Container(
-                          height: 35,
-                          width: 35,
-                          margin: const EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: context.theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(Icons.location_on_outlined,
-                              color: context.theme.canvasColor),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => qiblaCtrl.zoomIn,
-                        child: Container(
-                          height: 35,
-                          width: 35,
-                          margin: const EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: context.theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child:
-                              Icon(Icons.add, color: context.theme.canvasColor),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => qiblaCtrl.zoomOut,
-                        child: Container(
-                          height: 35,
-                          width: 35,
-                          margin: const EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: context.theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(Icons.remove,
-                              color: context.theme.canvasColor),
-                        ),
-                      ),
-                    ],
+                    children: context.isAndalus
+                        ? _andalusButtons()
+                        : [
+                            GestureDetector(
+                              onTap: () => qiblaCtrl.currentLocation,
+                              child: Container(
+                                height: 35,
+                                width: 35,
+                                margin: const EdgeInsets.all(8.0),
+                                decoration: BoxDecoration(
+                                  color: context.theme.colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.location_on_outlined,
+                                  color: context.theme.canvasColor,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => qiblaCtrl.zoomIn,
+                              child: Container(
+                                height: 35,
+                                width: 35,
+                                margin: const EdgeInsets.all(8.0),
+                                decoration: BoxDecoration(
+                                  color: context.theme.colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.add,
+                                  color: context.theme.canvasColor,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => qiblaCtrl.zoomOut,
+                              child: Container(
+                                height: 35,
+                                width: 35,
+                                margin: const EdgeInsets.all(8.0),
+                                decoration: BoxDecoration(
+                                  color: context.theme.colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.remove,
+                                  color: context.theme.canvasColor,
+                                ),
+                              ),
+                            ),
+                          ],
                   ),
                 ),
               ),
@@ -196,4 +216,16 @@ class QiblaMapWidget extends StatelessWidget {
       );
     });
   }
+
+  List<Widget> _andalusButtons() => [
+    for (final (icon, action) in [
+      (Icons.my_location_rounded, () => qiblaCtrl.currentLocation),
+      (Icons.add_rounded, () => qiblaCtrl.zoomIn),
+      (Icons.remove_rounded, () => qiblaCtrl.zoomOut),
+    ])
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: AndalusRoundButton(icon: icon, onPressed: action),
+      ),
+  ];
 }

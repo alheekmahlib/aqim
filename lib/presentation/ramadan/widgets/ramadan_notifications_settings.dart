@@ -84,7 +84,9 @@ class RamadanNotificationsSettings extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         backgroundColor: context.theme.colorScheme.primaryContainer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.panelRadius(8)),
+        ),
         titlePadding: const EdgeInsets.all(8.0),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16.0,
@@ -139,7 +141,9 @@ class RamadanNotificationsSettings extends StatelessWidget {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected
+                      color: context.isAndalus
+                          ? AndalusPalette.of(context).card
+                          : isSelected
                           ? context.theme.colorScheme.surface.withValues(
                               alpha: 0.3,
                             )
@@ -243,23 +247,36 @@ class _ModernNotificationTile extends StatelessWidget {
       onChanged: onChanged,
       titleWidget: Row(
         children: [
-          Container(
-            height: 45,
-            width: 45,
-            padding: const EdgeInsets.all(8),
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(
-              color: context.theme.colorScheme.primaryContainer.withValues(
-                alpha: .5,
+          if (context.isAndalus)
+            AndalusArchIcon(
+              size: 46,
+              selected: value,
+              child: customSvgWithColor(
+                icon,
+                color: value
+                    ? AndalusPalette.onCoral
+                    : AndalusPalette.of(context).accent,
+                width: 22,
               ),
-              borderRadius: BorderRadius.circular(10),
+            )
+          else
+            Container(
+              height: 45,
+              width: 45,
+              padding: const EdgeInsets.all(8),
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: context.theme.colorScheme.primaryContainer.withValues(
+                  alpha: .5,
+                ),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: customSvgWithColor(
+                icon,
+                color: context.theme.colorScheme.surface,
+                width: 25,
+              ),
             ),
-            child: customSvgWithColor(
-              icon,
-              color: context.theme.colorScheme.surface,
-              width: 25,
-            ),
-          ),
           const Gap(16),
           Expanded(
             child: Column(
@@ -299,7 +316,9 @@ class _ModernNotificationTile extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: context.theme.canvasColor.withValues(alpha: .5),
+                    color: context.isAndalus
+                        ? AndalusPalette.of(context).track
+                        : context.theme.canvasColor.withValues(alpha: .5),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(

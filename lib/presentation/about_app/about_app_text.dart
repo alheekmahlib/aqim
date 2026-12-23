@@ -5,12 +5,28 @@ import 'package:get/get.dart';
 import '/core/utils/constants/extensions/extensions.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class AboutAppText extends StatelessWidget {
   const AboutAppText({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) {
+      return AndalusCard(
+        margin: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('about_app'.tr, style: andalusText(context, 16, bold: true)),
+            const Gap(14),
+            Text('about_app2'.tr, style: andalusText(context, 16)),
+            const Gap(8),
+            Text('about_app3'.tr, style: andalusText(context, 16)),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: ExpansionTile(

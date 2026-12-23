@@ -7,15 +7,18 @@ class AdhanSounds extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) {
+      return AndalusRow(
+        margin: EdgeInsets.zero,
+        title: 'adhanSounds'.tr,
+        leading: const AndalusArchIcon(icon: Icons.graphic_eq_rounded),
+        onTap: () => _open(context),
+      );
+    }
     return SizedBox(
       height: 37,
       child: ContainerButtonWidget(
-        onPressed: () => context.customSettingsPage(
-          context: context,
-          textTitle: 'adhanSounds',
-          child: bottomSheetWidget(context),
-          containerColor: context.theme.colorScheme.primaryContainer,
-        ),
+        onPressed: () => _open(context),
         title: 'adhanSounds'.tr,
         titleColor: Theme.of(context).colorScheme.inversePrimary,
         width: Get.width,
@@ -30,6 +33,13 @@ class AdhanSounds extends StatelessWidget {
       ),
     );
   }
+
+  void _open(BuildContext context) => context.customSettingsPage(
+    context: context,
+    textTitle: 'adhanSounds',
+    child: bottomSheetWidget(context),
+    containerColor: context.theme.colorScheme.primaryContainer,
+  );
 
   Widget bottomSheetWidget(BuildContext context) {
     return SizedBox(
@@ -77,6 +87,9 @@ class AdhanSounds extends StatelessWidget {
               bool isSelected = notificationCtrl
                   .isAdhanSelectByIndex(index)
                   .value;
+              if (context.isAndalus) {
+                return _andalusSound(context, adhans, index, isSelected);
+              }
               return Container(
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.all(Radius.circular(8.0)),
@@ -113,17 +126,7 @@ class AdhanSounds extends StatelessWidget {
                         clipBehavior: Clip.antiAlias,
                         child: ListTile(
                           minTileHeight: 40,
-                          onTap: () async {
-                            notificationCtrl.switchAdhanOnTap(index);
-                            notificationCtrl
-                                    .isAdhanDownloadedByIndex(index)
-                                    .value
-                                ? null
-                                : await notificationCtrl.adhanDownload(
-                                    adhans[index],
-                                  );
-                            await notificationCtrl.reschedulePrayers();
-                          },
+                          onTap: () => _select(adhans, index),
                           title: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -203,6 +206,53 @@ class AdhanSounds extends StatelessWidget {
           return const Center(child: CircularProgressIndicator.adaptive());
         }
       },
+    );
+  }
+
+  Future<void> _select(List<AdhanData> adhans, int index) async {
+    notificationCtrl.switchAdhanOnTap(index);
+    if (!notificationCtrl.isAdhanDownloadedByIndex(index).value) {
+      await notificationCtrl.adhanDownload(adhans[index]);
+    }
+    await notificationCtrl.reschedulePrayers();
+  }
+
+  /// المؤذن المختار مرجاني، وحلقة التنزيل مكان علامته حتى تكتمل.
+  Widget _andalusSound(
+    BuildContext context,
+    List<AdhanData> adhans,
+    int index,
+    bool selected,
+  ) {
+    final downloading =
+        selected &&
+        notificationCtrl.state.isDownloading.value &&
+        notificationCtrl.state.downloadIndex.value == index;
+    final ink = selected
+        ? AndalusPalette.onCoral
+        : AndalusPalette.of(context).ink;
+    return AndalusRow(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      title: adhans[index].adhanName.tr,
+      selected: selected,
+      leading: SizedBox.square(
+        dimension: 22,
+        child: downloading
+            ? CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: ink,
+                value: notificationCtrl.state.progress.value > 0
+                    ? (notificationCtrl.state.progress.value).clamp(0.0, 1.0)
+                    : null,
+              )
+            : Icon(
+                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                size: 22,
+                color: selected ? ink : AndalusPalette.of(context).muted,
+              ),
+      ),
+      trailing: PlayButton(adhanData: adhans, index: index, color: ink),
+      onTap: () => _select(adhans, index),
     );
   }
 }

@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import '../../presentation/controllers/general/general_controller.dart';
 import '../../presentation/prayers/prayers.dart';
 import 'animated_drawing_widget.dart';
+import 'custom_switch_widget.dart';
+import 'andalus/andalus_ui.dart';
 
 class ActiveLocationButton extends StatelessWidget {
   ActiveLocationButton({
@@ -25,6 +27,7 @@ class ActiveLocationButton extends StatelessWidget {
           isRepeat: true,
         ),
         const Gap(16),
+        if (context.isAndalus) _andalusSwitch(context) else
         Container(
           height: 80,
           width: Get.width,
@@ -76,4 +79,24 @@ class ActiveLocationButton extends StatelessWidget {
       ],
     );
   }
+
+  Widget _andalusSwitch(BuildContext context) => AndalusCard(
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            'activeLocationPlease'.tr,
+            style: andalusText(context, 16, bold: true),
+          ),
+        ),
+        const Gap(16),
+        Obx(
+          () => CustomSwitch(
+            value: generalCtrl.state.activeLocation.value,
+            onChanged: (_) => generalCtrl.toggleLocationService(),
+          ),
+        ),
+      ],
+    ),
+  );
 }

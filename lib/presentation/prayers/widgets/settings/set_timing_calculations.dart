@@ -5,23 +5,35 @@ class SetTimingCalculations extends StatelessWidget {
 
   final adhanCtrl = AdhanController.instance;
 
-  @override
-  Widget build(BuildContext context) {
-    return GetBuilder<AdhanController>(
-      id: 'init_athan',
-      builder: (adhanCtrl) => Column(
-        children: [
-          Text(
-            'setTimingCalculations'.tr,
+  static Widget _title(
+    BuildContext context,
+    String title, {
+    double alpha = 1,
+  }) => context.isAndalus
+      ? AndalusSectionTitle(title.tr)
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            title.tr,
             style: TextStyle(
-              color: context.theme.colorScheme.inversePrimary,
+              color: context.theme.colorScheme.inversePrimary.withValues(
+                alpha: alpha,
+              ),
               fontFamily: AppFonts.current,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.bold,
               fontSize: 14,
             ),
           ),
-          const Gap(4),
+        );
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<AdhanController>(
+      id: 'init_athan',
+      builder: (adhanCtrl) => Column(
+        children: [
+          _title(context, 'setTimingCalculations'),
           CustomSwitchWidget<AdhanController>(
             controller: AdhanController.instance,
             startPadding: 16.0,
@@ -35,19 +47,7 @@ class SetTimingCalculations extends StatelessWidget {
                 ? PickCalculationMethod()
                 : const SizedBox.shrink(),
           ),
-          Text(
-            'madhab'.tr,
-            style: TextStyle(
-              color: context.theme.colorScheme.inversePrimary.withValues(
-                alpha: .7,
-              ),
-              fontFamily: AppFonts.current,
-              fontStyle: FontStyle.italic,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
-          ),
-          const Gap(4),
+          _title(context, 'madhab', alpha: .7),
           _PrayerCalculationChoice(
             title: 'shafie',
             selected: !adhanCtrl.state.isHanafi,
@@ -62,15 +62,18 @@ class SetTimingCalculations extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Text(
               'madhabNote'.tr,
-              style: TextStyle(
-                fontFamily: AppFonts.current,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: context.theme.colorScheme.inversePrimary.withValues(
-                  alpha: .5,
-                ),
-              ),
-              textAlign: TextAlign.justify,
+              style: context.isAndalus
+                  ? andalusText(context, 14, muted: true)
+                  : TextStyle(
+                      fontFamily: AppFonts.current,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: context.theme.colorScheme.inversePrimary
+                          .withValues(alpha: .5),
+                    ),
+              textAlign: context.isAndalus
+                  ? TextAlign.start
+                  : TextAlign.justify,
             ),
           ),
           const Gap(32),
@@ -106,7 +109,24 @@ class _PrayerCalculationChoice extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => context.isAndalus
+      ? AndalusRow(
+          margin: const EdgeInsets.only(bottom: 6),
+          title: title.tr,
+          selected: selected,
+          chevron: false,
+          leading: Icon(
+            selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+            size: 22,
+            color: selected
+                ? AndalusPalette.onCoral
+                : AndalusPalette.of(context).muted,
+          ),
+          onTap: onTap,
+        )
+      : _classic(context);
+
+  Widget _classic(BuildContext context) => Semantics(
     selected: selected,
     inMutuallyExclusiveGroup: true,
     child: Material(

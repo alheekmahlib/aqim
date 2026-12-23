@@ -24,7 +24,7 @@ class _DashboardCustomizationSheetState
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final previewData = DashboardPreviewData.localized();
-    // في ثيم «ذكرى الأندلس» لوحات المشهد أولًا وثابتة، والبقية تُرتَّب بعدها.
+    // في ثيم «أندلسي» لوحات المشهد أولًا وثابتة، والبقية تُرتَّب بعدها.
     final andalus = context.andalusTokens != null;
     final pinned = andalus ? PrayerPanel.inAndalusScene : const <PrayerPanel>{};
     return SizedBox(

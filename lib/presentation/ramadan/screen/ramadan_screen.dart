@@ -13,6 +13,12 @@ class RamadanScreen extends StatelessWidget {
     return GetBuilder<RamadanController>(
       init: ramadanCtrl,
       builder: (ctrl) {
+        if (context.isAndalus) {
+          return const SingleChildScrollView(
+            padding: EdgeInsets.only(bottom: 16),
+            child: _AndalusRamadanView(),
+          );
+        }
         return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 32, right: 16, left: 16),
           child: Column(
