@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "Ikuti waktu",
   "andalusPinned": "Tetap di pemandangan",
   "andalusProhibitedNow": "Waktu terlarang sekarang",
-  "andalusNotProhibited": "Tidak terlarang sekarang"
+  "andalusNotProhibited": "Tidak terlarang sekarang",
+  "andalusCounterTitle": "Gaya hitung mundur",
+  "andalusCounter_arcade": "Deretan lengkung",
+  "andalusCounter_minaret": "Menara",
+  "widgetDesignTitle": "Desain widget",
+  "widgetDesign_classic": "Klasik"
 }

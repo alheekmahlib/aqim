@@ -9,6 +9,7 @@ import 'package:aqim/presentation/prayers/domain/dashboard_data.dart';
 import 'package:aqim/presentation/prayers/domain/dashboard_layout.dart';
 import 'package:aqim/presentation/prayers/domain/prayer_log.dart';
 import 'package:aqim/presentation/prayers/prayers.dart';
+import 'package:aqim/presentation/prayers/widgets/andalus/andalus_minaret.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,11 @@ class _MemoryLayout implements DashboardLayoutRepository {
   DashboardLayout load() => stored;
   @override
   Future<void> save(DashboardLayout layout) async => stored = layout;
+  AndalusCounter counter = AndalusCounter.arcade;
+  @override
+  AndalusCounter loadCounter() => counter;
+  @override
+  Future<void> saveCounter(AndalusCounter value) async => counter = value;
 }
 
 void main() {
@@ -327,6 +333,67 @@ void main() {
     }
   });
 
+  for (final lang in ['ar', 'en']) {
+    testWidgets('المنارة تتّسع في كل المقاسات ($lang)', (tester) async {
+      Get.locale = Locale(lang);
+      final day = DateTime(2026, 12, 22);
+      final period = PreparePrayerDashboard.period(
+        _day(day),
+        day.add(const Duration(hours: 16)),
+      )!;
+      for (final (size, inset, showTimes) in [
+        (const Size(320, 568), 20.0, true),
+        (const Size(390, 844), 47.0, true),
+        (const Size(390, 844), 47.0, false),
+        (const Size(700, 1000), 0.0, true),
+      ]) {
+        screen(tester, size);
+        await tester.pumpWidget(
+          host(
+            AndalusMinaretHero(
+              data: DashboardPreviewData.localized().card,
+              period: period,
+              height: size.height - 78,
+              topInset: inset,
+              showTimes: showTimes,
+            ),
+            ltr: lang == 'en',
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 1500));
+        expect(tester.takeException(), isNull, reason: '$size');
+        final scene = tester.widget<CordobaMinaret>(
+          find.byType(CordobaMinaret),
+        );
+        final reach = CordobaMinaret.towerHalfWidth * scene.scale;
+        // رأس المنارة تحت أزرار الشاشة، وجسمها داخل العرض.
+        expect(
+          scene.ground - CordobaMinaret.towerHeight * scene.scale,
+          greaterThanOrEqualTo(inset + 56),
+        );
+        expect(scene.towerCenter - reach, greaterThanOrEqualTo(0));
+        // الأرقام لا تركب المنارة.
+        final clock = tester.getRect(
+          find.text(AndalusSceneHero.clock(period.remaining)),
+        );
+        final tower = scene.towerCenter + reach;
+        lang == 'en'
+            ? expect(clock.right, lessThanOrEqualTo(size.width - tower))
+            : expect(clock.left, greaterThanOrEqualTo(tower));
+        expect(
+          find.byType(AndalusTimesStrip),
+          showTimes ? findsOneWidget : findsNothing,
+        );
+        if (showTimes) {
+          expect(
+            tester.getRect(find.byType(AndalusTimesStrip)).top,
+            greaterThanOrEqualTo(scene.ground),
+          );
+        }
+      }
+    });
+  }
+
   testWidgets('بعد منتصف الليل تُميَّز العشاء والتالية الفجر', (tester) async {
     screen(tester, const Size(390, 844));
     final day = DateTime(2026, 12, 22);
@@ -414,6 +481,33 @@ void main() {
           .visible,
       isTrue,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('شكل العدّاد يُختار من نافذة التخصيص ويُحفظ', (tester) async {
+    screen(tester, const Size(390, 1600));
+    final repository = _MemoryLayout();
+    final controller = DashboardLayoutController(
+      CustomizeDashboard(repository),
+    );
+    await tester.pumpWidget(
+      host(DashboardCustomizationSheet(controller: controller)),
+    );
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    // المصغّرة وحدها ترسم المنارة قبل الاختيار، ثم معها بطاقة العدّاد.
+    expect(find.byType(CordobaMinaret), findsOneWidget);
+    await tester.tap(find.text('andalusCounter_minaret'.tr));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(controller.andalusCounter.value, AndalusCounter.minaret);
+    expect(repository.counter, AndalusCounter.minaret);
+    expect(find.byType(CordobaMinaret), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    controller.reset();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(repository.counter, AndalusCounter.arcade);
     expect(tester.takeException(), isNull);
   });
 

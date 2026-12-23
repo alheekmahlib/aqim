@@ -99,6 +99,7 @@ import 'features/presentation/custom_adhan_controller.dart';
 import 'features/presentation/prayer_feature_settings_controller.dart';
 import 'features/presentation/widgets/custom_adhan_section.dart';
 import 'features/presentation/widgets/prayer_features_section.dart';
+import 'widgets/andalus/andalus_minaret.dart';
 import 'widgets/andalus/cordoba_scene.dart';
 import 'widgets/menu_bar/menu_bar_panel_theme.dart';
 
@@ -142,6 +143,7 @@ part 'share/widgets/story_share_card.dart';
 part 'share/widgets/timetable_share_card.dart';
 part 'widgets/activate_adhan_button.dart';
 part 'widgets/andalus/andalus_cards.dart';
+part 'widgets/andalus/andalus_counter.dart';
 part 'widgets/andalus/andalus_prayer_list.dart';
 part 'widgets/andalus/andalus_prayer_settings.dart';
 part 'widgets/andalus/andalus_registry.dart';

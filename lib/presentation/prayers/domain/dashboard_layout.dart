@@ -33,6 +33,15 @@ enum PrayerPanel {
   }.contains(this);
 }
 
+/// شكل عدّاد الصلاة أعلى الشاشة في ثيم «أندلسي».
+enum AndalusCounter {
+  arcade('andalusCounter_arcade'),
+  minaret('andalusCounter_minaret');
+
+  const AndalusCounter(this.labelKey);
+  final String labelKey;
+}
+
 class PanelPreference {
   const PanelPreference(this.panel, this.visible);
   final PrayerPanel panel;
@@ -89,6 +98,8 @@ class DashboardLayout {
 abstract interface class DashboardLayoutRepository {
   DashboardLayout load();
   Future<void> save(DashboardLayout layout);
+  AndalusCounter loadCounter();
+  Future<void> saveCounter(AndalusCounter counter);
 }
 
 class CustomizeDashboard {
@@ -96,5 +107,8 @@ class CustomizeDashboard {
   final DashboardLayoutRepository repository;
   DashboardLayout load() => repository.load();
   Future<void> save(DashboardLayout layout) => repository.save(layout);
+  AndalusCounter loadCounter() => repository.loadCounter();
+  Future<void> saveCounter(AndalusCounter counter) =>
+      repository.saveCounter(counter);
   DashboardLayout defaults() => DashboardLayout.defaults();
 }

@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "بەپێی کات",
   "andalusPinned": "جێگیر لە دیمەنەکەدا",
   "andalusProhibitedNow": "ئێستا کاتی قەدەغەیە",
-  "andalusNotProhibited": "ئێستا قەدەغە نییە"
+  "andalusNotProhibited": "ئێستا قەدەغە نییە",
+  "andalusCounterTitle": "شێوازی ژمێرەر",
+  "andalusCounter_arcade": "ڕیزە کەوانە",
+  "andalusCounter_minaret": "منارە",
+  "widgetDesignTitle": "دیزاینی ویجێتەکان",
+  "widgetDesign_classic": "کلاسیک"
 }

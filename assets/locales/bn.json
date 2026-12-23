@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "সময় অনুযায়ী",
   "andalusPinned": "দৃশ্যে স্থির",
   "andalusProhibitedNow": "এখন নিষিদ্ধ সময়",
-  "andalusNotProhibited": "এখন নিষিদ্ধ নয়"
+  "andalusNotProhibited": "এখন নিষিদ্ধ নয়",
+  "andalusCounterTitle": "কাউন্টডাউনের ধরন",
+  "andalusCounter_arcade": "খিলানপথ",
+  "andalusCounter_minaret": "মিনার",
+  "widgetDesignTitle": "উইজেটের ডিজাইন",
+  "widgetDesign_classic": "ক্লাসিক"
 }

@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "Según la hora",
   "andalusPinned": "Fijo en la escena",
   "andalusProhibitedNow": "Tiempo prohibido ahora",
-  "andalusNotProhibited": "Sin prohibición ahora"
+  "andalusNotProhibited": "Sin prohibición ahora",
+  "andalusCounterTitle": "Estilo de la cuenta atrás",
+  "andalusCounter_arcade": "Arquería",
+  "andalusCounter_minaret": "Alminar",
+  "widgetDesignTitle": "Diseño de los widgets",
+  "widgetDesign_classic": "Clásico"
 }

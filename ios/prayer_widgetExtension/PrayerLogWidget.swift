@@ -192,7 +192,7 @@ struct PrayerLogEntryView: View {
             .foregroundStyle(palette.primary)
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.locale, widgetLocale(entry.strings.lang))
-            .containerBackground(for: .widget) { palette.background }
+            .containerBackground(for: .widget) { palette.backdrop(arcade: family == .systemSmall) }
             .widgetURL(URL(string: "aqim://prayer-log?homeWidget"))
     }
 
@@ -224,21 +224,27 @@ private struct CheckBox: View {
     let palette: WidgetPalette
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.34)
+        if palette.andalus != nil {
+            box(HorseshoeArchShape()).frame(width: size, height: size * 1.1)
+        } else {
+            box(RoundedRectangle(cornerRadius: size * 0.34)).frame(width: size, height: size)
+        }
+    }
+
+    private func box<Box: InsettableShape>(_ shape: Box) -> some View {
         ZStack {
             switch state {
             case .done:
-                shape.fill(palette.isFullColor ? palette.accent : palette.highlight).widgetAccentable()
+                shape.fill(palette.solid).widgetAccentable()
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.55, weight: .bold))
-                    .foregroundStyle(palette.isFullColor ? palette.background : palette.primary)
+                    .foregroundStyle(palette.onSolid)
             case .current:
                 shape.strokeBorder(palette.accent, lineWidth: 2).widgetAccentable()
             case .missed, .locked:
                 shape.strokeBorder(palette.secondary.opacity(0.7), lineWidth: 2)
             }
         }
-        .frame(width: size, height: size)
     }
 }
 
@@ -252,7 +258,7 @@ private struct LogSegments: View {
             ForEach(0..<PrayerLogStore.prayerCount, id: \.self) { index in
                 let done = model.state(index) == .done
                 Capsule()
-                    .fill(done ? AnyShapeStyle(palette.accent) : AnyShapeStyle(palette.track))
+                    .fill(done ? AnyShapeStyle(palette.fill) : AnyShapeStyle(palette.track))
                     .widgetAccentable(done)
             }
         }
@@ -450,12 +456,17 @@ private struct PrayerLogLargeView: View {
 
     private var ring: some View {
         ZStack {
-            Circle().stroke(palette.track, lineWidth: 5)
-            Circle()
-                .trim(from: 0, to: CGFloat(model.count) / CGFloat(PrayerLogStore.prayerCount))
-                .stroke(palette.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .widgetAccentable()
+            let done = Double(model.count) / Double(PrayerLogStore.prayerCount)
+            if let paint = palette.andalus {
+                StoneRing(fraction: done, paint: paint, stones: 20, thickness: 7)
+            } else {
+                Circle().stroke(palette.track, lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: done)
+                    .stroke(palette.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .widgetAccentable()
+            }
         }
         .frame(width: 44, height: 44)
         .accessibilityHidden(true)
@@ -505,14 +516,14 @@ private struct PrayerLogLargeView: View {
                         Text(formatter.string(from: day)).widgetFont(10).foregroundStyle(palette.tertiary)
                         Text(model.strings.number(count))
                             .widgetFont(11, .bold)
-                            .foregroundStyle(full && palette.isFullColor ? palette.background
+                            .foregroundStyle(full && palette.isFullColor ? palette.onSolid
                                              : isToday ? palette.accent : palette.secondary)
                             .frame(maxWidth: .infinity)
                             .widgetFrame(height: 24, share: 0.5)
                             .background {
                                 let shape = RoundedRectangle(cornerRadius: 7)
                                 if full {
-                                    shape.fill(palette.isFullColor ? palette.accent : palette.highlight).widgetAccentable()
+                                    shape.fill(palette.solid).widgetAccentable()
                                 } else if isToday {
                                     shape.strokeBorder(palette.accent, lineWidth: 1.5).widgetAccentable()
                                 } else {

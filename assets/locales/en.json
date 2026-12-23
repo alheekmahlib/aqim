@@ -1715,5 +1715,10 @@
   "andalusFollowTime": "Follow time",
   "andalusPinned": "Fixed in the scene",
   "andalusProhibitedNow": "Prohibited now",
-  "andalusNotProhibited": "Not prohibited now"
+  "andalusNotProhibited": "Not prohibited now",
+  "andalusCounterTitle": "Countdown style",
+  "andalusCounter_arcade": "Arcade",
+  "andalusCounter_minaret": "Minaret",
+  "widgetDesignTitle": "Widget design",
+  "widgetDesign_classic": "Classic"
 }

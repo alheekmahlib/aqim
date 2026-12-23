@@ -25,17 +25,23 @@ class WidgetRenderer(
     private val text: WidgetText,
     private val content: WidgetContent,
     private val config: InstanceConfig,
-    /** عرض المحتوى بعد الحواف، لرسم الشريط صورةً قبل أندرويد ١٢. */
-    private val contentWidthDp: Int,
+    /** أبعاد الودجت، لما يُرسم صورةً. */
+    private val box: ResolvedSize,
     private val font: WidgetFont,
 ) {
     private val pkg = context.packageName
+    private val contentWidthDp = box.contentWidthDp
+    private val art = palette.andalus?.let { AndalusArt(context, palette, it, text.isRtl) }
 
     private companion object {
         const val HIGHLIGHT_ALPHA = 0.18f
         /** شارة «العشر الأواخر» أصغر من الخانات، فخلفيتها أوضح قليلاً لتُقرأ شارةً لا نصاً ملوّناً. */
         const val CHIP_ALPHA = 0.26f
         const val TRACK_ALPHA = 0.14f
+        /** عقد الصلاة التي مضت أخفّ من عقود القادمات. */
+        const val PASSED_ALPHA = 0.5f
+        /** أقلّ ارتفاع للودجت تتّسع معه عقود الأندلسي؛ ودونه الخانات والسطور المعتادة. */
+        const val ARCH_MIN_HEIGHT = 150
     }
     private val next = schedule.next
 
@@ -51,6 +57,7 @@ class WidgetRenderer(
             if (text.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
         paint(root, R.id.widget_bg, "setColorFilter", palette.background)
         palette.applyBackground(root)
+        palette.applyBackdrop(root, art, box.takeIf { showsArcade(size) })
 
         var centered = false
         val parts: List<RemoteViews> = when (config.style) {
@@ -89,9 +96,21 @@ class WidgetRenderer(
         return root
     }
 
+    /** البائكة الخافتة خلف الأنماط التي لا عقود في محتواها؛ كما في PrayerWidgetEntryView.swift. */
+    private fun showsArcade(size: WidgetSize) = when (size) {
+        WidgetSize.SMALL -> config.style != WidgetStyle.STANDARD && config.style != WidgetStyle.FAJR
+        WidgetSize.MEDIUM -> config.style == WidgetStyle.MINIMAL || config.style == WidgetStyle.COUNTDOWN ||
+            (config.style == WidgetStyle.CUSTOM && ContentItem.PRAYERS !in content.medium.items)
+        WidgetSize.LARGE -> false
+    }
+
+    private val fitsArches get() = art != null && box.heightDp >= ARCH_MIN_HEIGHT
+
     // MARK: - الأنماط الجاهزة
 
-    private fun smallStandard() = buildList {
+    private fun smallStandard() = if (fitsArches) listOf(door()) else smallStandardLines()
+
+    private fun smallStandardLines() = buildList {
         add(headLabel())
         add(spacer())
         add(title(Title.L, head.name))
@@ -403,7 +422,8 @@ class WidgetRenderer(
     )
 
     /** خانات الصلوات الخمس، والقادمة مميّزة. */
-    private fun cells() = font.part(R.layout.wp_cells).apply {
+    private fun cells() = font.part(if (fitsArches) R.layout.wp_cells_andalus else R.layout.wp_cells).apply {
+        val tones = palette.andalus
         schedule.prayers.forEachIndexed { i, item ->
             val (bg, name, time) = cellIds[i].let { Triple(it[0], it[1], it[2]) }
             val isNext = schedule.isNext(item)
@@ -412,13 +432,15 @@ class WidgetRenderer(
             setTextViewText(time, text.time(item.time, period = false))
             paint(this, name, "setTextColor", when {
                 passed -> palette.tertiary
-                isNext -> palette.primary
+                isNext -> nextInk
                 else -> palette.secondary
             })
-            paint(this, time, "setTextColor", if (passed) palette.tertiary else palette.primary)
+            paint(this, time, "setTextColor", if (passed) palette.tertiary else if (isNext) nextInk else palette.primary)
             if (isNext) {
                 setViewVisibility(bg, View.VISIBLE)
-                fill(this, bg, palette.accent, HIGHLIGHT_ALPHA)
+                highlight(this, bg)
+            } else if (tones != null && fitsArches) {
+                fill(this, bg, tones.stone, if (passed) PASSED_ALPHA else 1f)
             }
         }
     }
@@ -441,7 +463,7 @@ class WidgetRenderer(
                 return@forEachIndexed
             }
             val isNext = schedule.isNext(item)
-            val tone = if (schedule.isPassed(item)) palette.tertiary else palette.primary
+            val tone = if (schedule.isPassed(item)) palette.tertiary else if (isNext) nextInk else palette.primary
             val size = if (item.kind.isPrayer) 15f else 13f
             setTextViewText(name, item.name)
             setTextViewText(time, text.time(item.time))
@@ -451,12 +473,43 @@ class WidgetRenderer(
             }
             if (isNext) {
                 setViewVisibility(bg, View.VISIBLE)
-                fill(this, bg, palette.accent, HIGHLIGHT_ALPHA)
+                highlight(this, bg)
             }
         }
     }
 
-    private fun bar(fraction: Float) = font.part(R.layout.wp_bar).apply {
+    /** الصلاة القادمة: خلفية بلون التمييز المخفّف، أو خانة مرجانية معتمة في الأندلسي. */
+    private val nextInk get() = palette.andalus?.onSolid ?: palette.primary
+
+    private fun highlight(views: RemoteViews, id: Int) {
+        val tones = palette.andalus
+        if (tones != null) fill(views, id, tones.solid, 1f) else fill(views, id, palette.accent, HIGHLIGHT_ALPHA)
+    }
+
+    /** نظير `AndalusSmallView`: العقد شريط الوقت، وفي فتحته الصلاة القادمة والعدّاد. */
+    private fun door() = font.part(R.layout.wp_arch).apply {
+        art?.door(this, R.id.pi, contentWidthDp.toFloat(), (box.heightDp - 32).toFloat(), schedule.progress)
+        val label = ramadanLabel
+        if (label != null) {
+            setViewVisibility(R.id.i, View.GONE)
+            setViewVisibility(R.id.l, View.VISIBLE)
+            setTextViewText(R.id.l, label)
+            paint(this, R.id.l, "setTextColor", palette.secondary)
+        } else {
+            setImageViewResource(R.id.i, next.kind.icon)
+            paint(this, R.id.i, "setColorFilter", palette.accent)
+        }
+        setTextViewText(R.id.t, head.name)
+        paint(this, R.id.t, "setTextColor", palette.primary)
+        setTextViewText(R.id.b, headTime)
+        paint(this, R.id.b, "setTextColor", palette.secondary)
+        if (config.showCountdown) countdown(this, R.id.c, head.time, prefixed = false, tone = palette.accent)
+        else setViewVisibility(R.id.c, View.GONE)
+    }
+
+    private fun bar(fraction: Float) = if (art != null) font.part(R.layout.wp_bar_andalus).apply {
+        art.bar(this, R.id.pi, contentWidthDp.toFloat(), fraction)
+    } else font.part(R.layout.wp_bar).apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)
@@ -469,7 +522,9 @@ class WidgetRenderer(
     }
 
     /** «١١ رمضان» وشارة «العشر الأواخر» قبل الشريط في سطر واحد. */
-    private fun barLabel(label: String, chip: String?, fraction: Float) = font.part(R.layout.wp_bar_label).apply {
+    private fun barLabel(label: String, chip: String?, fraction: Float) = font.part(
+        if (art != null) R.layout.wp_bar_label_andalus else R.layout.wp_bar_label
+    ).apply {
         setTextViewText(R.id.l, label)
         paint(this, R.id.l, "setTextColor", palette.secondary)
         if (chip != null) {
@@ -478,7 +533,9 @@ class WidgetRenderer(
             paint(this, R.id.chip_t, "setTextColor", palette.accent)
             fill(this, R.id.chip_bg, palette.accent, CHIP_ALPHA)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (art != null) {
+            art.bar(this, R.id.pi, contentWidthDp * (if (chip != null) 0.45f else 0.7f), fraction)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)
             tint(this, R.id.pb, "setProgressTintList", palette.accent)
@@ -490,7 +547,9 @@ class WidgetRenderer(
     }
 
     private fun ring(fraction: Float, countdownTo: Long?, centerText: String) = font.part(R.layout.wp_ring).apply {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (art != null) {
+            art.ring(this, R.id.pi, sizeDp = 78f, thicknessDp = 8f, stones = 28, value = fraction)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, 1000, (fraction * 1000).toInt(), false)
             tint(this, R.id.pb, "setProgressTintList", palette.accent)

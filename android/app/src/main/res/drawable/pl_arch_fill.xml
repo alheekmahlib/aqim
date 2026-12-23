@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نظير pl_box_fill في التصميم الأندلسي؛ مربّع الإطار فلا يتمدّد العقد. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="38"
+    android:viewportHeight="38">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,38 L5,26.64 A17,17 0 1,1 33,26.64 L33,38 Z" />
+</vector>

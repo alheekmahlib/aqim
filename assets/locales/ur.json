@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "وقت کے مطابق",
   "andalusPinned": "منظر میں ثابت",
   "andalusProhibitedNow": "ابھی ممنوع وقت ہے",
-  "andalusNotProhibited": "ابھی ممنوع وقت نہیں"
+  "andalusNotProhibited": "ابھی ممنوع وقت نہیں",
+  "andalusCounterTitle": "الٹی گنتی کا انداز",
+  "andalusCounter_arcade": "محرابیں",
+  "andalusCounter_minaret": "مینار",
+  "widgetDesignTitle": "ویجیٹ کا ڈیزائن",
+  "widgetDesign_classic": "کلاسک"
 }

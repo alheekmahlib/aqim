@@ -13,6 +13,24 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_shape" />
 
+    <!-- تدرّج التصميم الأندلسي وبائكته الخافتة؛ مخفيّان في الكلاسيكي. -->
+    <ImageView
+        android:id="@+id/widget_sky"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_sky"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/widget_arcade"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
     <!-- لمعة الخلفية الزجاجية وحافتها؛ تظهر في نمط «زجاجية» فقط. -->
     <ImageView
         android:id="@+id/widget_glass"

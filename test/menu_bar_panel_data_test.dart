@@ -1,3 +1,4 @@
+import 'package:aqim/core/utils/helpers/andalus_tokens.dart';
 import 'package:aqim/core/utils/helpers/app_themes.dart';
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
 import 'package:aqim/presentation/prayers/domain/menu_bar_panel_data.dart';
@@ -156,6 +157,18 @@ void main() {
       expect(themeData.colorScheme.inversePrimary, ink);
       expect(themeData.textTheme.bodyMedium?.color, ink);
       expect(themeData.textTheme.labelLarge?.color, ink);
+    });
+
+    test('carries the Andalus theme so the panel accents turn coral', () {
+      final restored = MenuBarPanelTheme.fromMap(
+        MenuBarPanelTheme.fromThemeData(andalusTheme(), isRtl: true).toMap(),
+      );
+
+      expect(restored.toThemeData().extension<AndalusTokens>(), isNotNull);
+      for (final other in [blueTheme, darkTheme, liquidGlassTheme]) {
+        final map = MenuBarPanelTheme.fromThemeData(other, isRtl: true).toMap();
+        expect(MenuBarPanelTheme.fromMap(map).isAndalus, isFalse);
+      }
     });
 
     test('uses the app font: the app sets no font family in its theme', () {

@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "Sundin ang oras",
   "andalusPinned": "Nakapirmi sa tanawin",
   "andalusProhibitedNow": "Ipinagbabawal ngayon",
-  "andalusNotProhibited": "Hindi ipinagbabawal ngayon"
+  "andalusNotProhibited": "Hindi ipinagbabawal ngayon",
+  "andalusCounterTitle": "Estilo ng countdown",
+  "andalusCounter_arcade": "Mga arko",
+  "andalusCounter_minaret": "Minarete",
+  "widgetDesignTitle": "Disenyo ng widget",
+  "widgetDesign_classic": "Klasiko"
 }

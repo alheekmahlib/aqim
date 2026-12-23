@@ -102,22 +102,40 @@ WeekCalendarViewData _previewWeek() {
 }
 
 class _ScenePreview extends StatelessWidget {
-  const _ScenePreview({required this.data});
+  const _ScenePreview({
+    required this.data,
+    this.counter = AndalusCounter.arcade,
+  });
   final DashboardPreviewData data;
+  final AndalusCounter counter;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(26),
-    child: SizedBox(
-      height: 350,
-      child: CordobaScene(
-        palette: AndalusPalette.of(context),
-        view: const CordobaView(horizon: 380, scale: 1),
-        progress: data.countdown.progress,
-        interactive: false,
+  Widget build(BuildContext context) {
+    final palette = AndalusPalette.of(context);
+    final progress = data.countdown.progress;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: SizedBox(
+        height: 350,
+        child: switch (counter) {
+          AndalusCounter.arcade => CordobaScene(
+            palette: palette,
+            view: const CordobaView(horizon: 380, scale: 1),
+            progress: progress,
+            interactive: false,
+          ),
+          AndalusCounter.minaret => CordobaMinaret(
+            palette: palette,
+            progress: progress,
+            towerCenter: 195,
+            ground: 326,
+            scale: .86,
+            animate: false,
+          ),
+        },
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _PlacePreview extends StatelessWidget {

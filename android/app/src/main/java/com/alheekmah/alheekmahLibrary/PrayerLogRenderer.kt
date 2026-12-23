@@ -27,10 +27,15 @@ class PrayerLogRenderer(
     private val palette: WidgetPalette,
     private val toggle: ((Int) -> PendingIntent)?,
     private val font: WidgetFont,
+    /** أبعاد الودجت، لبائكة التصميم الأندلسي. */
+    private val dimensions: ResolvedSize,
 ) {
     private val pkg = context.packageName
     private val strings = model.strings
     private val text = model.text
+    private val art = palette.andalus?.let { AndalusArt(context, palette, it, text.isRtl) }
+    private val boxFill = if (art != null) R.drawable.pl_arch_fill else R.drawable.pl_box_fill
+    private val boxStroke = if (art != null) R.drawable.pl_arch_stroke else R.drawable.pl_box_stroke
 
     private companion object {
         const val HIGHLIGHT_ALPHA = 0.18f
@@ -44,6 +49,7 @@ class PrayerLogRenderer(
             if (text.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
         paint(root, R.id.widget_bg, "setColorFilter", palette.background)
         palette.applyBackground(root)
+        palette.applyBackdrop(root, art, dimensions.takeIf { size == WidgetSize.SMALL })
         val parts = when (size) {
             WidgetSize.SMALL -> small()
             WidgetSize.MEDIUM -> medium()
@@ -104,7 +110,7 @@ class PrayerLogRenderer(
     private fun segments() = font.part(R.layout.wh_segments).apply {
         for (i in 0 until PrayerLogStore.PRAYER_COUNT) {
             addView(R.id.s, font.part(R.layout.wh_segment).apply {
-                if (model.state(i) == SlotState.DONE) fill(this, R.id.i, palette.accent, 1f)
+                if (model.state(i) == SlotState.DONE) fill(this, R.id.i, palette.bar, 1f)
                 else fill(this, R.id.i, palette.primary, TRACK_ALPHA)
             })
         }
@@ -140,7 +146,10 @@ class PrayerLogRenderer(
     }
 
     private fun header() = font.part(R.layout.pl_header).apply {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (art != null) {
+            art.ring(this, R.id.pi, sizeDp = 44f, thicknessDp = 7f, stones = 20,
+                value = model.count.toFloat() / PrayerLogStore.PRAYER_COUNT)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewVisibility(R.id.pb, View.VISIBLE)
             setProgressBar(R.id.pb, PrayerLogStore.PRAYER_COUNT, model.count, false)
             tint(this, R.id.pb, "setProgressTintList", palette.accent)
@@ -181,8 +190,8 @@ class PrayerLogRenderer(
                 when {
                     full -> {
                         setImageViewResource(R.id.bg, R.drawable.pl_box_fill)
-                        fill(this, R.id.bg, palette.accent, 1f)
-                        paint(this, R.id.c, "setTextColor", palette.background)
+                        fill(this, R.id.bg, palette.solid, 1f)
+                        paint(this, R.id.c, "setTextColor", palette.onSolid)
                     }
                     isToday -> {
                         setImageViewResource(R.id.bg, R.drawable.pl_box_stroke)
@@ -235,17 +244,17 @@ class PrayerLogRenderer(
     private fun box(views: RemoteViews, state: SlotState) {
         when (state) {
             SlotState.DONE -> {
-                views.setImageViewResource(R.id.bx, R.drawable.pl_box_fill)
-                fill(views, R.id.bx, palette.accent, 1f)
+                views.setImageViewResource(R.id.bx, boxFill)
+                fill(views, R.id.bx, palette.solid, 1f)
                 views.setViewVisibility(R.id.ck, View.VISIBLE)
-                paint(views, R.id.ck, "setColorFilter", palette.background)
+                paint(views, R.id.ck, "setColorFilter", palette.onSolid)
             }
             SlotState.CURRENT -> {
-                views.setImageViewResource(R.id.bx, R.drawable.pl_box_stroke)
+                views.setImageViewResource(R.id.bx, boxStroke)
                 fill(views, R.id.bx, palette.accent, 1f)
             }
             SlotState.MISSED, SlotState.LOCKED -> {
-                views.setImageViewResource(R.id.bx, R.drawable.pl_box_stroke)
+                views.setImageViewResource(R.id.bx, boxStroke)
                 fill(views, R.id.bx, palette.secondary, 0.7f)
             }
         }

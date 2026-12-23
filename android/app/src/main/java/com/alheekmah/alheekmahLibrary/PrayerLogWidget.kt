@@ -131,7 +131,7 @@ class PrayerLogWidget : HomeWidgetProvider() {
             )
             val toggle: ((Int) -> PendingIntent)? = if (interactive) { index -> toggleIntent(context, model.day, index) } else null
             return WidgetFont.fit(context, prefs, size) { font ->
-                PrayerLogRenderer(context, model, palette, toggle, font).render(size.size)
+                PrayerLogRenderer(context, model, palette, toggle, font, size).render(size.size)
             }
         }
 

@@ -16,10 +16,13 @@ import WidgetKit
 struct WidgetAppearance {
     enum Accent: String { case sage, sand, sky, rose }
     enum Theme: String { case system, dark, light }
+    /// شكل الودجات: الكلاسيكي، أو «أندلسي» بعقوده وألوانه (مفتاح `widgetDesign`).
+    enum Design: String { case classic, andalus }
 
     let accent: Accent
     let theme: Theme
     var fontScale: CGFloat = 1
+    var design: Design = .classic
 
     static let `default` = WidgetAppearance(accent: .sage, theme: .system)
 
@@ -27,12 +30,50 @@ struct WidgetAppearance {
         WidgetAppearance(
             accent: Accent(rawValue: defaults?.string(forKey: "widgetAccent") ?? "") ?? .sage,
             theme: Theme(rawValue: defaults?.string(forKey: "widgetTheme") ?? "") ?? .system,
-            fontScale: WidgetFontScale.load(from: defaults)
+            fontScale: WidgetFontScale.load(from: defaults),
+            design: Design(rawValue: defaults?.string(forKey: "widgetDesign") ?? "") ?? .classic
         )
     }
 }
 
 // MARK: - لوحة الألوان
+
+/// ألوان أشكال التصميم الأندلسي، من `AndalusPalette` في التطبيق.
+struct AndalusPaint {
+    /// الحجر الممتلئ والحجر الفاتح بعده.
+    let coral: Color
+    let coralStone: Color
+    /// الخانة المميّزة وما يُكتب فوقها.
+    let solid: Color
+    let onSolid: Color
+    /// حجارة العقد الصامتة وما بينها، وفتحة الباب وتيجان الأعمدة.
+    let stone: Color
+    let ring: Color
+    let door: Color
+    let capital: Color
+    /// أعلى تدرّج الأرضية، والبائكة الخافتة فيها.
+    let sky: Color
+    let arcade: Color
+
+    static let light = AndalusPaint(
+        coral: Color(hex: "FF5C3C"), coralStone: Color(hex: "FFD3C6"),
+        solid: Color(hex: "FF6A4A"), onSolid: Color(hex: "1B0904"),
+        stone: Color(hex: "F3DDD2"), ring: Color(hex: "FFFBF9"), door: Color(hex: "FFFFFF"), capital: Color(hex: "E4C5B6"),
+        sky: Color(hex: "FFE3D6"), arcade: Color(hex: "F6E3DA"))
+
+    static let dark = AndalusPaint(
+        coral: Color(hex: "FF5C3C"), coralStone: Color(hex: "FFD3C6"),
+        solid: Color(hex: "FF6A4A"), onSolid: Color(hex: "1B0904"),
+        stone: Color(hex: "33454F"), ring: Color(hex: "22323C"), door: Color(hex: "1C2A33"), capital: Color(hex: "4A5F6A"),
+        sky: Color(hex: "0E3640"), arcade: Color(hex: "18272F"))
+
+    /// الأوضاع التي يلوّنها النظام: الشكل بشفافيات لون واحد.
+    static let monochrome = AndalusPaint(
+        coral: .primary, coralStone: .primary.opacity(0.4),
+        solid: .primary.opacity(0.24), onSolid: .primary,
+        stone: .primary.opacity(0.2), ring: .primary.opacity(0.1), door: .primary.opacity(0.06), capital: .primary.opacity(0.3),
+        sky: .clear, arcade: .clear)
+}
 
 struct WidgetPalette {
     let background: Color
@@ -46,10 +87,19 @@ struct WidgetPalette {
     let track: Color
     /// في الوضع الملوّن فقط تُستعمل ألواننا؛ غيره يرسمه النظام.
     let isFullColor: Bool
+    /// موجود في التصميم الأندلسي وحده.
+    var andalus: AndalusPaint? = nil
+
+    /// تعبئة تحتها نص، ولون ذلك النص.
+    var solid: Color { andalus?.solid ?? (isFullColor ? accent : highlight) }
+    var onSolid: Color { andalus?.onSolid ?? (isFullColor ? background : primary) }
+    /// تعبئة الشرائط والمقاطع.
+    var fill: Color { andalus?.coral ?? accent }
 
     static func make(appearance: WidgetAppearance,
                      colorScheme: ColorScheme,
                      renderingMode: WidgetRenderingMode) -> WidgetPalette {
+        let isAndalus = appearance.design == .andalus
         guard renderingMode == .fullColor else {
             return WidgetPalette(
                 background: .clear,
@@ -59,7 +109,8 @@ struct WidgetPalette {
                 accent: .primary,
                 highlight: .primary.opacity(0.16),
                 track: .primary.opacity(0.2),
-                isFullColor: false
+                isFullColor: false,
+                andalus: isAndalus ? .monochrome : nil
             )
         }
 
@@ -68,6 +119,22 @@ struct WidgetPalette {
         case .dark: isDark = true
         case .light: isDark = false
         case .system: isDark = colorScheme == .dark
+        }
+
+        if isAndalus {
+            let ink = Color(hex: isDark ? "FFFFFF" : "17130F")
+            let accent = Color(hex: isDark ? "FF9A7D" : "B83013")
+            return WidgetPalette(
+                background: Color(hex: isDark ? "101A20" : "F9F4F2"),
+                primary: ink,
+                secondary: Color(hex: isDark ? "AEBFC6" : "62544D"),
+                tertiary: Color(hex: isDark ? "8FA2AA" : "75665E"),
+                accent: accent,
+                highlight: accent.opacity(isDark ? 0.18 : 0.12),
+                track: Color(hex: isDark ? "33454F" : "EADCD5"),
+                isFullColor: true,
+                andalus: isDark ? .dark : .light
+            )
         }
 
         if isDark {

@@ -50,6 +50,25 @@ enum WidgetThemeMode {
   String get labelKey => 'widgetTheme_$name';
 }
 
+/// شكل الودجات. `app` يتبع ثيم التطبيق («أندلسي» ← أندلسية، وغيره ← كلاسيكية)
+/// وهو الافتراضي، فلا يتغيّر شيء لمن لم يختر الثيم الأندلسي.
+enum WidgetDesign {
+  app('widgetTheme_app'),
+  classic('widgetDesign_classic'),
+  andalus('andalusMode');
+
+  const WidgetDesign(this.labelKey);
+
+  final String labelKey;
+
+  /// هل تُرسم الودجات بالشكل الأندلسي؟
+  bool isAndalus({required bool appIsAndalus}) => switch (this) {
+    app => appIsAndalus,
+    classic => false,
+    andalus => true,
+  };
+}
+
 /// حجم خط الودجات في كل المنصات. القيمة حدّ أعلى: تنزل كل ودجت إلى أكبر حجم يتسع له
 /// محتواها (WidgetFont.kt وWidgetFont.swift)، والحدود 0.8–1.4 عقد معهما.
 enum WidgetFontSize {
@@ -69,6 +88,7 @@ enum WidgetFontSize {
 ///
 /// المفتاحان `widgetAccent` و`widgetTheme` يقرؤهما `WidgetAppearance.load` في
 /// WidgetTheme.swift و`WidgetPalette` في أندرويد؛ و`widgetTheme` يقبل system | dark | light فقط.
+/// `widgetDesign` (classic | andalus) لكل المنصات، بعد حلّ «مثل التطبيق».
 /// `widgetFontScale` رقم نصي («1.2») لكل المنصات.
 /// `widgetBackground` (solid | glass | transparent) لأندرويد وحده: iOS يتحكم في شفافية الودجت بنفسه.
 class WidgetAppearanceService {
@@ -82,6 +102,8 @@ class WidgetAppearanceService {
   static const String _storedClearBackground = 'WIDGET_CLEAR_BACKGROUND';
   static const String _storedBackground = 'WIDGET_BACKGROUND_STYLE';
 
+  static const String _designKey = 'widgetDesign';
+  static const String _storedDesign = 'WIDGET_DESIGN';
   static const String _fontScaleKey = 'widgetFontScale';
   static const String _storedFontSize = 'WIDGET_FONT_SIZE';
 
@@ -118,6 +140,11 @@ class WidgetAppearanceService {
     orElse: () => WidgetThemeMode.app,
   );
 
+  static WidgetDesign get design => WidgetDesign.values.firstWhere(
+    (d) => d.name == _box.read<String>(_storedDesign),
+    orElse: () => WidgetDesign.app,
+  );
+
   static WidgetFontSize get fontSize => WidgetFontSize.values.firstWhere(
     (f) => f.name == _box.read<String>(_storedFontSize),
     orElse: () => WidgetFontSize.normal,
@@ -140,33 +167,46 @@ class WidgetAppearanceService {
   static Future<void> setAccent(
     WidgetAccent value, {
     required bool appIsDark,
+    required bool appIsAndalus,
   }) async {
     await _box.write(_storedAccent, value.name);
-    await sync(appIsDark: appIsDark);
+    await sync(appIsDark: appIsDark, appIsAndalus: appIsAndalus);
   }
 
   static Future<void> setThemeMode(
     WidgetThemeMode value, {
     required bool appIsDark,
+    required bool appIsAndalus,
   }) async {
     await _box.write(_storedThemeMode, value.name);
-    await sync(appIsDark: appIsDark);
+    await sync(appIsDark: appIsDark, appIsAndalus: appIsAndalus);
   }
 
   static Future<void> setBackground(
     WidgetBackground value, {
     required bool appIsDark,
+    required bool appIsAndalus,
   }) async {
     await _box.write(_storedBackground, value.name);
-    await sync(appIsDark: appIsDark);
+    await sync(appIsDark: appIsDark, appIsAndalus: appIsAndalus);
   }
 
   static Future<void> setFontSize(
     WidgetFontSize value, {
     required bool appIsDark,
+    required bool appIsAndalus,
   }) async {
     await _box.write(_storedFontSize, value.name);
-    await sync(appIsDark: appIsDark);
+    await sync(appIsDark: appIsDark, appIsAndalus: appIsAndalus);
+  }
+
+  static Future<void> setDesign(
+    WidgetDesign value, {
+    required bool appIsDark,
+    required bool appIsAndalus,
+  }) async {
+    await _box.write(_storedDesign, value.name);
+    await sync(appIsDark: appIsDark, appIsAndalus: appIsAndalus);
   }
 
   static Future<void> _pending = Future.value();
@@ -174,15 +214,26 @@ class WidgetAppearanceService {
   /// يكتب الاختيار الحالي في App Group، ولا يطلب إعادة رسم الودجت إلا إذا تغيّر شيء.
   /// يُستدعى عند تغيير مظهر التطبيق (ومنه التشغيل) وعند كل اختيار في الصفحة.
   /// الاستدعاءات متتابعة: نقرتان سريعتان لا تتداخل كتابتاهما فتبقى القيمة القديمة.
-  static Future<void> sync({required bool appIsDark}) {
+  static Future<void> sync({
+    required bool appIsDark,
+    required bool appIsAndalus,
+  }) {
     if (!isSupported) return Future.value();
-    return _pending = _pending.then((_) => _write(appIsDark: appIsDark));
+    return _pending = _pending.then(
+      (_) => _write(appIsDark: appIsDark, appIsAndalus: appIsAndalus),
+    );
   }
 
-  static Future<void> _write({required bool appIsDark}) async {
+  static Future<void> _write({
+    required bool appIsDark,
+    required bool appIsAndalus,
+  }) async {
     final theme = resolvedTheme(themeMode, appIsDark: appIsDark);
     final values = <String, String>{
       _themeKey: theme,
+      _designKey: design.isAndalus(appIsAndalus: appIsAndalus)
+          ? 'andalus'
+          : 'classic',
       _accentKey: accent.name,
       _fontScaleKey: '${fontSize.scale}',
       if (supportsClearBackground) _backgroundKey: background.name,

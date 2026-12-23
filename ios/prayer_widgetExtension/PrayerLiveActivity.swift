@@ -105,8 +105,13 @@ private func thenAtAfter(_ state: PrayerCountdownAttributes.ContentState) -> Dat
 }
 
 private extension Color {
-    static let aqimDeepTeal = Color(red: 0.01, green: 0.10, blue: 0.13)
-    static let aqimMint = Color(red: 0.69, green: 0.84, blue: 0.72)
+    /// يُقرأ عند كل رسم، فيتبع العدّاد القائم تغيير التصميم من التطبيق.
+    private static var isAndalus: Bool {
+        WidgetAppearance.load(from: sharedWidgetDefaults()).design == .andalus
+    }
+
+    static var aqimDeepTeal: Color { isAndalus ? Color(hex: "17242C") : Color(red: 0.01, green: 0.10, blue: 0.13) }
+    static var aqimMint: Color { isAndalus ? Color(hex: "FF9A7D") : Color(red: 0.69, green: 0.84, blue: 0.72) }
     static let aqimWhite = Color(red: 0.94, green: 0.97, blue: 0.96)
     static let aqimAmber = Color(red: 0.96, green: 0.80, blue: 0.52)
 }

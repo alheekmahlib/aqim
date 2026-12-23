@@ -91,7 +91,7 @@ class ThemeController extends GetxController {
 
     // Save theme preference
     box.write(SET_THEME, theme.toString());
-    unawaited(WidgetAppearanceService.sync(appIsDark: isDarkMode));
+    unawaited(WidgetAppearanceService.sync(appIsDark: isDarkMode, appIsAndalus: isAndalus));
     update();
     Get.forceAppUpdate();
   }
@@ -163,7 +163,7 @@ class ThemeController extends GetxController {
 
   void _applyAndalus() {
     Get.changeTheme(currentThemeData);
-    unawaited(WidgetAppearanceService.sync(appIsDark: isDarkMode));
+    unawaited(WidgetAppearanceService.sync(appIsDark: isDarkMode, appIsAndalus: isAndalus));
     update();
   }
 

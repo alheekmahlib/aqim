@@ -1,3 +1,4 @@
+import 'package:aqim/core/utils/helpers/andalus_tokens.dart';
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,7 @@ class MenuBarPanelTheme {
     required this.isGlass,
     required this.fontFamily,
     required this.colors,
+    this.isAndalus = false,
   });
 
   final Brightness brightness;
@@ -21,6 +23,9 @@ class MenuBarPanelTheme {
 
   /// ثيم Liquid Glass: يرفق `GlassTokens` كامتداد وتُعرض الخلفية الزجاجية.
   final bool isGlass;
+
+  /// ثيم «أندلسي»: يرفق `AndalusTokens` فيأخذ التمييز لونه المرجاني.
+  final bool isAndalus;
   final String? fontFamily;
 
   /// أسماء حقول `ColorScheme` ← قيم ARGB.
@@ -55,6 +60,7 @@ class MenuBarPanelTheme {
       brightness: theme.brightness,
       isRtl: isRtl,
       isGlass: theme.extension<GlassTokens>() != null,
+      isAndalus: theme.extension<AndalusTokens>() != null,
       fontFamily: theme.textTheme.bodyMedium?.fontFamily ?? kPanelFontFamily,
       colors: {for (final e in values.entries) e.key: e.value.toARGB32()},
     );
@@ -64,6 +70,7 @@ class MenuBarPanelTheme {
     'brightness': brightness.name,
     'isRtl': isRtl,
     'isGlass': isGlass,
+    'isAndalus': isAndalus,
     'fontFamily': fontFamily,
     'colors': colors,
   };
@@ -76,6 +83,7 @@ class MenuBarPanelTheme {
       ),
       isRtl: map['isRtl'] as bool? ?? true,
       isGlass: map['isGlass'] as bool? ?? false,
+      isAndalus: map['isAndalus'] as bool? ?? false,
       fontFamily: map['fontFamily'] as String?,
       colors: {
         for (final name in _colorNames)
@@ -142,6 +150,9 @@ class MenuBarPanelTheme {
     }
     if (isGlass) {
       theme = theme.copyWith(extensions: [GlassTokens.defaults]);
+    }
+    if (isAndalus) {
+      theme = theme.copyWith(extensions: const [AndalusTokens()]);
     }
     return theme;
   }

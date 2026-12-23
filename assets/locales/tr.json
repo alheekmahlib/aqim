@@ -1650,5 +1650,10 @@
   "andalusFollowTime": "Vakti izle",
   "andalusPinned": "Sahnede sabit",
   "andalusProhibitedNow": "Şu an kerahet vakti",
-  "andalusNotProhibited": "Şu an kerahet yok"
+  "andalusNotProhibited": "Şu an kerahet yok",
+  "andalusCounterTitle": "Geri sayım stili",
+  "andalusCounter_arcade": "Kemerler",
+  "andalusCounter_minaret": "Minare",
+  "widgetDesignTitle": "Widget tasarımı",
+  "widgetDesign_classic": "Klasik"
 }

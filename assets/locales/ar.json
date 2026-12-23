@@ -1867,5 +1867,10 @@
   "andalusFollowTime": "تتبع الوقت",
   "andalusPinned": "ثابت أعلى المشهد",
   "andalusProhibitedNow": "الآن وقت نهي",
-  "andalusNotProhibited": "لا نهي الآن"
+  "andalusNotProhibited": "لا نهي الآن",
+  "andalusCounterTitle": "شكل العدّاد",
+  "andalusCounter_arcade": "البائكة",
+  "andalusCounter_minaret": "المنارة",
+  "widgetDesignTitle": "شكل الودجات",
+  "widgetDesign_classic": "الكلاسيكي"
 }

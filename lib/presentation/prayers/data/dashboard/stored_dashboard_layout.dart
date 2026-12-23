@@ -4,6 +4,20 @@ class StoredDashboardLayout implements DashboardLayoutRepository {
   StoredDashboardLayout(this.storage);
   final GetStorage storage;
   static const storageKey = 'prayer_dashboard_layout_v1';
+  static const counterKey = 'andalus_counter';
+
+  @override
+  AndalusCounter loadCounter() {
+    final stored = storage.read<Object>(counterKey);
+    return AndalusCounter.values.firstWhere(
+      (c) => c.name == stored,
+      orElse: () => AndalusCounter.arcade,
+    );
+  }
+
+  @override
+  Future<void> saveCounter(AndalusCounter counter) =>
+      storage.write(counterKey, counter.name);
 
   @override
   DashboardLayout load() => decode(storage.read(storageKey));

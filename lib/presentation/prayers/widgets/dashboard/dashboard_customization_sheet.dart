@@ -39,6 +39,13 @@ class _DashboardCustomizationSheetState
               style: dashboardText(context, 13),
             ),
           ),
+          if (andalus)
+            Obx(
+              () => _CounterChoice(
+                value: controller.andalusCounter.value,
+                onChanged: controller.selectCounter,
+              ),
+            ),
           Expanded(
             child: Obx(() {
               final panels = controller.layout.value.panels;
@@ -128,7 +135,18 @@ class _DashboardCustomizationSheetState
                                   key: ValueKey(
                                     'preview-${preference.panel.id}',
                                   ),
-                                  child: andalus
+                                  child:
+                                      andalus &&
+                                          preference.panel ==
+                                              PrayerPanel.currentPrayer
+                                      ? Obx(
+                                          () => _ScenePreview(
+                                            data: previewData,
+                                            counter:
+                                                controller.andalusCounter.value,
+                                          ),
+                                        )
+                                      : andalus
                                       ? andalusRegistry[preference.panel]!
                                             .previewBuilder(previewData)
                                       : definition.previewBuilder(previewData),

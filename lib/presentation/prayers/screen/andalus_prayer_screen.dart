@@ -31,6 +31,7 @@ class AndalusPrayerView extends StatelessWidget {
     final now = controller.now.value;
     final refreshing = controller.refreshingLocation.value;
     final locationFailed = controller.locationFailed.value;
+    final counter = layoutController.andalusCounter.value;
     final tokens = context.andalusTokens ?? const AndalusTokens();
 
     if (status != DashboardStatus.ready || source == null || panels.isEmpty) {
@@ -97,6 +98,12 @@ class AndalusPrayerView extends StatelessWidget {
           ),
     ];
     final inScene = panels.where(PrayerPanel.inAndalusScene.contains).toSet();
+    final showTimes = inScene.contains(PrayerPanel.timeline);
+    // المنارة عدّاد كلها: حين يُخفى العدّاد يبقى مشهد العقود خلفية للمواقيت.
+    final minaret =
+        counter == AndalusCounter.minaret &&
+        period != null &&
+        inScene.contains(PrayerPanel.currentPrayer);
 
     return TweenAnimationBuilder<AndalusPalette>(
       tween: AndalusPaletteTween(begin: target, end: target),
@@ -111,6 +118,9 @@ class AndalusPrayerView extends StatelessWidget {
           child: _AndalusLayout(
             cards: cards,
             hasScene: inScene.isNotEmpty,
+            designHeight: minaret
+                ? AndalusMinaretHero.designHeight(showTimes: showTimes)
+                : AndalusSceneHero._designHeight,
             header: _AndalusHeader(
               data: inScene.contains(PrayerPanel.locationDate) ? data : null,
               refreshing: refreshing,
@@ -118,16 +128,25 @@ class AndalusPrayerView extends StatelessWidget {
               onToday: data.now == null ? controller.today : null,
               onCustomize: onCustomize,
             ),
-            scene: (height, topInset, {bottomInset = 0}) => AndalusSceneHero(
-              bottomInset: bottomInset,
-              data: data,
-              period: period,
-              height: height,
-              topInset: topInset,
-              showCountdown: inScene.contains(PrayerPanel.currentPrayer),
-              showTimes: inScene.contains(PrayerPanel.timeline),
-              settled: identical(palette, target),
-            ),
+            scene: (height, topInset, {bottomInset = 0}) => minaret
+                ? AndalusMinaretHero(
+                    data: data,
+                    period: period,
+                    height: height,
+                    topInset: topInset,
+                    bottomInset: bottomInset,
+                    showTimes: showTimes,
+                  )
+                : AndalusSceneHero(
+                    bottomInset: bottomInset,
+                    data: data,
+                    period: period,
+                    height: height,
+                    topInset: topInset,
+                    showCountdown: inScene.contains(PrayerPanel.currentPrayer),
+                    showTimes: showTimes,
+                    settled: identical(palette, target),
+                  ),
           ),
         ),
       ),
@@ -163,12 +182,16 @@ class _AndalusLayout extends StatelessWidget {
     required this.header,
     required this.scene,
     required this.hasScene,
+    required this.designHeight,
   });
   final List<Widget> cards;
   final Widget header;
   final Widget Function(double height, double topInset, {double bottomInset})
   scene;
   final bool hasScene;
+
+  /// ارتفاع المشهد تحت شريط الحالة في عرض ٣٩٠، ويختلف باختلاف شكل العدّاد.
+  final double designHeight;
 
   static const _gap = 12.0;
 
@@ -187,7 +210,7 @@ class _AndalusLayout extends StatelessWidget {
           final visible =
               box.maxHeight - (cards.isEmpty ? 0 : _dock + inset.bottom);
           final height = math.max(
-            520.0,
+            math.min(520.0, designHeight),
             math.min(visible, _sceneHeight(box.maxWidth, inset.top)),
           );
           final list = ListView(
@@ -267,8 +290,8 @@ class _AndalusLayout extends StatelessWidget {
   static double _wideScene(BoxConstraints box) =>
       (box.maxWidth * .44).clamp(320.0, 560.0);
 
-  static double _sceneHeight(double width, double topInset) =>
-      topInset + 722 * math.min(1.5, width / 390);
+  double _sceneHeight(double width, double topInset) =>
+      topInset + designHeight * math.min(1.5, width / 390);
 }
 
 /// يغطي شريط الحالة بلون الأرضية متى مرّت البطاقات تحته، فتبقى الساعة مقروءة.
