@@ -30,9 +30,9 @@ class WhatsNewRelease {
 ///
 /// يرى المستخدم كل مدخل رقم بنائه أكبر من آخر ما رآه، صفحةً لكل إصدار.
 const List<WhatsNewRelease> whatsNewReleases = [
-  WhatsNewRelease(version: '1.6.1', build: 48, detailsKey: 'whatsNew_1_6_1'),
   WhatsNewRelease(version: '1.6.2', build: 49, detailsKey: 'whatsNew_1_6_2'),
   WhatsNewRelease(version: '1.6.3', build: 50, detailsKey: 'whatsNew_1_6_3'),
+  WhatsNewRelease(version: '1.7.0', build: 52, detailsKey: 'whatsNew_1_7_0'),
 ];
 
 /// يقسّم نص الملاحظات إلى بنود: سطر لكل بند، وتُزال علامة ۞ البادئة إن وُجدت.

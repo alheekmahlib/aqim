@@ -514,9 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_6_1": "۞ Fondos de cristal y transparentes para los widgets, desde \"Personalizar widgets\".\n۞ Cápsula de oración en Android 16 y posteriores: el tiempo transcurrido desde el adhan y la hora de la iqama, y luego la cuenta atrás hasta la próxima oración. En los teléfonos compatibles aparece junto a la cámara. Activa \"Cápsula en la barra de estado\" en los ajustes de oración.\n۞ Nuevo diseño de la Actividad en Vivo y la Dynamic Island en el iPhone, con la hora de la iqama y el tiempo transcurrido desde el adhan.\n۞ Corregido que los números se cortaran en la notificación permanente de oración en Android.",
   "whatsNew_1_6_2": "۞ Elige el tamaño de letra de los widgets: abre \"Personalizar widgets\" y luego \"Tamaño de letra\". El texto crece en cada widget hasta donde cabe.\n۞ La cápsula de oración en Android 16 y posteriores ahora muestra el nombre de la oración junto con el tiempo. Al expandirla verás el adhan, la iqama y la próxima oración.\n۞ Los títulos y las cuentas atrás en árabe de los widgets de Android ahora son más grandes y claros.",
   "whatsNew_1_6_3": "۞ Se corrigió que las notificaciones de oración, iqama y recordatorios no llegaran en Android.\n۞ Para escuchar el adhan completo a su hora en Android, concede el permiso «Alarmas y recordatorios» cuando la app lo pida.\n۞ En Android, las notificaciones y el adhan siguen funcionando tras reiniciar el teléfono, sin abrir la app.",
+  "whatsNew_1_7_0": "۞ Nuevo tema «Andalusí», inspirado en la Mezquita de Córdoba. Abarca todas las páginas y sus colores cambian con las horas de oración. Elígelo entre los temas en Ajustes.\n۞ Dos cuentas atrás en el tema andalusí, «Arquería» y «Alminar»: sus piedras se iluminan a medida que se acerca la próxima oración, con un temporizador hasta los segundos. Cambia entre ellas en «Personalizar pantalla de oración».\n۞ Diseño andalusí para los widgets de oración, fecha hijri y registro de oraciones: abre «Personalizar widgets» y luego «Diseño de los widgets».",
   "whatsNewVersion": "Versión @version",
   "@whatsNewVersion": {
     "type": "text",

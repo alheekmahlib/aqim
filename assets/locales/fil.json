@@ -514,9 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_6_1": "۞ Salamin at transparent na background para sa mga widget, mula sa \"I-customize ang mga widget\".\n۞ Prayer capsule sa Android 16 pataas: ang oras mula nang adhan at ang oras ng iqama, saka ang countdown sa susunod na salah. Sa mga suportadong telepono, lumalabas ito sa tabi ng camera. I-on ang \"Capsule sa status bar\" sa mga setting ng panalangin.\n۞ Bagong disenyo ng Live Activity at Dynamic Island sa iPhone, na nagpapakita ng oras ng iqama at ng oras mula nang adhan.\n۞ Naayos ang mga numerong naputol sa patuloy na notification ng panalangin sa Android.",
   "whatsNew_1_6_2": "۞ Piliin ang laki ng font ng mga widget: buksan ang \"I-customize ang mga widget\", saka ang \"Laki ng font\". Lumalaki ang teksto sa bawat widget hanggang sa kasya.\n۞ Ipinapakita na ng prayer capsule sa Android 16 pataas ang pangalan ng salah kasama ang oras. Palawakin ito para makita ang adhan, ang iqama at ang susunod na salah.\n۞ Mas malaki at mas malinaw na ang mga pamagat at countdown na Arabic sa mga widget sa Android.",
   "whatsNew_1_6_3": "۞ Inayos ang hindi pagdating ng mga notification para sa panalangin, iqama at paalala sa Android.\n۞ Para marinig ang buong adhan sa tamang oras sa Android, payagan ang “Mga alarm at paalala” kapag hiningi ito ng app.\n۞ Sa Android, patuloy na gumagana ang mga notification at adhan pagkatapos i-restart ang telepono, kahit hindi buksan ang app.",
+  "whatsNew_1_7_0": "۞ Bagong temang “Andalusian” na hango sa Mosque ng Córdoba. Saklaw nito ang lahat ng pahina, at nagbabago ang mga kulay ayon sa oras ng panalangin. Piliin ito sa mga tema sa Mga Setting.\n۞ Dalawang countdown ng panalangin sa temang Andalusian, “Mga arko” at “Minarete”: umiilaw ang mga bato habang papalapit ang susunod na panalangin, may timer hanggang segundo. Magpalit sa “I-customize ang screen ng pagdarasal”.\n۞ Disenyong Andalusian para sa mga widget ng panalangin, petsang Hijri at tala ng panalangin: buksan ang “I-customize ang mga widget”, saka ang “Disenyo ng widget”.",
   "whatsNewVersion": "Bersyon @version",
   "@whatsNewVersion": {
     "type": "text",
