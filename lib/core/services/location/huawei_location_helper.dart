@@ -41,7 +41,10 @@ class HuaweiLocationHelper {
   }
 
   /// Search for cities using Huawei Site Kit with fallback to mock data
-  Future<List<Map<String, dynamic>>> searchCities(String query) async {
+  Future<List<Map<String, dynamic>>> searchCities(String query) async =>
+      (await _searchCities(query)).map(_withDisplayedCountry).toList();
+
+  Future<List<Map<String, dynamic>>> _searchCities(String query) async {
     if (!await _isHMSAvailable()) {
       log('HMS not available, using offline city database',
           name: 'LocationHelper');
@@ -364,7 +367,11 @@ class HuaweiLocationHelper {
           address['town'] ??
           address['village'] ??
           'غير معروف';
-      final country = address['country'] ?? 'غير معروف';
+      final country = displayedCountry(
+        (address['country'] as String?) ?? 'غير معروف',
+        latitude: latitude,
+        longitude: longitude,
+      );
       // رمز الدولة (ISO-3166 alpha-2) إن أعاده العنوان؛ والاسم بلغة التطبيق
       // يبقى كما هو. موضع مختار حديثًا بلا رمز يفرّغ الرمز فلا يبقى رمز
       // الموضع السابق.

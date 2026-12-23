@@ -17,6 +17,7 @@ import 'package:nominatim_geocoding/nominatim_geocoding.dart';
 import '../../../presentation/controllers/general/general_controller.dart';
 import '../../utils/constants/shared_preferences_constants.dart';
 
+part 'displayed_country.dart';
 part 'huawei_location_helper.dart';
 part 'location.dart';
 part 'location_exception.dart';

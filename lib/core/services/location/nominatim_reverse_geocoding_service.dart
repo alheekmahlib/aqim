@@ -25,7 +25,7 @@ class NominatimReverseGeocodingService {
 
     final cached = _readCache(cacheId);
     if (cached != null) {
-      return cached;
+      return _forDisplay(cached, latitude, longitude, lang);
     }
 
     await _respectRateLimit();
@@ -61,8 +61,25 @@ class NominatimReverseGeocodingService {
 
     _writeCache(cacheId, result);
 
-    return result;
+    return _forDisplay(result, latitude, longitude, lang);
   }
+
+  /// يُطبَّق عند القراءة لا عند الكتابة، فيشمل ما خُزّن في الكاش من قبل.
+  static ({String city, String country, String countryCode}) _forDisplay(
+    ({String city, String country, String countryCode}) v,
+    double latitude,
+    double longitude,
+    String lang,
+  ) => (
+    city: v.city,
+    country: displayedCountry(
+      v.country,
+      latitude: latitude,
+      longitude: longitude,
+      languageCode: lang,
+    ),
+    countryCode: v.countryCode,
+  );
 
   /// يحوّل استجابة Nominatim العكسية إلى (المدينة، الدولة، رمز الدولة) — دالة
   /// نقية. الرمز من `address.country_code` مقصوصًا مكبَّرًا ('YE')؛ '' إن غاب.

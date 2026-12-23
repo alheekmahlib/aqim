@@ -91,52 +91,56 @@ class PrayerNowWidget extends StatelessWidget {
                             alpha: .05,
                           ),
                   ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '${prayerList[currentPrayer]['title']}'.tr,
+                  // ارتفاع القوس على الآيباد قد يقلّ عن المحتوى بكسر بكسل.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${prayerList[currentPrayer]['title']}'.tr,
+                            style: TextStyle(
+                              fontFamily: AppFonts.current,
+                              fontSize: 26.sp.clamp(26, 36),
+                              fontWeight: FontWeight.bold,
+                              color: context.theme.colorScheme.inversePrimary,
+                              height: .2,
+                            ),
+                            textAlign: TextAlign.start,
+                          ),
+                        ),
+                        ReactiveNumberText(
+                          text: prayerList[currentPrayer]['time'],
                           style: TextStyle(
                             fontFamily: AppFonts.current,
                             fontSize: 26.sp.clamp(26, 36),
                             fontWeight: FontWeight.bold,
                             color: context.theme.colorScheme.inversePrimary,
-                            height: .2,
+                            height: 1.3,
                           ),
-                          textAlign: TextAlign.start,
+                          textAlign: TextAlign.end,
                         ),
-                      ),
-                      ReactiveNumberText(
-                        text: prayerList[currentPrayer]['time'],
-                        style: TextStyle(
-                          fontFamily: AppFonts.current,
-                          fontSize: 26.sp.clamp(26, 36),
-                          fontWeight: FontWeight.bold,
-                          color: context.theme.colorScheme.inversePrimary,
-                          height: 1.3,
-                        ),
-                        textAlign: TextAlign.end,
-                      ),
-                      Container(
-                        height: 45.h,
-                        decoration: BoxDecoration(
-                          color: context.theme.colorScheme.surface.withValues(
-                            alpha: .4,
+                        Container(
+                          height: 45.h,
+                          decoration: BoxDecoration(
+                            color: context.theme.colorScheme.surface.withValues(
+                              alpha: .4,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SlideCountdownWidget(
-                            key: ValueKey<int>(currentPrayer),
-                            fontSize: 34.sp,
-                            color: context.theme.colorScheme.inversePrimary,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SlideCountdownWidget(
+                              key: ValueKey<int>(currentPrayer),
+                              fontSize: 34.sp,
+                              color: context.theme.colorScheme.inversePrimary,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),

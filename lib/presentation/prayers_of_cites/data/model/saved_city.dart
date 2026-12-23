@@ -78,7 +78,11 @@ class SavedCity {
             (json['longitude'] as num?)?.toDouble() ?? 0.0,
           ),
       name: (json['name'] as String?) ?? '',
-      countryDisplay: (json['countryDisplay'] as String?) ?? '',
+      countryDisplay: displayedCountry(
+        (json['countryDisplay'] as String?) ?? '',
+        latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
+        longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
+      ),
       // السجل القديم بلا المفتاح يبقى قابلًا للقراءة (ترحيل بالقراءة فقط).
       countryCode: (json['countryCode'] as String?) ?? '',
       countryRaw: (json['countryRaw'] as String?) ??
