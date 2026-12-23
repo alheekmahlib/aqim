@@ -137,6 +137,7 @@ class AndalusPrayerView extends StatelessWidget {
                     topInset: topInset,
                     bottomInset: bottomInset,
                     showTimes: showTimes,
+                    settled: identical(palette, target),
                   )
                 : AndalusSceneHero(
                     bottomInset: bottomInset,
@@ -220,16 +221,18 @@ class _AndalusLayout extends StatelessWidget {
             padding: EdgeInsets.only(bottom: bottom),
             children: [
               if (hasScene)
-                Stack(
-                  children: [
-                    scene(height, inset.top),
-                    Positioned(
-                      top: inset.top,
-                      left: 0,
-                      right: 0,
-                      child: header,
-                    ),
-                  ],
+                _KeepAlive(
+                  child: Stack(
+                    children: [
+                      scene(height, inset.top),
+                      Positioned(
+                        top: inset.top,
+                        left: 0,
+                        right: 0,
+                        child: header,
+                      ),
+                    ],
+                  ),
                 )
               else
                 Padding(
@@ -294,6 +297,28 @@ class _AndalusLayout extends StatelessWidget {
 
   double _sceneHeight(double width, double topInset) =>
       topInset + designHeight * math.min(1.5, width / 390);
+}
+
+/// يُبقي المشهد حيًّا خارج الشاشة: بناؤه من جديد عند العودة إلى أعلى يعيد رسمه
+/// كاملًا وحركة دخوله، فيتقطّع التمرير.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
 }
 
 /// يغطي شريط الحالة بلون الأرضية متى مرّت البطاقات تحته، فتبقى الساعة مقروءة.

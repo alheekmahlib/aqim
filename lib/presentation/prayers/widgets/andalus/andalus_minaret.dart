@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '/core/utils/helpers/andalus_tokens.dart';
+import 'cordoba_scene.dart';
 
 /// منارة قرطبة قائمة في صحن النارنج: طبقات تضيق صعودًا، تضيء حجارة أركانها
 /// ونوافذها من القاعدة إلى التفافيح بقدر ما مضى من الوقت.
@@ -16,6 +17,7 @@ class CordobaMinaret extends StatelessWidget {
     required this.ground,
     required this.scale,
     this.animate = true,
+    this.settled = true,
     this.semanticLabel,
   });
   final AndalusPalette palette;
@@ -32,6 +34,9 @@ class CordobaMinaret extends StatelessWidget {
 
   /// المعاينات ساكنة: قد تكون مؤقتات الحركة موقوفة في موضعها.
   final bool animate;
+
+  /// هل ثبتت الألوان؟ أثناء انتقالها يُرسم كل إطار مباشرة.
+  final bool settled;
   final String? semanticLabel;
 
   /// مقاس المنارة بوحدات الرسم.
@@ -54,18 +59,21 @@ class CordobaMinaret extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // المشهد لا يتغيّر مع الثواني، فيُرسم مرة ويتحرك الضوء وحده.
-          RepaintBoundary(
-            child: CustomPaint(painter: _CourtyardPainter(palette, frame)),
+          StillScenePaint(
+            scene: (palette, frame),
+            settled: settled,
+            paint: _Courtyard(palette, frame).paint,
           ),
-          RepaintBoundary(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: still ? progress : 0, end: progress),
-              duration: still
-                  ? Duration.zero
-                  : const Duration(milliseconds: 1400),
-              curve: Curves.easeOutCubic,
-              builder: (_, value, _) =>
-                  CustomPaint(painter: _LightPainter(palette, frame, value)),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: still ? progress : 0, end: progress),
+            duration: still
+                ? Duration.zero
+                : const Duration(milliseconds: 1400),
+            curve: Curves.easeOutCubic,
+            builder: (_, value, _) => StillScenePaint(
+              scene: (palette, frame, value),
+              settled: settled && value == progress,
+              paint: _Light(palette, frame, value).paint,
             ),
           ),
         ],
@@ -218,14 +226,12 @@ abstract final class _Tower {
     ..close();
 }
 
-class _CourtyardPainter extends CustomPainter {
-  const _CourtyardPainter(this.p, this.frame);
+class _Courtyard {
+  const _Courtyard(this.p, this.frame);
   final AndalusPalette p;
   final _Frame frame;
 
-  @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
     canvas.save();
     frame.enter(canvas, size);
     final box = frame.bounds(size);
@@ -649,24 +655,18 @@ class _CourtyardPainter extends CustomPainter {
       );
     }
   }
-
-  @override
-  bool shouldRepaint(_CourtyardPainter old) =>
-      !identical(old.p, p) || old.frame != frame;
 }
 
 /// ما أضاء من المنارة حتى الآن، والمؤشر عند أعلاه.
-class _LightPainter extends CustomPainter {
-  const _LightPainter(this.p, this.frame, this.progress);
+class _Light {
+  const _Light(this.p, this.frame, this.progress);
   final AndalusPalette p;
   final _Frame frame;
   final double progress;
 
   static const _coral = Color(0xffFF5C3C);
 
-  @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
     canvas.save();
     frame.enter(canvas, size);
     final level = progress.clamp(0.0, 1.0) * _Tower.tip;
@@ -754,8 +754,4 @@ class _LightPainter extends CustomPainter {
     );
     canvas.drawRRect(marker, Paint()..color = Colors.white);
   }
-
-  @override
-  bool shouldRepaint(_LightPainter old) =>
-      old.progress != progress || !identical(old.p, p) || old.frame != frame;
 }

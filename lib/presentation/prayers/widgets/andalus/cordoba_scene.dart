@@ -247,12 +247,30 @@ class CordobaRenderer {
       Color.lerp(c, palette.far, math.pow(_depth(z), .72).toDouble())!;
 
   void paint(Canvas canvas, Size size) {
+    paintScene(canvas, size);
+    paintProgress(canvas, size);
+  }
+
+  void _enter(Canvas canvas, Size size) {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     if (mirrored) {
       canvas.translate(size.width, 0);
       canvas.scale(-1, 1);
     }
+  }
+
+  /// شريط التقدّم وحده، وهو فوق كل ما في المشهد: خفيف فيُرسم كل إطار.
+  void paintProgress(Canvas canvas, Size size) {
+    if (progress == null) return;
+    _enter(canvas, size);
+    _at(canvas, size, _z0, 1, () => _progress(canvas, _f / _z0));
+    canvas.restore();
+  }
+
+  /// كل ما عدا شريط التقدّم. ثقيل: ظلال وانعكاس وطبقات.
+  void paintScene(Canvas canvas, Size size) {
+    _enter(canvas, size);
     final p = palette;
     final floorY = view.horizon + _eye * _f / _zEnd;
     final floor = Rect.fromLTRB(0, floorY, size.width, size.height);
@@ -361,7 +379,6 @@ class CordobaRenderer {
               ),
           );
         }
-        if (front && !reflection) _progress(canvas, s);
       });
     }
   }
@@ -461,11 +478,13 @@ class CordobaRenderer {
     canvas.restore();
   }
 
-  Object get _key => (palette, view, progress, camera, mirrored);
+  /// ما يغيّر المشهد نفسه؛ مقدار التقدّم ليس منه.
+  Object get _sceneKey => (palette, view, progress != null, camera, mirrored);
 }
 
 /// المشهد المتحرّك: السحب الأفقي يحرّك زاوية النظر ثم تعود، والتقدّم ينتقل
-/// بنعومة. وحين يسكن يُرسم مرة واحدة ويُعاد عرضه، فلا يثقل التمرير.
+/// بنعومة. وما لم تتحرك الزاوية يُرسم المشهد مرة واحدة ويُعاد عرضه، ويتحرك
+/// شريط التقدّم فوقه، فلا يثقل التمرير.
 class CordobaScene extends StatefulWidget {
   const CordobaScene({
     super.key,
@@ -503,7 +522,7 @@ class _CordobaSceneState extends State<CordobaScene>
     duration: const Duration(milliseconds: 1100),
   );
   late Tween<double> _progress;
-  final _SceneCache _cache = _SceneCache();
+  final _StillImage _cache = _StillImage();
   late final AppLifecycleListener _lifecycle;
   bool _dragging = false;
 
@@ -602,8 +621,7 @@ class _CordobaSceneState extends State<CordobaScene>
             still:
                 widget.settled &&
                 !_dragging &&
-                !_camera.isAnimating &&
-                !_fill.isAnimating,
+                !_camera.isAnimating,
           ),
         ),
       ),
@@ -631,18 +649,125 @@ class _CordobaSceneState extends State<CordobaScene>
   }
 }
 
+/// رسم ثقيل ساكن يُنفَّذ مرة ويُعرض صورةً ما بقي [scene] كما هو، فلا يُعاد في كل
+/// إطار تمرير.
+class StillScenePaint extends StatefulWidget {
+  const StillScenePaint({
+    super.key,
+    required this.scene,
+    required this.paint,
+    this.settled = true,
+  });
+
+  /// كل ما يغيّر الرسم.
+  final Object scene;
+  final void Function(Canvas canvas, Size size) paint;
+
+  /// أثناء انتقال الألوان يُرسم كل إطار مباشرة.
+  final bool settled;
+
+  @override
+  State<StillScenePaint> createState() => _StillScenePaintState();
+}
+
+class _StillScenePaintState extends State<StillScenePaint> {
+  final _StillImage _cache = _StillImage();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _cache.clear();
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _cache.clear();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      size: Size.infinite,
+      painter: _StillPainter(
+        widget.scene,
+        widget.paint,
+        _cache,
+        MediaQuery.devicePixelRatioOf(context),
+        still: widget.settled,
+      ),
+    ),
+  );
+}
+
+class _StillPainter extends CustomPainter {
+  _StillPainter(
+    this.scene,
+    this.draw,
+    this.cache,
+    this.ratio, {
+    required this.still,
+  });
+  final Object scene;
+  final void Function(Canvas canvas, Size size) draw;
+  final _StillImage cache;
+  final double ratio;
+  final bool still;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    if (!still) return draw(canvas, size);
+    cache.paint(canvas, scene, size, ratio, draw);
+  }
+
+  @override
+  bool shouldRepaint(_StillPainter old) =>
+      old.still != still ||
+      old.scene != scene ||
+      old.ratio != ratio ||
+      cache._image == null;
+}
+
 /// صورة واحدة لآخر مشهد ساكن.
-class _SceneCache {
+class _StillImage {
   ui.Image? _image;
   Object? _key;
 
-  ui.Image obtain(CordobaRenderer renderer, Size size, double ratio) {
-    final key = (renderer._key, size, ratio);
+  void paint(
+    Canvas canvas,
+    Object scene,
+    Size size,
+    double ratio,
+    void Function(Canvas canvas, Size size) draw,
+  ) {
+    final image = _obtain(scene, size, ratio, draw);
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Offset.zero & Size(image.width / ratio, image.height / ratio),
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  ui.Image _obtain(
+    Object scene,
+    Size size,
+    double ratio,
+    void Function(Canvas canvas, Size size) draw,
+  ) {
+    final key = (scene, size, ratio);
     final cached = _image;
     if (cached != null && _key == key) return cached;
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(ratio);
-    renderer.paint(canvas, size);
+    draw(Canvas(recorder)..scale(ratio), size);
     final picture = recorder.endRecording();
     final image = picture.toImageSync(
       (size.width * ratio).ceil(),
@@ -664,7 +789,7 @@ class _SceneCache {
 class _ScenePainter extends CustomPainter {
   _ScenePainter(this.renderer, this.cache, this.ratio, {required this.still});
   final CordobaRenderer renderer;
-  final _SceneCache cache;
+  final _StillImage cache;
   final double ratio;
   final bool still;
 
@@ -672,19 +797,15 @@ class _ScenePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     if (!still) return renderer.paint(canvas, size);
-    final image = cache.obtain(renderer, size, ratio);
-    canvas.drawImageRect(
-      image,
-      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-      Offset.zero & Size(image.width / ratio, image.height / ratio),
-      Paint()..filterQuality = FilterQuality.low,
-    );
+    cache.paint(canvas, renderer._sceneKey, size, ratio, renderer.paintScene);
+    renderer.paintProgress(canvas, size);
   }
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
       old.still != still ||
-      old.renderer._key != renderer._key ||
+      old.renderer._sceneKey != renderer._sceneKey ||
+      old.renderer.progress != renderer.progress ||
       old.ratio != ratio ||
       cache._image == null;
 }

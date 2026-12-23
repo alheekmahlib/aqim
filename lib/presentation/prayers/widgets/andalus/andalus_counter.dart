@@ -11,6 +11,7 @@ class AndalusMinaretHero extends StatelessWidget {
     required this.topInset,
     this.bottomInset = 0,
     this.showTimes = true,
+    this.settled = true,
   });
   final DashboardViewData data;
   final PrayerCountdown period;
@@ -18,7 +19,7 @@ class AndalusMinaretHero extends StatelessWidget {
   /// نبضة الشاشة كل ثانية، وبغيرها يسكن التايمر.
   final Rx<DateTime>? tick;
   final double height, topInset, bottomInset;
-  final bool showTimes;
+  final bool showTimes, settled;
 
   /// في عرض ٣٩٠: ما فوق رأس المنارة للأزرار، والمنارة، وما بين أرضها
   /// والمواقيت، والمواقيت.
@@ -54,6 +55,7 @@ class AndalusMinaretHero extends StatelessWidget {
               CordobaMinaret(
                 palette: p,
                 progress: period.progress,
+                settled: settled,
                 towerCenter: center,
                 ground: ground,
                 scale: scale,
