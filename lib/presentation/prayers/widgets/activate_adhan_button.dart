@@ -13,7 +13,13 @@ class ActivateAdhanButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<AdhanController>(
       id: 'change_notification',
-      builder: (adhanCtrl) => Container(
+      builder: (adhanCtrl) => context.isAndalus
+          ? _AndalusNotificationOptions(
+              adhanCtrl: adhanCtrl,
+              index: index,
+              prayerTitle: prayerTitle,
+            )
+          : Container(
         // height: 445,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(

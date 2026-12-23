@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- عقد نعل الفرس خلف خانة الصلاة في التصميم الأندلسي؛ بنسب HorseshoeArchShape في iOS. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="68dp"
+    android:height="76dp"
+    android:viewportWidth="34"
+    android:viewportHeight="38">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,38 L3,26.64 A17,17 0 1,1 31,26.64 L31,38 Z" />
+</vector>

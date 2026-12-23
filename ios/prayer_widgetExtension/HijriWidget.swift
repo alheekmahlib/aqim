@@ -153,7 +153,7 @@ struct HijriEntryView: View {
             .foregroundStyle(palette.primary)
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.locale, widgetLocale(entry.lang))
-            .containerBackground(for: .widget) { palette.background }
+            .containerBackground(for: .widget) { palette.backdrop(arcade: family == .systemSmall || family == .systemMedium) }
             .widgetURL(URL(string: "aqim://hijri?homeWidget"))
     }
 
@@ -231,7 +231,7 @@ private struct SeasonSegments: View {
         HStack(spacing: 3) {
             ForEach(0..<total, id: \.self) { index in
                 Capsule()
-                    .fill(index < done ? AnyShapeStyle(palette.accent) : AnyShapeStyle(palette.track))
+                    .fill(index < done ? AnyShapeStyle(palette.fill) : AnyShapeStyle(palette.track))
                     .widgetAccentable(index < done)
             }
         }
@@ -517,18 +517,18 @@ private struct HijriLargeView: View {
                 if model.config.showGregorian {
                     Text(model.strings.number(Calendar.current.component(.day, from: model.state.gregorian(forHijriDay: day))))
                         .widgetFont(10.5)
-                        .foregroundStyle(isToday && palette.isFullColor ? AnyShapeStyle(palette.background.opacity(0.72)) : AnyShapeStyle(palette.tertiary))
+                        .foregroundStyle(isToday && palette.isFullColor ? AnyShapeStyle(palette.onSolid.opacity(0.72)) : AnyShapeStyle(palette.tertiary))
                 }
             }
             .lineLimit(1)
             .widgetMinScale(0.7)
-            .foregroundStyle(isToday && palette.isFullColor ? palette.background : palette.primary)
+            .foregroundStyle(isToday && palette.isFullColor ? palette.onSolid : palette.primary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 // في غير الوضع الملوّن يرسم النظام الخلفية والنص بلون واحد، فاليوم بخلفية خفيفة.
                 if isToday {
                     RoundedRectangle(cornerRadius: 9)
-                        .fill(palette.isFullColor ? palette.accent : palette.highlight)
+                        .fill(palette.solid)
                         .widgetAccentable()
                 } else if marked {
                     RoundedRectangle(cornerRadius: 9).fill(palette.highlight)

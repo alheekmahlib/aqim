@@ -121,7 +121,7 @@ class HijriWidget : HomeWidgetProvider() {
             val palette = WidgetPalette.make(context, prefs, InstanceConfig(systemColors = config.systemColors))
             val strings = HijriStrings(prefs, text)
             return WidgetFont.fit(context, prefs, size) { font ->
-                HijriRenderer(context, state, strings, text, palette, config, font).render(size.size)
+                HijriRenderer(context, state, strings, text, palette, config, font, size).render(size.size)
             }
         }
 

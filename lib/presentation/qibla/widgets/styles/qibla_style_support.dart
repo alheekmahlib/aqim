@@ -14,6 +14,11 @@ Offset _polar(double bearing, double distance) =>
 String _degrees(double value, [int fractionDigits = 0]) =>
     '\u2066${value.toStringAsFixed(fractionDigits)}°\u2069';
 
+/// [_degrees] in the digits of the app's language, as «أندلسي» writes
+/// every number.
+String _localDegrees(double value, [int fractionDigits = 0]) =>
+    _degrees(value, fractionDigits).convertNumbersToCurrentLang();
+
 /// Cairo text in the screen's foreground, as the rest of the Qibla screen.
 TextStyle _qiblaTextStyle(
   BuildContext context,
@@ -85,6 +90,16 @@ class _QiblaPalette {
   /// Reads the palette from the active theme.
   factory _QiblaPalette.of(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    if (context.isAndalus) {
+      final p = AndalusPalette.of(context);
+      return _QiblaPalette(
+        foreground: p.ink,
+        onForeground: p.floor,
+        accent: p.isDark ? AndalusPalette.coral : p.accent,
+        secondaryAccent: AndalusPalette.coral,
+        warning: p.accent,
+      );
+    }
     // The sage `surface` only stands out on a dark container; on the light
     // one the near-black `primary` is the accent that keeps its contrast.
     final onDark = scheme.primaryContainer.computeLuminance() <= .5;

@@ -11,6 +11,7 @@ import '../../../core/widgets/container_button_widget.dart';
 import '../controller/feedback_controller.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// ورقة إرسال ملاحظة جديدة (تُفتح عبر customBottomSheet).
 ///
@@ -88,11 +89,11 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
         children: [
           Text(
             'feedbackSubtitle'.tr,
-            textAlign: TextAlign.center,
+            textAlign: context.isAndalus ? TextAlign.start : TextAlign.center,
             style: TextStyle(
               color: colorScheme.inversePrimary.withValues(alpha: 0.7),
               fontFamily: AppFonts.current,
-              fontSize: 13,
+              fontSize: context.isAndalus ? 15 : 13,
             ),
           ),
           const Gap(12),
@@ -162,6 +163,7 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
           // صف الأزرار: + صور + فيديو + عدّاد (Wrap لتفادي تجاوز العرض).
           Wrap(
             alignment: WrapAlignment.spaceBetween,
+            spacing: context.isAndalus ? 12 : 0,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(
@@ -200,8 +202,8 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 6,
-                backgroundColor: colorScheme.surface.withValues(alpha: 0.1),
-                valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
+                backgroundColor: context.panelColor(0.1),
+                valueColor: AlwaysStoppedAnimation<Color>(context.panelAccent),
               ),
             ),
             const Gap(4),
@@ -245,13 +247,13 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: 0.08),
+            color: context.panelColor(0.08),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: colorScheme.primary),
+              Icon(icon, size: 18, color: context.panelAccent),
               Gap(4.w),
               Text(
                 label.tr,
@@ -345,18 +347,22 @@ class _FeedbackSendSheetState extends State<FeedbackSendSheet> {
       ),
       icon: icon,
       filled: true,
-      fillColor: colorScheme.surface.withValues(alpha: 0.08),
+      fillColor: context.panelColor(0.08),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: colorScheme.surface),
+        borderSide: BorderSide(
+          color: context.isAndalus ? Colors.transparent : colorScheme.surface,
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: colorScheme.surface),
+        borderSide: BorderSide(
+          color: context.isAndalus ? Colors.transparent : colorScheme.surface,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: colorScheme.primary),
+        borderSide: BorderSide(color: context.panelAccent),
       ),
     );
   }

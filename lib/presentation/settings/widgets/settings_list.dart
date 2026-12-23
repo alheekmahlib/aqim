@@ -20,6 +20,7 @@ import 'theme_change.dart';
 import 'widget_customize_sheet.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class SettingsList extends StatelessWidget {
   SettingsList({super.key});
@@ -62,12 +63,14 @@ class SettingsList extends StatelessWidget {
               const Gap(8),
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                padding: const EdgeInsets.all(6.0),
+                padding: EdgeInsets.all(context.isAndalus ? 0 : 6),
                 decoration: BoxDecoration(
-                  border: Border.all(
-                    color: context.theme.highlightColor,
-                    width: 1.5,
-                  ),
+                  border: context.isAndalus
+                      ? null
+                      : Border.all(
+                          color: context.theme.highlightColor,
+                          width: 1.5,
+                        ),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -113,6 +116,22 @@ class SettingsList extends StatelessWidget {
     IconData? icon,
     double? iconWidth,
   }) {
+    if (context.isAndalus) {
+      final p = AndalusPalette.of(context);
+      return AndalusRow(
+        margin: const EdgeInsets.symmetric(vertical: 2),
+        color: p.floor,
+        title: title.tr,
+        leading: AndalusArchIcon(
+          size: 38,
+          icon: icon,
+          child: svgPath == null
+              ? null
+              : customSvgWithColor(svgPath, width: 20, color: p.accent),
+        ),
+        onTap: onTap,
+      );
+    }
     return SizedBox(
       height: 45,
       child: ContainerButtonWidget(

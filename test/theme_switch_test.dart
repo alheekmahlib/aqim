@@ -68,8 +68,8 @@ void main() {
 
     await tester.pumpWidget(hostApp(ctrl));
     await tester.pump(const Duration(milliseconds: 300));
-    // onInit يعمل setTheme(blue) — الثيم الافتراضي بلا رموز زجاجية.
-    expect(ctrl.currentTheme, AppTheme.blue);
+    // onInit يعمل setTheme(andalus) — الثيم الافتراضي بلا رموز زجاجية.
+    expect(ctrl.currentTheme, AppTheme.andalus);
     expect(find.text('CLASSIC'), findsOneWidget);
 
     await ctrl.setTheme(AppTheme.liquidGlass);

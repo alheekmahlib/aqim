@@ -8,7 +8,6 @@ class WhatsNewReleasePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colorScheme;
     final notes = parseWhatsNewNotes(release.detailsKey.tr);
     final title = release.titleKey.isEmpty
         ? "What's New".tr
@@ -25,7 +24,7 @@ class WhatsNewReleasePage extends StatelessWidget {
             fontFamily: AppFonts.current,
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: colors.surface,
+            color: context.splashAccent,
             height: 1.4,
           ),
         ),

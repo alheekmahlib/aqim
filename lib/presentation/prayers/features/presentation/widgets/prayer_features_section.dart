@@ -15,6 +15,7 @@ import 'prayer_features_status.dart';
 import 'prayer_timing_settings_sheet.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class PrayerFeaturesSection extends StatelessWidget {
   const PrayerFeaturesSection({
@@ -103,33 +104,43 @@ class PrayerFeaturesSection extends StatelessWidget {
                   ),
                 ),
               if (feature.hasTiming)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: ContainerButtonWidget(
+                if (context.isAndalus)
+                  AndalusRow(
                     key: ValueKey('configure-${feature.name}'),
                     title: feature.timingTitleKey.tr,
-                    titleColor: Theme.of(context).colorScheme.inversePrimary,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.surface.withValues(alpha: .15),
-                    borderRadius: 8,
-                    withShape: false,
-                    useGradient: false,
-                    onPressed: () => context.customSettingsPage(
-                      context: context,
-                      textTitle: feature.timingTitleKey,
-                      containerColor: Theme.of(
+                    leading: const AndalusArchIcon(icon: Icons.timer_outlined),
+                    onTap: () => _openTiming(context, controller, feature),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: ContainerButtonWidget(
+                      key: ValueKey('configure-${feature.name}'),
+                      title: feature.timingTitleKey.tr,
+                      titleColor: Theme.of(context).colorScheme.inversePrimary,
+                      backgroundColor: Theme.of(
                         context,
-                      ).colorScheme.primaryContainer,
-                      child: PrayerTimingSettingsSheet(
-                        controller: controller,
-                        feature: feature,
-                      ),
+                      ).colorScheme.surface.withValues(alpha: .15),
+                      borderRadius: 8,
+                      withShape: false,
+                      useGradient: false,
+                      onPressed: () =>
+                          _openTiming(context, controller, feature),
                     ),
                   ),
-                ),
             ],
           ],
         ),
       );
+
+  static void _openTiming(
+    BuildContext context,
+    PrayerFeatureSettingsController controller,
+    PrayerFeature feature,
+  ) => context.customSettingsPage(
+    context: context,
+    textTitle: feature.timingTitleKey,
+    containerColor: Theme.of(context).colorScheme.primaryContainer,
+    child: PrayerTimingSettingsSheet(controller: controller, feature: feature),
+  );
 }

@@ -34,7 +34,18 @@ struct prayer_widgetExtensionEntryView: View {
             .foregroundStyle(palette.primary)
             .environment(\.layoutDirection, layoutDirection)
             .environment(\.locale, widgetLocale(lang))
-            .containerBackground(for: .widget) { palette.background }
+            .containerBackground(for: .widget) { palette.backdrop(arcade: showsArcade) }
+    }
+
+    /// البائكة الخافتة خلف الأنماط التي لا عقود في محتواها.
+    private var showsArcade: Bool {
+        switch family {
+        case .systemSmall: return ![.standard, .fajr].contains(config.style)
+        case .systemMedium:
+            return config.style == .minimal || config.style == .countdown
+                || (config.style == .custom && !entry.content.medium.items.contains(.prayers))
+        default: return false
+        }
     }
 
     @ViewBuilder
@@ -44,12 +55,11 @@ struct prayer_widgetExtensionEntryView: View {
         switch family {
         case .systemSmall:
             switch config.style {
-            case .fajr where s.ramadan != nil:
+            case .fajr where s.ramadan != nil, .standard:
                 SmallStandardView(schedule: s, palette: p, showCountdown: config.showCountdown)
             case .fajr: SmallFajrView(schedule: s, palette: p, showCountdown: config.showCountdown)
             case .minimal: SmallMinimalView(schedule: s, palette: p)
             case .countdown: SmallCountdownView(schedule: s, palette: p)
-            case .standard: SmallStandardView(schedule: s, palette: p, showCountdown: config.showCountdown)
             case .custom: CustomSmallView(schedule: s, palette: p, layout: entry.content.small, content: entry.content)
             }
         case .systemMedium:
@@ -106,9 +116,17 @@ struct IntervalBar: View {
     let palette: WidgetPalette
 
     var body: some View {
-        FractionBar(fraction: schedule.progress, track: palette.track, fill: palette.accent, accentable: true)
+        bar
             .accessibilityElement()
             .accessibilityValue(Text("\(Int((schedule.progress * 100).rounded()))%"))
+    }
+
+    @ViewBuilder private var bar: some View {
+        if let paint = palette.andalus {
+            StoneBar(fraction: schedule.progress, paint: paint, track: palette.track)
+        } else {
+            FractionBar(fraction: schedule.progress, track: palette.track, fill: palette.accent, accentable: true)
+        }
     }
 }
 
@@ -212,8 +230,16 @@ private struct SmallStandardView: View {
     let showCountdown: Bool
 
     var body: some View {
+        if let paint = palette.andalus {
+            AndalusSmallView(schedule: schedule, palette: palette, paint: paint, showCountdown: showCountdown)
+        } else {
+            classic
+        }
+    }
+
+    private var classic: some View {
         let next = schedule.headline
-        VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
             if let label = schedule.ramadanLabel {
                 RamadanDayLabel(label: label, palette: palette)
             } else {
@@ -269,12 +295,16 @@ private struct SmallFajrView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 4)
             ZStack {
-                Circle().stroke(palette.track, lineWidth: 6)
-                Circle()
-                    .trim(from: 0, to: schedule.nightProgress)
-                    .stroke(palette.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .widgetAccentable()
+                if let paint = palette.andalus {
+                    StoneRing(fraction: schedule.nightProgress, paint: paint)
+                } else {
+                    Circle().stroke(palette.track, lineWidth: 6)
+                    Circle()
+                        .trim(from: 0, to: schedule.nightProgress)
+                        .stroke(palette.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .widgetAccentable()
+                }
                 Group {
                     if showCountdown {
                         countdownText(to: schedule.nextFajrDate, lang: schedule.lang, prefix: false)
@@ -373,7 +403,7 @@ private struct MediumStandardView: View {
 
     var body: some View {
         let next = schedule.headline
-        VStack(alignment: .leading, spacing: schedule.ramadanLabel == nil ? 12 : 10) {
+        VStack(alignment: .leading, spacing: palette.andalus != nil ? 8 : schedule.ramadanLabel == nil ? 12 : 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(next.name)
                     .widgetFont(26, .semibold)
@@ -433,19 +463,25 @@ struct PrayerCell: View {
         VStack(spacing: 2) {
             Text(item.name)
                 .widgetFont(12)
-                .foregroundStyle(isPassed ? palette.tertiary : (isNext ? palette.primary : palette.secondary))
+                .foregroundStyle(isPassed ? palette.tertiary : (isNext ? nextInk : palette.secondary))
             Text(timeText(item.date, schedule.lang, period: false))
                 .widgetFont(15)
                 .monospacedDigit()
-                .foregroundStyle(isPassed ? palette.tertiary : palette.primary)
+                .foregroundStyle(isPassed ? palette.tertiary : (isNext ? nextInk : palette.primary))
         }
         .fontWeight(isNext ? .semibold : .regular)
         .lineLimit(1)
         .widgetMinScale(0.7)
-        .padding(.vertical, 6)
+        .padding(.top, palette.andalus == nil ? 6 : 14)
+        .padding(.bottom, 6)
+        .padding(.horizontal, palette.andalus == nil ? 0 : 6)
         .frame(maxWidth: .infinity)
         .background {
-            if isNext {
+            if let paint = palette.andalus {
+                HorseshoeArchShape()
+                    .fill(isNext ? paint.solid : paint.stone.opacity(isPassed ? 0.5 : 1))
+                    .widgetAccentable(isNext)
+            } else if isNext {
                 RoundedRectangle(cornerRadius: 10, style: .continuous).fill(palette.highlight)
             }
         }
@@ -620,6 +656,11 @@ private struct LargeView: View {
     }
 }
 
+private extension PrayerCell {
+    /// ما يُكتب فوق الخانة القادمة: فوق المرجاني داكن، وفوق التمييز الخفيف لون النص.
+    var nextInk: Color { palette.andalus?.onSolid ?? palette.primary }
+}
+
 struct PrayerRow: View {
     let item: ScheduleItem
     let schedule: PrayerSchedule
@@ -634,12 +675,12 @@ struct PrayerRow: View {
             Text(timeText(item.date, schedule.lang)).monospacedDigit()
         }
         .widgetFont(item.kind.isPrayer ? 15 : 13, isNext ? .semibold : .regular)
-        .foregroundStyle(isPassed ? palette.tertiary : palette.primary)
+        .foregroundStyle(isPassed ? palette.tertiary : (isNext ? palette.andalus?.onSolid : nil) ?? palette.primary)
         .padding(.horizontal, 10)
         .widgetFrame(height: 24, share: 0.5)
         .background {
             if isNext {
-                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(palette.highlight)
+                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(palette.andalus?.solid ?? palette.highlight)
             }
         }
     }

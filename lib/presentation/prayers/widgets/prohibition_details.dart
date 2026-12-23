@@ -34,6 +34,7 @@ class ProhibitionWidget extends StatelessWidget {
   }
 
   Widget prohibitionDetails(BuildContext context, int index) {
+    if (context.isAndalus) return _AndalusProhibitionDetails(index: index);
     return Column(
       children: [
         Padding(

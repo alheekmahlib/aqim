@@ -7,6 +7,7 @@ import '../../../../core/widgets/container_button_widget.dart';
 import '../data/models/our_app_model.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// بطاقة غنية لتطبيق واحد: بانر + شعار + عنوان + وصف + وسوم + معرض صور + زر تنزيل.
 class AppCard extends StatelessWidget {
@@ -21,8 +22,12 @@ class AppCard extends StatelessWidget {
       onTap: () => onLaunch(app),
       child: Container(
         decoration: BoxDecoration(
-          color: context.theme.colorScheme.primaryContainer,
-          borderRadius: const BorderRadius.all(Radius.circular(8)).r,
+          color: context.isAndalus
+              ? AndalusPalette.of(context).card
+              : context.theme.colorScheme.primaryContainer,
+          borderRadius: context.isAndalus
+              ? BorderRadius.circular(26)
+              : const BorderRadius.all(Radius.circular(8)).r,
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16.0).r,
         clipBehavior: Clip.antiAlias,
@@ -55,7 +60,7 @@ class AppCard extends StatelessWidget {
                           app.appTitle,
                           style: TextStyle(
                             color: context.theme.colorScheme.inversePrimary,
-                            fontSize: 14.sp,
+                            fontSize: context.isAndalus ? 18 : 14.sp,
                             height: 1.7,
                             fontFamily: AppFonts.current,
                             fontWeight: FontWeight.bold,
@@ -70,10 +75,12 @@ class AppCard extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: context.theme.colorScheme.surface.withValues(
-                        alpha: .7,
-                      ),
-                      fontSize: 10.sp,
+                      color: context.isAndalus
+                          ? AndalusPalette.of(context).muted
+                          : context.theme.colorScheme.surface.withValues(
+                              alpha: .7,
+                            ),
+                      fontSize: context.isAndalus ? 14 : 10.sp,
                       height: 1.7,
                       fontFamily: AppFonts.current,
                       fontWeight: FontWeight.bold,
@@ -142,13 +149,15 @@ class AppCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0).r,
       decoration: BoxDecoration(
-        color: context.theme.colorScheme.surface.withValues(alpha: .12),
+        color: context.isAndalus
+            ? AndalusPalette.of(context).stone
+            : context.theme.colorScheme.surface.withValues(alpha: .12),
         borderRadius: const BorderRadius.all(Radius.circular(20)).r,
       ),
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 10.sp,
+          fontSize: context.isAndalus ? 13 : 10.sp,
           height: 1.7,
           fontFamily: AppFonts.current,
           fontWeight: FontWeight.bold,

@@ -514,9 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_6_1": "۞ Glass and transparent backgrounds for widgets, from \"Customize widgets\".\n۞ A prayer capsule on Android 16 and later: time since the adhan and the iqama time, then the countdown to the next prayer. On supported phones it appears next to the camera. Turn on \"Status bar capsule\" in the prayer settings.\n۞ Redesigned Live Activity and Dynamic Island on iPhone, showing the iqama time and the time since the adhan.\n۞ Fixed the numbers being cut off in the persistent prayer notification on Android.",
   "whatsNew_1_6_2": "۞ Choose the font size of your widgets: open \"Customize widgets\", then \"Font size\". Text grows in each widget as far as it fits.\n۞ The prayer capsule on Android 16 and later now shows the prayer name together with the time. Expand it to see the adhan, the iqama and the next prayer.\n۞ Arabic titles and countdowns in Android widgets are now larger and clearer.",
   "whatsNew_1_6_3": "۞ Fixed prayer, iqama and reminder notifications not arriving on Android.\n۞ To hear the full adhan on time on Android, allow the “Alarms & reminders” permission when the app asks for it.\n۞ On Android, notifications and the adhan now keep working after you restart your phone, without opening the app.",
+  "whatsNew_1_7_0": "۞ A new “Andalusian” theme inspired by the Mosque of Córdoba. It covers every page, and its colors change with the prayer times. Pick it from the themes in Settings.\n۞ Two prayer countdowns in the Andalusian theme, “Arcade” and “Minaret”: their stones light up as the next prayer approaches, with a timer down to the second. Switch between them in “Customize prayer screen”.\n۞ An Andalusian design for the prayer, Hijri date and “My prayers today” widgets: open “Customize widgets”, then “Widget design”.",
   "whatsNewVersion": "Version @version",
   "@whatsNewVersion": {
     "type": "text",
@@ -1709,5 +1709,16 @@
   "kufiFont": "Kufi",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Get the adhan on time",
-  "exactAlarmBody": "Playing the full adhan needs the “Alarms & reminders” permission. Turn it on for Aqim in system settings."
+  "exactAlarmBody": "Playing the full adhan needs the “Alarms & reminders” permission. Turn it on for Aqim in system settings.",
+  "andalusMode": "Andalusian",
+  "andalusLighting": "Andalusian lighting",
+  "andalusFollowTime": "Follow time",
+  "andalusPinned": "Fixed in the scene",
+  "andalusProhibitedNow": "Prohibited now",
+  "andalusNotProhibited": "Not prohibited now",
+  "andalusCounterTitle": "Countdown style",
+  "andalusCounter_arcade": "Arcade",
+  "andalusCounter_minaret": "Minaret",
+  "widgetDesignTitle": "Widget design",
+  "widgetDesign_classic": "Classic"
 }

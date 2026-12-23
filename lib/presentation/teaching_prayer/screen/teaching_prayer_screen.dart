@@ -9,6 +9,15 @@ class TeachingPrayerScreen extends StatelessWidget {
     final ctrl = TeachingPrayerController.instance;
     final eventCtrl = EventController.instance;
     final currentMonth = eventCtrl.hijriNow.hMonth;
+    if (context.isAndalus) {
+      return Scaffold(
+        backgroundColor: context.theme.colorScheme.primaryContainer,
+        body: SafeArea(
+          bottom: false,
+          child: _AndalusTeachingView(ctrl: ctrl),
+        ),
+      );
+    }
     final controller = FloatingMenuExpendableController();
 
     return Scaffold(

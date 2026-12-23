@@ -15,6 +15,7 @@ import 'package:flutter/material.dart'
 import 'package:get/get_utils/get_utils.dart';
 
 import '../utils/constants/svg_constants.dart';
+import 'andalus/andalus_ui.dart';
 
 class AnimatedDrawingWidget extends StatelessWidget {
   final String? svgPath;
@@ -71,7 +72,8 @@ class AnimatedDrawingWidget extends StatelessWidget {
     // For iOS compatibility, use ShaderMask in optimized way
     return ShaderMask(
       shaderCallback: (bounds) => gradient.createShader(bounds),
-      blendMode: BlendMode.modulate,
+      // المزج يُخرج من لون الملف الثاني بنيًّا في ثيم الأندلس، فيُرسم بلون واحد.
+      blendMode: context.isAndalus ? BlendMode.srcIn : BlendMode.modulate,
       child: AnimatedDrawing.svg(
         svgPath ?? SvgPath.svgLogoAqemLogoStroke,
         animationDirection:

@@ -40,7 +40,7 @@ class AlheekmahAndLoading extends StatelessWidget {
                           child: customLottieWithColor(
                             LottieConstants.assetsLottieSplashLoading,
                             width: 250.0,
-                            color: context.theme.colorScheme.surface,
+                            color: context.splashAccent,
                           ),
                         ),
                       ),

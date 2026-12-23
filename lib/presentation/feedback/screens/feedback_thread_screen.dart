@@ -12,6 +12,7 @@ import '../data/models/feedback_thread.dart';
 import '../widgets/feedback_send_sheet.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// شاشة "تواصل معنا": قائمة بطاقات الملاحظات السابقة + زر لإرسال ملاحظة جديدة.
 ///
@@ -30,13 +31,19 @@ class FeedbackThreadScreen extends StatelessWidget {
       backgroundColor: colorScheme.primaryContainer,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openSendSheet,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.primary,
+        backgroundColor: context.isAndalus
+            ? AndalusPalette.coral
+            : colorScheme.surface,
+        foregroundColor: context.isAndalus
+            ? AndalusPalette.onCoral
+            : colorScheme.primary,
         icon: const Icon(Icons.add),
         label: Text(
           'feedbackSendNote'.tr,
           style: TextStyle(
-            color: colorScheme.primary,
+            color: context.isAndalus
+                ? AndalusPalette.onCoral
+                : colorScheme.primary,
             fontFamily: AppFonts.current,
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -46,19 +53,20 @@ class FeedbackThreadScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppBarWidget(withBackButton: true),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                'email'.tr,
-                style: TextStyle(
-                  color: colorScheme.inversePrimary,
-                  fontFamily: AppFonts.current,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+            const AppBarWidget(withBackButton: true, title: 'email'),
+            if (!context.isAndalus)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'email'.tr,
+                  style: TextStyle(
+                    color: colorScheme.inversePrimary,
+                    fontFamily: AppFonts.current,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
               ),
-            ),
             Expanded(
               child: Obx(() {
                 if (_c.isLoadingList.value && _c.threads.isEmpty) {
@@ -189,12 +197,12 @@ class _FeedbackCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(context.panelRadius(12.r)),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12.r),
+            color: context.panelColor(0.08),
+            borderRadius: BorderRadius.circular(context.panelRadius(12.r)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -24,6 +24,9 @@ class _DashboardCustomizationSheetState
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final previewData = DashboardPreviewData.localized();
+    // في ثيم «أندلسي» لوحات المشهد أولًا وثابتة، والبقية تُرتَّب بعدها.
+    final andalus = context.andalusTokens != null;
+    final pinned = andalus ? PrayerPanel.inAndalusScene : const <PrayerPanel>{};
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * .65,
       child: Column(
@@ -36,13 +39,26 @@ class _DashboardCustomizationSheetState
               style: dashboardText(context, 13),
             ),
           ),
+          if (andalus)
+            Obx(
+              () => _CounterChoice(
+                value: controller.andalusCounter.value,
+                onChanged: controller.selectCounter,
+              ),
+            ),
           Expanded(
-            child: Obx(
-              () => ReorderableBuilder(
+            child: Obx(() {
+              final panels = controller.layout.value.panels;
+              return ReorderableBuilder(
                 scrollController: _scrollController,
+                lockedIndices: [for (var i = 0; i < pinned.length; i++) i],
                 onReorderPositions: (positions) {
                   for (final position in positions) {
-                    controller.reorder(position.oldIndex, position.newIndex);
+                    controller.reorderExcept(
+                      pinned,
+                      position.oldIndex - pinned.length,
+                      position.newIndex - pinned.length,
+                    );
                   }
                 },
                 builder: (children) => GridView(
@@ -61,15 +77,21 @@ class _DashboardCustomizationSheetState
                   children: children,
                 ),
                 children: [
-                  for (final preference in controller.layout.value.panels)
+                  for (final preference in [
+                    ...panels.where((p) => pinned.contains(p.panel)),
+                    ...controller.layout.value.without(pinned),
+                  ])
                     Builder(
                       key: ValueKey(preference.panel.id),
                       builder: (context) {
                         final definition = dashboardRegistry[preference.panel]!;
                         return Material(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surface.withValues(alpha: .1),
+                          color: andalus
+                              ? Theme.of(context).colorScheme.inversePrimary
+                                    .withValues(alpha: .06)
+                              : Theme.of(
+                                  context,
+                                ).colorScheme.surface.withValues(alpha: .1),
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -84,24 +106,50 @@ class _DashboardCustomizationSheetState
                             ),
                             child: Column(
                               children: [
-                                Semantics(
-                                  label: 'dashboardDrag'.trParams({
-                                    'name': definition.title,
-                                  }),
-                                  child: Icon(
-                                    Icons.drag_handle,
-                                    size: 24,
-                                    color: context
-                                        .theme
-                                        .colorScheme
-                                        .inversePrimary,
+                                if (pinned.contains(preference.panel))
+                                  SizedBox(
+                                    height: 24,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'andalusPinned'.tr,
+                                        style: dashboardText(context, 13),
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Semantics(
+                                    label: 'dashboardDrag'.trParams({
+                                      'name': definition.title,
+                                    }),
+                                    child: Icon(
+                                      Icons.drag_handle,
+                                      size: 24,
+                                      color: context
+                                          .theme
+                                          .colorScheme
+                                          .inversePrimary,
+                                    ),
                                   ),
-                                ),
                                 DashboardPanelPreview(
                                   key: ValueKey(
                                     'preview-${preference.panel.id}',
                                   ),
-                                  child: definition.previewBuilder(previewData),
+                                  child:
+                                      andalus &&
+                                          preference.panel ==
+                                              PrayerPanel.currentPrayer
+                                      ? Obx(
+                                          () => _ScenePreview(
+                                            data: previewData,
+                                            counter:
+                                                controller.andalusCounter.value,
+                                          ),
+                                        )
+                                      : andalus
+                                      ? andalusRegistry[preference.panel]!
+                                            .previewBuilder(previewData)
+                                      : definition.previewBuilder(previewData),
                                 ),
                                 Semantics(
                                   label: definition.title,
@@ -132,8 +180,8 @@ class _DashboardCustomizationSheetState
                       },
                     ),
                 ],
-              ),
-            ),
+              );
+            }),
           ),
           Obx(
             () => controller.saveFailed.value

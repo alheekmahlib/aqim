@@ -28,63 +28,76 @@ class PrayerScreen extends StatelessWidget {
       controller.leaveScreen();
       Get.back();
     },
-    child: Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      body: SafeArea(
-        child: Column(
-          children: [
-            AppBarWidget(
-              trailing: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Row(
-                  mainAxisAlignment: .spaceBetween,
-                  children: [
-                    SizedBox(
-                      height: 35,
-                      child: CustomButton(
-                        onPressed: () => context.customBottomSheet(
-                          containerColor:
-                              context.theme.colorScheme.primaryContainer,
-                          textTitle: 'sharePrayerTime',
-                          child: const ShareOptionsWidget(),
-                        ),
-                        width: 40,
-                        iconSize: 28,
-                        isCustomSvgColor: true,
-                        svgPath: SvgPath.svgShareShare,
-                        svgColor: context.theme.colorScheme.surface,
-                        borderColor: context.theme.colorScheme.surface
-                            .withValues(alpha: .3),
+    child: context.andalusTokens != null
+        ? Scaffold(
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            body: AndalusPrayerView(
+              controller: controller,
+              layoutController: layoutController,
+              onCustomize: () => _customize(context),
+            ),
+          )
+        : _classic(context),
+  );
+
+  Widget _classic(BuildContext context) => Scaffold(
+    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+    body: SafeArea(
+      child: Column(
+        children: [
+          AppBarWidget(
+            trailing: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  SizedBox(
+                    height: 35,
+                    child: CustomButton(
+                      onPressed: () => context.customBottomSheet(
+                        containerColor:
+                            context.theme.colorScheme.primaryContainer,
+                        textTitle: 'sharePrayerTime',
+                        child: const ShareOptionsWidget(),
+                      ),
+                      width: 40,
+                      iconSize: 28,
+                      isCustomSvgColor: true,
+                      svgPath: SvgPath.svgShareShare,
+                      svgColor: context.theme.colorScheme.surface,
+                      borderColor: context.theme.colorScheme.surface.withValues(
+                        alpha: .3,
                       ),
                     ),
-                    SizedBox(
-                      height: 35,
-                      child: CustomButton(
-                        key: const ValueKey('customize-prayer-dashboard'),
-                        onPressed: () => _customize(context),
-                        width: 40,
-                        iconSize: 24,
-                        horizontalPadding: 0.0,
-                        verticalPadding: 0.0,
-                        isCustomSvgColor: true,
-                        icon: Icons.dashboard_customize_outlined,
-                        svgColor: context.theme.colorScheme.surface,
-                        borderColor: context.theme.colorScheme.surface
-                            .withValues(alpha: .3),
+                  ),
+                  SizedBox(
+                    height: 35,
+                    child: CustomButton(
+                      key: const ValueKey('customize-prayer-dashboard'),
+                      onPressed: () => _customize(context),
+                      width: 40,
+                      iconSize: 24,
+                      horizontalPadding: 0.0,
+                      verticalPadding: 0.0,
+                      isCustomSvgColor: true,
+                      icon: Icons.dashboard_customize_outlined,
+                      svgColor: context.theme.colorScheme.surface,
+                      borderColor: context.theme.colorScheme.surface.withValues(
+                        alpha: .3,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            Expanded(
-              child: GetBuilder<LocalizationController>(
-                id: 'changeLanguage',
-                builder: (_) => Obx(() => _content(context)),
-              ),
+          ),
+          Expanded(
+            child: GetBuilder<LocalizationController>(
+              id: 'changeLanguage',
+              builder: (_) => Obx(() => _content(context)),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

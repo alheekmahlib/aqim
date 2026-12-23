@@ -8,6 +8,7 @@ import '../../../../core/utils/constants/extensions/extensions.dart';
 import '../../../../core/utils/constants/lottie.dart';
 import '../controller/our_apps_controller.dart';
 import 'app_card.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// بناء قائمة "تطبيقاتنا" مع حالات التحميل والخطأ وانقطاع الاتصال.
 class OurAppsBuild extends StatelessWidget {
@@ -47,12 +48,21 @@ class OurAppsBuild extends StatelessWidget {
         );
       }
       return ListView.separated(
-        padding: EdgeInsets.zero,
+        padding: context.isAndalus
+            ? EdgeInsets.fromLTRB(
+                0,
+                4,
+                0,
+                24 + MediaQuery.paddingOf(context).bottom,
+              )
+            : EdgeInsets.zero,
         itemCount: ourApps.apps.length,
-        separatorBuilder: (context, i) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
-          child: context.hDivider(),
-        ),
+        separatorBuilder: (context, i) => context.isAndalus
+            ? const SizedBox(height: 14)
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                child: context.hDivider(),
+              ),
         itemBuilder: (context, index) =>
             AppCard(app: ourApps.apps[index], onLaunch: ourApps.launchApp),
       );

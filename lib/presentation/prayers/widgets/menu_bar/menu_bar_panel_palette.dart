@@ -1,6 +1,6 @@
+import 'package:aqim/core/utils/helpers/andalus_tokens.dart';
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
 import 'package:flutter/material.dart';
-
 
 /// نصوص اللوحة بخط التطبيق (يُورث من ثيم اللوحة) — كما `dashboardText` في شاشاته.
 TextStyle menuBarText(
@@ -27,6 +27,9 @@ class MenuBarPalette {
 
   /// ثيم Liquid Glass: خلفية متدرّجة وتمييز صاجان ← نعناع.
   bool get isGlass => theme.extension<GlassTokens>() != null;
+
+  /// ثيم «أندلسي»: التمييز والأرقام بالمرجاني، كما في شاشاته وودجاته.
+  bool get isAndalus => theme.extension<AndalusTokens>() != null;
 
   /// لون النص (`inversePrimary`): فاتح فوق الداكن، أسود فوق الفاتح.
   Color get ink => _scheme.inversePrimary;
@@ -56,11 +59,24 @@ class MenuBarPalette {
       : sage.withValues(alpha: .28);
 
   /// تعبئة تمييز الصلاة القادمة والزر الرئيسي، ولون النص فوقها.
-  Color get accentStart => isGlass || _onDark ? sage : _scheme.primary;
+  Color get accentStart => isAndalus
+      ? AndalusPalette.coral
+      : isGlass || _onDark
+      ? sage
+      : _scheme.primary;
   Color get accentEnd => isGlass ? mint : accentStart;
-  Color get onAccent =>
-      isGlass || _onDark ? _scheme.primary : _scheme.secondary;
+  Color get onAccent => isAndalus
+      ? AndalusPalette.onCoral
+      : isGlass || _onDark
+      ? _scheme.primary
+      : _scheme.secondary;
 
   /// لون الأرقام الكبيرة (العدّ التنازلي).
-  Color get value => isGlass || _onDark ? mint : _scheme.primary;
+  Color get value => isAndalus
+      ? AndalusPalette
+            .byPeriod[_onDark ? AndalusPeriod.isha : AndalusPeriod.asr]!
+            .accent
+      : isGlass || _onDark
+      ? mint
+      : _scheme.primary;
 }

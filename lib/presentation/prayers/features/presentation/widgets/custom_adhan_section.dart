@@ -7,6 +7,7 @@ import '../../domain/local_adhan_audio.dart';
 import '../custom_adhan_controller.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// قسم المؤذنين المخصصين في الإعدادات وورقة أصوات الأذان: يظهر عند تفعيل ميزة
 /// «استخدام مؤذن مخصص»، ويعرض الاستيراد والمعاينة والاختيار وإعادة
@@ -104,20 +105,18 @@ class _CustomAdhanTile extends StatelessWidget {
     final isSelected = controller.activeAudioId == audio.id;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+        borderRadius: BorderRadius.circular(context.panelRadius(8)),
         border: Border.all(
           color: isSelected
               ? context.theme.colorScheme.surface
-              : context.theme.colorScheme.surface.withValues(alpha: .5),
+              : context.panelColor(.5),
           width: isSelected ? 2 : 1,
         ),
       ),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Material(
-        color: context.theme.colorScheme.surface.withValues(
-          alpha: isSelected ? .5 : .2,
-        ),
-        borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+        color: context.panelColor(isSelected ? .5 : .2),
+        borderRadius: BorderRadius.circular(context.panelRadius(8)),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           minTileHeight: 40,

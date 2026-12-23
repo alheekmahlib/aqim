@@ -18,18 +18,19 @@ class SettingPrayerTimes extends StatelessWidget {
       init: Get.find<AdhanController>(),
       builder: (adhanCtrl) => Column(
         children: [
-          Text(
-            'SetPrayerTimes'.tr,
-            style: TextStyle(
-              color: context.theme.colorScheme.inversePrimary.withValues(
-                alpha: .7,
+          if (!context.isAndalus)
+            Text(
+              'SetPrayerTimes'.tr,
+              style: TextStyle(
+                color: context.theme.colorScheme.inversePrimary.withValues(
+                  alpha: .7,
+                ),
+                fontFamily: AppFonts.current,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
               ),
-              fontFamily: AppFonts.current,
-              fontStyle: FontStyle.italic,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
             ),
-          ),
           const Gap(4),
           ListView.builder(
             primary: false,
@@ -41,6 +42,13 @@ class SettingPrayerTimes extends StatelessWidget {
                 index = listNum!;
               } else {
                 index = i;
+              }
+              if (context.isAndalus) {
+                return _AndalusTimeAdjustCard(
+                  adhanCtrl: adhanCtrl,
+                  index: index,
+                  showName: !isOnePrayer,
+                );
               }
               final bool hasIqama = IqamaOffsets.hasIqama(index);
               return Padding(

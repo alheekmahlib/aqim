@@ -43,8 +43,11 @@ class HijriRenderer(
     private val palette: WidgetPalette,
     private val config: HijriConfig,
     private val font: WidgetFont,
+    /** أبعاد الودجت، لبائكة التصميم الأندلسي. */
+    private val box: ResolvedSize,
 ) {
     private val pkg = context.packageName
+    private val art = palette.andalus?.let { AndalusArt(context, palette, it, text.isRtl) }
     private val line = OccasionLine.of(state, config.showOccasion)
 
     private companion object {
@@ -71,6 +74,7 @@ class HijriRenderer(
             if (text.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
         paint(root, R.id.widget_bg, "setColorFilter", palette.background)
         palette.applyBackground(root)
+        palette.applyBackdrop(root, art, box.takeIf { size != WidgetSize.LARGE })
         val parts = when (size) {
             WidgetSize.SMALL -> small()
             WidgetSize.MEDIUM -> medium()
@@ -229,17 +233,17 @@ class HijriRenderer(
         val marked = !isToday && config.showOccasion && occasion != null && !occasion.isSeason
         val gregorian = state.gregorian(day)
         setTextViewText(R.id.d, strings.number(day))
-        paint(this, R.id.d, "setTextColor", if (isToday) palette.background else palette.primary)
+        paint(this, R.id.d, "setTextColor", if (isToday) palette.onSolid else palette.primary)
         if (config.showGregorian) {
             setTextViewText(R.id.g, strings.number(gregorian.dayOfMonth))
             paint(this, R.id.g, "setTextColor",
-                if (isToday) palette.background.withAlpha(0.72f) else palette.tertiary)
+                if (isToday) palette.onSolid.withAlpha(0.72f) else palette.tertiary)
         } else {
             setViewVisibility(R.id.g, View.GONE)
         }
         if (isToday || marked) {
             setViewVisibility(R.id.bg, View.VISIBLE)
-            fill(this, R.id.bg, palette.accent, if (isToday) 1f else HIGHLIGHT_ALPHA)
+            fill(this, R.id.bg, if (isToday) palette.solid else palette.accent, if (isToday) 1f else HIGHLIGHT_ALPHA)
         }
         val description = buildString {
             append(strings.number(day))
@@ -292,7 +296,7 @@ class HijriRenderer(
     private fun segments(done: Int, total: Int) = font.part(R.layout.wh_segments).apply {
         for (i in 0 until total) {
             addView(R.id.s, font.part(R.layout.wh_segment).apply {
-                if (i < done) fill(this, R.id.i, palette.accent, 1f)
+                if (i < done) fill(this, R.id.i, palette.bar, 1f)
                 else fill(this, R.id.i, palette.primary, TRACK_ALPHA)
             })
         }

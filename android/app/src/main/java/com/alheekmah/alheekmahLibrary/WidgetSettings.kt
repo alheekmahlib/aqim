@@ -167,7 +167,15 @@ class WidgetPalette(
     val tertiary: Tone,
     val accent: Tone,
     val backgroundStyle: BackgroundStyle,
+    /** موجود في التصميم الأندلسي وحده (مفتاح `widgetDesign`). */
+    val andalus: AndalusTones? = null,
 ) {
+    /** تعبئة تحتها نص، ولون ذلك النص. */
+    val solid: Tone get() = andalus?.solid ?: accent
+    val onSolid: Tone get() = andalus?.onSolid ?: background
+    /** تعبئة الشرائط والمقاطع. */
+    val bar: Tone get() = andalus?.coral ?: accent
+
     /** أي خلفية غير الصلبة: لون النص يتبع ورق الجدران لا المظهر. */
     val clearBackground: Boolean get() = backgroundStyle != BackgroundStyle.SOLID
 
@@ -181,6 +189,25 @@ class WidgetPalette(
             com.alheekmah.aqimApp.R.id.widget_glass,
             if (backgroundStyle == BackgroundStyle.GLASS) android.view.View.VISIBLE else android.view.View.GONE
         )
+    }
+
+    /**
+     * تدرّج التصميم الأندلسي فوق الأرضية الصلبة، ومعه البائكة إن أُعطيت أبعاد الودجت في [arcade].
+     * المشغّل يعيد تطبيق الواجهة على القائمة، فيُخفيان صراحةً في غيره.
+     */
+    fun applyBackdrop(root: android.widget.RemoteViews, art: AndalusArt?, arcade: ResolvedSize?) {
+        val sky = com.alheekmah.aqimApp.R.id.widget_sky
+        val row = com.alheekmah.aqimApp.R.id.widget_arcade
+        val tones = andalus?.takeIf { !clearBackground }
+        root.setViewVisibility(sky, if (tones != null) android.view.View.VISIBLE else android.view.View.GONE)
+        root.setViewVisibility(row, android.view.View.GONE)
+        if (tones == null) return
+        if (followsSystem && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            root.setColorInt(sky, "setColorFilter", tones.sky.day, tones.sky.night)
+        } else {
+            root.setInt(sky, "setColorFilter", now(tones.sky))
+        }
+        if (arcade != null) art?.arcade(root, row, arcade.widthDp, arcade.heightDp)
     }
 
     val track: Tone get() = primary.withAlpha(0.14f)
@@ -228,11 +255,17 @@ class WidgetPalette(
                 else -> systemIsDark
             }
 
-            fun pick(index: Int): Tone = when {
-                followsSystem -> Tone(light[index], dark[index])
-                isDarkNow -> Tone(dark[index])
-                else -> Tone(light[index])
+            val isAndalus = prefs.getString("widgetDesign", null) == "andalus"
+            fun both(day: Int, night: Int): Tone = when {
+                followsSystem -> Tone(day, night)
+                isDarkNow -> Tone(night)
+                else -> Tone(day)
             }
+
+            val lights = if (isAndalus) AndalusTones.light else light
+            val darks = if (isAndalus) AndalusTones.dark else dark
+            fun pick(index: Int): Tone = both(lights[index], darks[index])
+            var andalus = if (isAndalus) AndalusTones.make(::both) else null
 
             var background = pick(0)
             var primary = pick(1)
@@ -240,27 +273,32 @@ class WidgetPalette(
             var tertiary = pick(3)
             val accentName = prefs.getString("widgetAccent", "sage")
             var accent = when {
+                isAndalus -> pick(4)
                 followsSystem -> Tone(accentHex(accentName, false), accentHex(accentName, true))
                 else -> Tone(accentHex(accentName, isDarkNow))
             }
 
             if (config.systemColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                fun sys(day: Int, night: Int): Tone {
-                    val d = context.getColor(day)
-                    val n = context.getColor(night)
-                    return when {
-                        followsSystem -> Tone(d, n)
-                        isDarkNow -> Tone(n)
-                        else -> Tone(d)
-                    }
-                }
+                fun sys(day: Int, night: Int): Tone = both(context.getColor(day), context.getColor(night))
                 background = sys(android.R.color.system_neutral1_50, android.R.color.system_neutral1_900)
                 primary = sys(android.R.color.system_neutral1_900, android.R.color.system_neutral1_50)
                 secondary = sys(android.R.color.system_neutral2_700, android.R.color.system_neutral2_200)
                 tertiary = sys(android.R.color.system_neutral2_500, android.R.color.system_neutral2_400)
                 accent = sys(android.R.color.system_accent1_600, android.R.color.system_accent1_200)
+                if (isAndalus) andalus = AndalusTones(
+                    coral = accent,
+                    coralStone = sys(android.R.color.system_accent1_200, android.R.color.system_accent1_600),
+                    solid = accent, onSolid = background,
+                    stone = sys(android.R.color.system_neutral2_100, android.R.color.system_neutral2_700),
+                    ring = sys(android.R.color.system_neutral1_10, android.R.color.system_neutral2_800),
+                    door = sys(android.R.color.system_neutral1_0, android.R.color.system_neutral1_800),
+                    capital = sys(android.R.color.system_neutral2_200, android.R.color.system_neutral2_600),
+                    sky = sys(android.R.color.system_accent1_100, android.R.color.system_accent1_800),
+                    arcade = sys(android.R.color.system_neutral2_100, android.R.color.system_neutral2_800),
+                )
             }
-            return WidgetPalette(followsSystem, isDarkNow, background, primary, secondary, tertiary, accent, backgroundStyle)
+            return WidgetPalette(followsSystem, isDarkNow, background, primary, secondary, tertiary, accent, backgroundStyle,
+                andalus)
         }
     }
 }

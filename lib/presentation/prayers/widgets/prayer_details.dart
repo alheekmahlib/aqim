@@ -25,6 +25,17 @@ class PrayerDetails extends StatelessWidget {
     return GetBuilder<AdhanController>(
       id: 'init_athan',
       builder: (adhanCtrl) {
+        if (context.isAndalus) {
+          return _AndalusPrayerDetails(
+            adhanCtrl: adhanCtrl,
+            index: index,
+            summary: prayerSummary,
+            notificationPrayer:
+                payload != null || !IqamaOffsets.hasIqama(index)
+                ? null
+                : prayerName,
+          );
+        }
         return SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
           child: Column(

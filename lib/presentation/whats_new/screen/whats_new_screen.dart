@@ -70,7 +70,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
                           TextButton(
                             onPressed: _finish,
                             style: TextButton.styleFrom(
-                              foregroundColor: colors.surface,
+                              foregroundColor: context.splashAccent,
                               minimumSize: const Size(64, 44),
                             ),
                             child: Text(

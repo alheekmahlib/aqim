@@ -514,9 +514,9 @@
     "type": "text",
     "placeholders": {}
   },
-  "whatsNew_1_6_1": "۞ Latar kaca dan transparan untuk widget, dari \"Sesuaikan widget\".\n۞ Kapsul salat di Android 16 ke atas: waktu sejak azan dan waktu iqamah, lalu hitung mundur ke salat berikutnya. Di ponsel yang mendukung, kapsul ini muncul di samping kamera. Aktifkan \"Kapsul bilah status\" di pengaturan salat.\n۞ Desain baru Live Activity dan Dynamic Island di iPhone, menampilkan waktu iqamah dan waktu sejak azan.\n۞ Perbaikan angka yang terpotong di notifikasi salat permanen di Android.",
   "whatsNew_1_6_2": "۞ Pilih ukuran font widget: buka \"Sesuaikan widget\", lalu \"Ukuran font\". Teks membesar di setiap widget sejauh muat.\n۞ Kapsul salat di Android 16 ke atas kini menampilkan nama salat beserta waktunya. Perluas untuk melihat azan, iqamah, dan salat berikutnya.\n۞ Judul dan hitung mundur berbahasa Arab di widget Android kini lebih besar dan jelas.",
   "whatsNew_1_6_3": "۞ Memperbaiki notifikasi salat, iqamah, dan pengingat yang tidak muncul di Android.\n۞ Agar azan lengkap terdengar tepat waktu di Android, izinkan “Alarm & pengingat” saat aplikasi memintanya.\n۞ Di Android, notifikasi dan azan tetap berjalan setelah ponsel dimulai ulang, tanpa membuka aplikasi.",
+  "whatsNew_1_7_0": "۞ Tema baru “Andalusia” yang terinspirasi dari Masjid Kordoba. Tema ini mencakup semua halaman dan warnanya berubah mengikuti waktu salat. Pilih dari daftar tema di Pengaturan.\n۞ Dua hitung mundur salat dalam tema Andalusia, “Deretan lengkung” dan “Menara”: batu-batunya menyala saat salat berikutnya mendekat, dengan hitungan sampai detik. Ganti di “Sesuaikan layar salat”.\n۞ Desain Andalusia untuk widget salat, tanggal Hijriah, dan catatan salat: buka “Sesuaikan widget”, lalu “Desain widget”.",
   "whatsNewVersion": "Versi @version",
   "@whatsNewVersion": {
     "type": "text",
@@ -1644,5 +1644,16 @@
   "kufiFont": "Kufi",
   "thmanyahFont": "Thmanyah",
   "exactAlarmTitle": "Terima azan tepat waktu",
-  "exactAlarmBody": "Memutar azan lengkap memerlukan izin “Alarm & pengingat”. Aktifkan untuk Aqim di setelan sistem."
+  "exactAlarmBody": "Memutar azan lengkap memerlukan izin “Alarm & pengingat”. Aktifkan untuk Aqim di setelan sistem.",
+  "andalusMode": "Andalusia",
+  "andalusLighting": "Pencahayaan Andalusia",
+  "andalusFollowTime": "Ikuti waktu",
+  "andalusPinned": "Tetap di pemandangan",
+  "andalusProhibitedNow": "Waktu terlarang sekarang",
+  "andalusNotProhibited": "Tidak terlarang sekarang",
+  "andalusCounterTitle": "Gaya hitung mundur",
+  "andalusCounter_arcade": "Deretan lengkung",
+  "andalusCounter_minaret": "Menara",
+  "widgetDesignTitle": "Desain widget",
+  "widgetDesign_classic": "Klasik"
 }

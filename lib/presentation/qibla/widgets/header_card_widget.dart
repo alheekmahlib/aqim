@@ -6,6 +6,7 @@ class HeaderCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) return _andalus(context);
     return Padding(
       padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 16.0),
       child: GetBuilder<QiblaController>(
@@ -152,4 +153,48 @@ class HeaderCardWidget extends StatelessWidget {
       ),
     );
   }
+
+  /// بدّالة البوصلة والخارطة، وتحتها زاوية القبلة من الشمال.
+  Widget _andalus(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+    child: GetBuilder<QiblaController>(
+      init: QiblaController.instance,
+      builder: (ctrl) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AndalusSegments<int>(
+            values: const [0, 1],
+            selected: ctrl.currentIndex.value,
+            label: (i) => (i == 0 ? 'compass' : 'map').tr,
+            icon: (i) => i == 0 ? Icons.explore_outlined : Icons.map_outlined,
+            onChanged: ctrl.changeTab,
+          ),
+          const Gap(10),
+          AndalusCard(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'qiblaDirection'.tr,
+                    style: andalusText(context, 16, bold: true),
+                  ),
+                ),
+                Text(
+                  _localDegrees(ctrl.qiblaDirection.value, 1),
+                  style: andalusText(
+                    context,
+                    24,
+                    bold: true,
+                    color: AndalusPalette.of(context).accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

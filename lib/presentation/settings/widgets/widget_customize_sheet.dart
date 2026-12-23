@@ -20,6 +20,7 @@ import '/presentation/ramadan/events.dart';
 import '../../controllers/theme_controller.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// صفحة «تخصيص الودجات»: محتوى كل مقاس (لنمط «مخصّص»)، والمظهر ولون التمييز لكل الودجات.
 class WidgetCustomizeSheet extends StatefulWidget {
@@ -35,6 +36,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
     for (final size in WidgetSize.values)
       size: WidgetContentService.layout(size),
   };
+  WidgetDesign _design = WidgetAppearanceService.design;
   WidgetThemeMode _mode = WidgetAppearanceService.themeMode;
   WidgetAccent _accent = WidgetAppearanceService.accent;
   WidgetBackground _background = WidgetAppearanceService.background;
@@ -45,6 +47,8 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
   WidgetLayout get _layout => _layouts[_size]!;
 
   bool get _appIsDark => ThemeController.instance.isDarkMode;
+
+  bool get _appIsAndalus => ThemeController.instance.isAndalus;
 
   @override
   void initState() {
@@ -91,24 +95,45 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
     WidgetContentService.reset(_size);
   }
 
+  void _selectDesign(WidgetDesign value) {
+    setState(() => _design = value);
+    WidgetAppearanceService.setDesign(
+      value,
+      appIsDark: _appIsDark,
+      appIsAndalus: _appIsAndalus,
+    );
+  }
+
   void _selectMode(WidgetThemeMode mode) {
     setState(() => _mode = mode);
-    WidgetAppearanceService.setThemeMode(mode, appIsDark: _appIsDark);
+    WidgetAppearanceService.setThemeMode(mode,
+      appIsDark: _appIsDark,
+      appIsAndalus: _appIsAndalus,
+    );
   }
 
   void _selectAccent(WidgetAccent accent) {
     setState(() => _accent = accent);
-    WidgetAppearanceService.setAccent(accent, appIsDark: _appIsDark);
+    WidgetAppearanceService.setAccent(accent,
+      appIsDark: _appIsDark,
+      appIsAndalus: _appIsAndalus,
+    );
   }
 
   void _selectBackground(WidgetBackground value) {
     setState(() => _background = value);
-    WidgetAppearanceService.setBackground(value, appIsDark: _appIsDark);
+    WidgetAppearanceService.setBackground(value,
+      appIsDark: _appIsDark,
+      appIsAndalus: _appIsAndalus,
+    );
   }
 
   void _selectFontSize(WidgetFontSize value) {
     setState(() => _fontSize = value);
-    WidgetAppearanceService.setFontSize(value, appIsDark: _appIsDark);
+    WidgetAppearanceService.setFontSize(value,
+      appIsDark: _appIsDark,
+      appIsAndalus: _appIsAndalus,
+    );
   }
 
   /// يوم واحد في كل لمسة، وحتى يومين في كل اتجاه: يكفي اختلاف بداية الشهر بين البلدان.
@@ -145,6 +170,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
       'light' => false,
       _ => MediaQuery.platformBrightnessOf(context) == Brightness.dark,
     };
+    final andalus = _design.isAndalus(appIsAndalus: _appIsAndalus);
     final available = WidgetItem.values
         .where(
           (item) =>
@@ -176,6 +202,7 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
               size: _size,
               layout: _layout,
               isDark: previewIsDark,
+              andalus: andalus,
               accent: _accent,
               background: _background,
               fontScale: _fontSize.scale,
@@ -183,6 +210,19 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
           ),
           const Gap(12),
           _Hint(_platformHint('widgetCustomHint')),
+          const Gap(20),
+          _SectionTitle('widgetDesignTitle'.tr),
+          const Gap(8),
+          _ChoiceRow(
+            children: [
+              for (final design in WidgetDesign.values)
+                _ChoiceChip(
+                  label: design.labelKey.tr,
+                  selected: design == _design,
+                  onTap: () => _selectDesign(design),
+                ),
+            ],
+          ),
           const Gap(20),
           _SectionTitle('widgetFontTitle'.tr),
           const Gap(8),
@@ -293,21 +333,24 @@ class _WidgetCustomizeSheetState extends State<WidgetCustomizeSheet> {
                 ),
             ],
           ),
-          const Gap(24),
-          _SectionTitle('widgetAccentTitle'.tr),
-          const Gap(8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              for (final accent in WidgetAccent.values)
-                _AccentSwatch(
-                  accent: accent,
-                  isDark: previewIsDark,
-                  selected: accent == _accent,
-                  onTap: () => _selectAccent(accent),
-                ),
-            ],
-          ),
+          // للتصميم الأندلسي لونه المرجاني الثابت.
+          if (!andalus) ...[
+            const Gap(24),
+            _SectionTitle('widgetAccentTitle'.tr),
+            const Gap(8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                for (final accent in WidgetAccent.values)
+                  _AccentSwatch(
+                    accent: accent,
+                    isDark: previewIsDark,
+                    selected: accent == _accent,
+                    onTap: () => _selectAccent(accent),
+                  ),
+              ],
+            ),
+          ],
           if (_isAndroid) ...[
             const Gap(24),
             _SectionTitle('widgetBackgroundTitle'.tr),
@@ -482,8 +525,10 @@ class _ChoiceChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             color: selected
-                ? scheme.inversePrimary
-                : scheme.surface.withValues(alpha: .3),
+                ? (context.isAndalus
+                    ? AndalusPalette.coral
+                    : scheme.inversePrimary)
+                : context.panelColor(.3),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: scheme.inversePrimary.withValues(alpha: .25),
@@ -495,7 +540,11 @@ class _ChoiceChip extends StatelessWidget {
               fontSize: 14,
               fontFamily: AppFonts.current,
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              color: selected ? scheme.primaryContainer : scheme.inversePrimary,
+              color: selected
+                  ? (context.isAndalus
+                      ? AndalusPalette.onCoral
+                      : scheme.primaryContainer)
+                  : scheme.inversePrimary,
             ),
           ),
         ),
@@ -530,9 +579,7 @@ class _ItemTile extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : .4,
         child: Material(
-          color: context.theme.colorScheme.surface.withValues(
-            alpha: selected ? .35 : .15,
-          ),
+          color: context.panelColor(selected ? .35 : .15),
           borderRadius: BorderRadius.circular(14),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
@@ -672,6 +719,7 @@ class _WidgetPreview extends StatelessWidget {
     required this.layout,
     required this.isDark,
     required this.accent,
+    this.andalus = false,
     this.background = WidgetBackground.solid,
     this.fontScale = 1,
   });
@@ -680,6 +728,9 @@ class _WidgetPreview extends StatelessWidget {
   final WidgetLayout layout;
   final bool isDark;
   final WidgetAccent accent;
+
+  /// بشكل AndalusWidgetViews.swift وWidgetAndalus.kt.
+  final bool andalus;
 
   /// أرضية أندرويد: شفافيتها ولمعة الزجاج كما في WidgetSettings.kt وwidget_glass.xml.
   final WidgetBackground background;
@@ -704,7 +755,9 @@ class _WidgetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _Palette(isDark: isDark, accent: accent);
+    final palette = andalus
+        ? _Palette.andalus(isDark: isDark)
+        : _Palette(isDark: isDark, accent: accent);
     final data = _PreviewData.load();
     final dimensions = _dimensions;
     return Semantics(
@@ -732,6 +785,12 @@ class _WidgetPreview extends StatelessWidget {
                       palette.background.withValues(alpha: background.alpha),
                     ],
                   )
+                : palette.sky != null && background == WidgetBackground.solid
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [palette.sky!, palette.background],
+                  )
                 : null,
             borderRadius: BorderRadius.circular(28),
             // تفصل المعاينة الداكنة عن خلفية الصفحة حين يكون التطبيق داكناً،
@@ -755,7 +814,12 @@ class _WidgetPreview extends StatelessWidget {
             style: TextStyle(color: palette.primary, height: 1.25),
             child: data == null
                 ? const SizedBox.shrink()
-                : _FirstFit(
+                : AndalusScope(
+                    // حجارة الشريط تأخذ ألوانها من هنا.
+                    palette: AndalusPalette.byPeriod[isDark
+                        ? AndalusPeriod.isha
+                        : AndalusPeriod.asr]!,
+                    child: _FirstFit(
                     children: [
                       for (final scale in _fontScales)
                         MediaQuery(
@@ -772,6 +836,7 @@ class _WidgetPreview extends StatelessWidget {
                         ),
                     ],
                   ),
+                  ),
           ),
         ),
       ),
@@ -779,7 +844,8 @@ class _WidgetPreview extends StatelessWidget {
   }
 }
 
-/// يعرض أول ابن يتسع له الارتفاع، وإلا فالأخير؛ نظير ViewThatFits في ودجات iOS.
+/// يعرض أول ابن يتسع له الارتفاع، وإلا فالأخير مصغّراً حتى يتسع؛ نظير ViewThatFits
+/// في ودجات iOS.
 class _FirstFit extends MultiChildRenderObjectWidget {
   const _FirstFit({required super.children});
 
@@ -795,6 +861,9 @@ class _RenderFirstFit extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _FirstFitParentData> {
   RenderBox? _shown;
 
+  /// أقل من ١ حين لا يتسع حتى الأخير.
+  double _scale = 1;
+
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! _FirstFitParentData) {
@@ -806,16 +875,45 @@ class _RenderFirstFit extends RenderBox
   void performLayout() {
     size = constraints.biggest;
     _shown = null;
+    _scale = 1;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      final fits = child.getMaxIntrinsicHeight(size.width) <= size.height;
-      if (_shown == null && (fits || child == lastChild)) _shown = child;
+      final height = child.getMaxIntrinsicHeight(size.width);
+      final fits = height <= size.height;
+      if (_shown == null && !fits && child == lastChild) {
+        _shown = child;
+        _scale = size.height / height;
+        child.layout(BoxConstraints.tight(Size(size.width, height)));
+        continue;
+      }
+      if (_shown == null && fits) _shown = child;
       child.layout(BoxConstraints.tight(size));
     }
   }
 
   @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    if (child == _shown && _scale < 1) transform.multiply(_shrink);
+  }
+
+  /// التصغير حول منتصف العرض.
+  Matrix4 get _shrink => Matrix4.identity()
+    ..translateByDouble(size.width * (1 - _scale) / 2, 0, 0, 1)
+    ..scaleByDouble(_scale, _scale, 1, 1);
+
+  @override
   void paint(PaintingContext context, Offset offset) {
-    if (_shown case final shown?) context.paintChild(shown, offset);
+    final shown = _shown;
+    if (shown == null) return;
+    if (_scale == 1) {
+      context.paintChild(shown, offset);
+      return;
+    }
+    context.pushTransform(
+      needsCompositing,
+      offset,
+      _shrink,
+      (context, offset) => context.paintChild(shown, offset),
+    );
   }
 
   @override
@@ -830,7 +928,19 @@ class _Palette {
       primary = isDark ? const Color(0xFFF2F5F1) : const Color(0xFF0B1F24),
       secondary = isDark ? const Color(0xFFA9BDB5) : const Color(0xFF4A5F62),
       tertiary = isDark ? const Color(0xFF7F9690) : const Color(0xFF5F716D),
-      accent = isDark ? accent.dark : accent.light;
+      accent = isDark ? accent.dark : accent.light,
+      sky = null,
+      stone = null;
+
+  /// ألوان `AndalusPaint` في WidgetTheme.swift.
+  _Palette.andalus({required this.isDark})
+    : background = isDark ? const Color(0xFF101A20) : const Color(0xFFF9F4F2),
+      primary = isDark ? const Color(0xFFFFFFFF) : const Color(0xFF17130F),
+      secondary = isDark ? const Color(0xFFAEBFC6) : const Color(0xFF62544D),
+      tertiary = isDark ? const Color(0xFF8FA2AA) : const Color(0xFF75665E),
+      accent = isDark ? const Color(0xFFFF9A7D) : const Color(0xFFB83013),
+      sky = isDark ? const Color(0xFF0E3640) : const Color(0xFFFFE3D6),
+      stone = isDark ? const Color(0xFF33454F) : const Color(0xFFF3DDD2);
 
   final bool isDark;
   final Color background;
@@ -838,6 +948,11 @@ class _Palette {
   final Color secondary;
   final Color tertiary;
   final Color accent;
+
+  /// أعلى الأرضية وعقود الصلوات؛ في التصميم الأندلسي وحده.
+  final Color? sky, stone;
+
+  bool get isAndalus => stone != null;
 
   Color get track => primary.withValues(alpha: isDark ? .14 : .1);
   Color get highlight => accent.withValues(alpha: isDark ? .16 : .12);
@@ -1333,7 +1448,13 @@ class _PreviewBody extends StatelessWidget {
     );
   }
 
-  Widget _bar() => ClipRRect(
+  Widget _bar() => palette.isAndalus
+      ? AndalusStoneBar(
+          segments: [(0, data.progress)],
+          height: 9,
+          stone: 8,
+        )
+      : ClipRRect(
     borderRadius: BorderRadius.circular(2),
     child: LinearProgressIndicator(
       value: data.progress,
@@ -1347,13 +1468,8 @@ class _PreviewBody extends StatelessWidget {
     children: [
       for (final (index, prayer) in data.prayers.indexed)
         Expanded(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              color: index == data.nextIndex ? palette.highlight : null,
-              borderRadius: BorderRadius.circular(10),
-            ),
+          child: _cell(
+            isNext: index == data.nextIndex,
             child: Column(
               children: [
                 Text(
@@ -1372,6 +1488,31 @@ class _PreviewBody extends StatelessWidget {
     ],
   );
 
+  Widget _cell({required bool isNext, required Widget child}) {
+    const margin = EdgeInsets.symmetric(horizontal: 2);
+    if (!palette.isAndalus) {
+      return Container(
+        margin: margin,
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: isNext ? palette.highlight : null,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: child,
+      );
+    }
+    return Padding(
+      padding: margin,
+      child: HorseshoeArch(
+        fill: isNext ? AndalusPalette.coral : palette.stone,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
+      ),
+    );
+  }
+
   Widget _prayerRows() => Column(
     children: [
       for (final (index, prayer) in data.prayers.indexed)
@@ -1379,7 +1520,11 @@ class _PreviewBody extends StatelessWidget {
           height: 24 * (1 + math.max(fontScale - 1, 0) * .5),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: index == data.nextIndex ? palette.highlight : null,
+            color: index != data.nextIndex
+                ? null
+                : palette.isAndalus
+                ? AndalusPalette.coral
+                : palette.highlight,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -1400,7 +1545,9 @@ class _PreviewBody extends StatelessWidget {
   );
 
   Color _prayerColor(int index) {
-    if (index == data.nextIndex) return palette.primary;
+    if (index == data.nextIndex) {
+      return palette.isAndalus ? AndalusPalette.onCoral : palette.primary;
+    }
     final passed = data.prayers[index].time.isBefore(data.now);
     return passed ? palette.tertiary : palette.primary;
   }

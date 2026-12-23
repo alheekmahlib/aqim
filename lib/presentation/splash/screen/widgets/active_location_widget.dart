@@ -15,6 +15,7 @@ import '../../splash.dart';
 import 'huawei_map_widget.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class ActiveLocationWidget extends StatelessWidget {
   ActiveLocationWidget({super.key});
@@ -41,7 +42,7 @@ class ActiveLocationWidget extends StatelessWidget {
               customLottieWithColor(
                 LottieConstants.assetsLottieLocation,
                 height: 150.0.h,
-                color: context.theme.colorScheme.surface,
+                color: context.splashAccent,
               ),
               const Spacer(),
               Container(
@@ -53,9 +54,7 @@ class ActiveLocationWidget extends StatelessWidget {
                   vertical: 16.0,
                 ),
                 decoration: BoxDecoration(
-                  color: context.theme.colorScheme.surface.withValues(
-                    alpha: .2,
-                  ),
+                  color: context.splashAccent.withValues(alpha: .2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -86,7 +85,7 @@ class ActiveLocationWidget extends StatelessWidget {
                       child: customLottieWithColor(
                         LottieConstants.assetsLottieLocation,
                         width: 250.0,
-                        color: context.theme.colorScheme.surface,
+                        color: context.splashAccent,
                       ),
                     ),
                     // const Spacer(),
@@ -107,9 +106,7 @@ class ActiveLocationWidget extends StatelessWidget {
                     vertical: 16.0,
                   ),
                   decoration: BoxDecoration(
-                    color: context.theme.colorScheme.surface.withValues(
-                      alpha: .2,
-                    ),
+                    color: context.splashAccent.withValues(alpha: .2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -165,7 +162,7 @@ class ActiveLocationWidget extends StatelessWidget {
                     isLoading: generalCtrl.state.isLocationLoading.value,
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
-                    borderColor: context.theme.colorScheme.surface,
+                    borderColor: context.splashAccent,
                     title: isHuaweiDevice ? 'searchForCity'.tr : 'locate'.tr,
                   ),
                 )
@@ -180,7 +177,7 @@ class ActiveLocationWidget extends StatelessWidget {
             withShape: false,
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
-            borderColor: context.theme.colorScheme.surface,
+            borderColor: context.splashAccent,
             title: 'searchForCity'.tr,
           ),
           const Gap(8),
@@ -193,7 +190,7 @@ class ActiveLocationWidget extends StatelessWidget {
             withShape: false,
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
-            borderColor: context.theme.colorScheme.surface,
+            borderColor: context.splashAccent,
             title: 'selectFromMap'.tr,
           ),
           const Gap(8),

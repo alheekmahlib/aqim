@@ -36,6 +36,9 @@ class CityPrayerTimesScreen extends StatelessWidget {
         }
 
         final data = snapshot.data!;
+        if (context.isAndalus) {
+          return _AndalusCityDetails(city: city, data: data);
+        }
 
         return Column(
           mainAxisSize: MainAxisSize.min,

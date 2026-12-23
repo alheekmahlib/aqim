@@ -4,6 +4,7 @@ const String LANG = 'lang';
 const String LANG_NAME = 'langName';
 const String LANGUAGE_FONT = 'languageFont';
 const String SET_THEME = 'SET_THEME';
+const String ANDALUS_LIGHTING = 'ANDALUS_LIGHTING';
 const String APP_FONT_FAMILY = 'APP_FONT_FAMILY';
 const String USE_ENGLISH_NUMBERS = 'USE_ENGLISH_NUMBERS';
 

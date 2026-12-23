@@ -11,6 +11,7 @@ import '../../../../core/widgets/container_button_widget.dart';
 import '../../splash.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class ActiveNotificationWidget extends StatelessWidget {
   ActiveNotificationWidget({super.key});
@@ -39,8 +40,7 @@ class ActiveNotificationWidget extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 24.0, vertical: 16.0),
                   decoration: BoxDecoration(
-                      color: context.theme.colorScheme.surface
-                          .withValues(alpha: .2),
+                      color: context.splashAccent.withValues(alpha: .2),
                       borderRadius: BorderRadius.circular(16)),
                   child: Text(
                     'notificationNote'.tr,
@@ -68,7 +68,7 @@ class ActiveNotificationWidget extends StatelessWidget {
                       isLoading: splashCtrl.state.isNotificationLoading.value,
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
-                      borderColor: context.theme.colorScheme.surface,
+                      borderColor: context.splashAccent,
                       title: 'activation'.tr,
                     )),
               ],
@@ -97,7 +97,7 @@ class ActiveNotificationWidget extends StatelessWidget {
                                 splashCtrl.state.isNotificationLoading.value,
                             backgroundColor: Colors.transparent,
                             shadowColor: Colors.transparent,
-                            borderColor: context.theme.colorScheme.surface,
+                            borderColor: context.splashAccent,
                             title: 'activation'.tr,
                           )),
                     ],
@@ -111,8 +111,7 @@ class ActiveNotificationWidget extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 24.0, vertical: 16.0),
                     decoration: BoxDecoration(
-                        color: context.theme.colorScheme.surface
-                            .withValues(alpha: .2),
+                        color: context.splashAccent.withValues(alpha: .2),
                         borderRadius: BorderRadius.circular(8)),
                     child: Text(
                       'notificationNote'.tr,

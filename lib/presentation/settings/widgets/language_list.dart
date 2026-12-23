@@ -9,6 +9,7 @@ import '../../controllers/settings_controller.dart';
 import 'button_with_new_style.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 class LanguageList extends StatelessWidget {
   const LanguageList({super.key});
@@ -26,7 +27,7 @@ class LanguageList extends StatelessWidget {
               style: TextStyle(
                 color: context.theme.colorScheme.inversePrimary,
                 fontFamily: AppFonts.current,
-                fontStyle: FontStyle.italic,
+                fontStyle: context.panelSlant,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
               ),
@@ -34,24 +35,26 @@ class LanguageList extends StatelessWidget {
             const Gap(4),
             Container(
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: context.theme.highlightColor,
-                  width: 1.5,
-                ),
-                borderRadius: BorderRadius.circular(16),
+                border: context.isAndalus
+                    ? null
+                    : Border.all(
+                        color: context.theme.highlightColor,
+                        width: 1.5,
+                      ),
+                borderRadius: BorderRadius.circular(context.panelRadius(16)),
               ),
               child: ExpansionTile(
-                textColor: context.theme.colorScheme.primary,
+                textColor: context.panelAccent,
                 backgroundColor: context.theme.colorScheme.primaryContainer,
                 collapsedBackgroundColor:
                     context.theme.colorScheme.primaryContainer,
                 collapsedIconColor: context.theme.colorScheme.inversePrimary,
                 iconColor: context.theme.colorScheme.inversePrimary,
                 collapsedShape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.panelRadius(16)),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(context.panelRadius(16)),
                 ),
                 title: SizedBox(
                   width: 100.0,
@@ -61,7 +64,7 @@ class LanguageList extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         color: context.theme.colorScheme.inversePrimary
-                            .withValues(alpha: .6),
+                            .withValues(alpha: context.isAndalus ? 1 : .6),
                         fontWeight: FontWeight.bold,
                         fontFamily: AppFonts.current,
                         height: 1.7,
@@ -87,14 +90,19 @@ class LanguageList extends StatelessWidget {
                           value: 'lang'.tr == lang.languageName,
                           svgPath: null,
                           imagePath: null,
-                          child: Center(
+                          child: Align(
+                            alignment: context.isAndalus
+                                ? AlignmentDirectional.centerStart
+                                : Alignment.center,
                             child: Text(
                               lang.languageName,
                               style: TextStyle(
                                 color: 'lang'.tr == lang.languageName
                                     ? context.theme.colorScheme.inversePrimary
                                     : context.theme.colorScheme.inversePrimary
-                                          .withValues(alpha: .5),
+                                          .withValues(
+                                            alpha: context.isAndalus ? .8 : .5,
+                                          ),
                                 fontSize: 16,
                                 fontWeight: 'lang'.tr == lang.languageName
                                     ? FontWeight.bold

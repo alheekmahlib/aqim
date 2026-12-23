@@ -153,7 +153,7 @@ open class PrayerWidget : HomeWidgetProvider() {
             val schedule = PrayerSchedule.load(prefs, strings = HijriStrings(prefs, text), ramadanMode = config.ramadanMode)
             val views = if (schedule != null) {
                 WidgetFont.fit(context, prefs, size) { font ->
-                    WidgetRenderer(context, schedule, palette, text, WidgetContent(prefs), config, size.contentWidthDp, font)
+                    WidgetRenderer(context, schedule, palette, text, WidgetContent(prefs), config, size, font)
                         .render(size.size)
                 }
             } else {
@@ -166,6 +166,7 @@ open class PrayerWidget : HomeWidgetProvider() {
             val root = RemoteViews(context.packageName, R.layout.widget_root)
             root.setInt(R.id.widget_bg, "setColorFilter", palette.now(palette.background))
             palette.applyBackground(root)
+            palette.applyBackdrop(root, art = null, arcade = null)
             root.setInt(R.id.widget_root, "setLayoutDirection",
                 if (text.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
             val message = RemoteViews(context.packageName, R.layout.wp_caption_center)

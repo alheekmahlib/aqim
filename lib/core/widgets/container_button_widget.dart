@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:aqim/core/utils/constants/extensions/alignment_rotated_extension.dart';
 import 'package:aqim/core/utils/constants/svg_constants.dart';
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 import 'package:aqim/core/widgets/glass/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
@@ -81,9 +84,42 @@ class ContainerButtonWidget extends StatelessWidget {
         vertical: verticalMargin ?? 0.0,
         horizontal: horizontalMargin ?? 0.0,
       ),
-      child: context.glassTokens == null
+      child: context.isAndalus
+          ? _andalusBuild(context)
+          : context.glassTokens == null
           ? _classicBuild(context)
           : _glassBuild(context),
+    );
+  }
+
+  /// الزر المصمت بلون الثيم يصير مرجانيًا، والشفاف يصير بطاقة.
+  Widget _andalusBuild(BuildContext context) {
+    final fill = backgroundColor;
+    final primary = title != null && (fill == null || fill.a == 1);
+    final radius = BorderRadius.circular(
+      math.max(borderRadius ?? 18, primary ? 24 : 18),
+    );
+    final transparent = fill != null && fill.a == 0;
+    return Material(
+      color: primary
+          ? AndalusPalette.coral
+          : transparent
+          ? Colors.transparent
+          : AndalusPalette.of(context).card,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: SizedBox(
+          height: math.max(height ?? 56, title != null ? 48 : 0),
+          width: width ?? double.infinity,
+          child: contentStack(
+            context,
+            withShapes: false,
+            ink: primary ? AndalusPalette.onCoral : null,
+          ),
+        ),
+      ),
     );
   }
 
@@ -141,7 +177,11 @@ class ContainerButtonWidget extends StatelessWidget {
     );
   }
 
-  Widget contentStack(BuildContext context, {required bool withShapes}) {
+  Widget contentStack(
+    BuildContext context, {
+    required bool withShapes,
+    Color? ink,
+  }) {
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -200,12 +240,12 @@ class ContainerButtonWidget extends StatelessWidget {
                             ? Icon(
                                 icon!,
                                 size: svgHeight ?? 24,
-                                color: svgColor ?? Colors.white,
+                                color: ink ?? svgColor ?? Colors.white,
                               )
                             : customSvgWithColor(
                                 svgPath ?? SvgPath.svgAlert,
                                 height: svgHeight ?? 24,
-                                color: svgColor ?? Colors.white,
+                                color: ink ?? svgColor ?? Colors.white,
                               ),
                       ),
                       const Gap(12),
@@ -224,7 +264,7 @@ class ContainerButtonWidget extends StatelessWidget {
                               title!,
                               style: TextStyle(
                                 fontSize: (fontSize ?? 16),
-                                color: titleColor ?? Colors.white,
+                                color: ink ?? titleColor ?? Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontFamily: AppFonts.current,
                                 height: 1.4,

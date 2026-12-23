@@ -24,9 +24,7 @@ class WhatsNewNoteRow extends StatelessWidget {
             padding: const EdgeInsets.only(top: markerTop),
             child: CustomPaint(
               size: const Size.square(_markerSize),
-              painter: _EightPointStarPainter(
-                color: context.theme.colorScheme.surface,
-              ),
+              painter: _EightPointStarPainter(color: context.splashAccent),
             ),
           ),
           const Gap(14),

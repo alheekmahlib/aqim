@@ -5,14 +5,39 @@ import 'package:get/route_manager.dart';
 
 import '/core/utils/constants/extensions/svg_extensions.dart';
 import '../utils/constants/svg_constants.dart';
+import 'andalus/andalus_ui.dart';
 
 class AppBarWidget extends StatelessWidget {
   final bool? withBackButton;
   final Widget? trailing;
-  const AppBarWidget({super.key, this.withBackButton = false, this.trailing});
+
+  /// عنوان الصفحة؛ يظهر في ثيم «أندلسي» بدل الشعار.
+  final String? title;
+  const AppBarWidget({
+    super.key,
+    this.withBackButton = false,
+    this.trailing,
+    this.title,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) {
+      // محتوى التبويبات عمود لا يتجاوز ٧٢٠، فيحاذيه عنوانها على الشاشات العريضة.
+      return Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: withBackButton! ? double.infinity : 720,
+          ),
+          child: AndalusPageHeader(
+            title: (title ?? 'appName').tr,
+            onBack: withBackButton! ? () => Get.back() : null,
+            trailing: trailing,
+          ),
+        ),
+      );
+    }
     return Container(
       height: 50,
       width: double.infinity,

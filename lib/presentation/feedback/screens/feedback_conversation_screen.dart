@@ -10,6 +10,7 @@ import '../data/models/feedback_reply_model.dart';
 import '../widgets/feedback_media_gallery.dart';
 
 import 'package:aqim/core/utils/helpers/app_fonts.dart';
+import 'package:aqim/core/widgets/andalus/andalus_ui.dart';
 
 /// شاشة المحادثة الواحدة: الرسالة الأصلية + الردود (مشرف/مستخدم) + شريط الرد.
 ///
@@ -71,7 +72,7 @@ class _FeedbackConversationScreenState
       body: SafeArea(
         child: Column(
           children: [
-            const AppBarWidget(withBackButton: true),
+            const AppBarWidget(withBackButton: true, title: 'email'),
             Expanded(
               child: Obx(() {
                 if (_c.isLoadingThread.value && _c.openThread.value == null) {
@@ -172,10 +173,8 @@ class _FeedbackConversationScreenState
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.08),
-        border: Border(
-          top: BorderSide(color: colorScheme.surface.withValues(alpha: 0.1)),
-        ),
+        color: context.panelColor(0.08),
+        border: Border(top: BorderSide(color: context.panelLine(0.1))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -267,7 +266,9 @@ class _FeedbackConversationScreenState
                       borderSide: BorderSide.none,
                     ),
                     filled: true,
-                    fillColor: colorScheme.surface.withValues(alpha: 0.06),
+                    fillColor: context.isAndalus
+                        ? AndalusPalette.of(context).floor
+                        : colorScheme.surface.withValues(alpha: 0.06),
                   ),
                 ),
               ),
@@ -280,7 +281,7 @@ class _FeedbackConversationScreenState
                       onPressed: _c.isReplying.value ? null : _pickImages,
                       icon: Icon(
                         Icons.add_photo_alternate_outlined,
-                        color: colorScheme.primary,
+                        color: context.panelAccent,
                         size: 22,
                       ),
                       visualDensity: VisualDensity.compact,
@@ -289,7 +290,7 @@ class _FeedbackConversationScreenState
                       onPressed: _c.isReplying.value ? null : _pickVideo,
                       icon: Icon(
                         Icons.videocam_outlined,
-                        color: colorScheme.primary,
+                        color: context.panelAccent,
                         size: 22,
                       ),
                       visualDensity: VisualDensity.compact,
@@ -308,11 +309,11 @@ class _FeedbackConversationScreenState
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              colorScheme.primary,
+                              context.panelAccent,
                             ),
                           ),
                         )
-                      : Icon(Icons.send, color: colorScheme.primary, size: 24),
+                      : Icon(Icons.send, color: context.panelAccent, size: 24),
                 ),
               ),
             ],
@@ -358,7 +359,9 @@ class _ChatBubble extends StatelessWidget {
         ? AlignmentDirectional.centerStart
         : AlignmentDirectional.centerEnd;
     final bg = item.isAdmin
-        ? colorScheme.surface.withValues(alpha: 0.2)
+        ? context.panelColor(0.2)
+        : context.isAndalus
+        ? AndalusPalette.of(context).stone
         : colorScheme.primary.withValues(alpha: 0.1);
     final roleLabel = item.isAdmin
         ? 'feedbackAdminRole'.tr
@@ -373,7 +376,7 @@ class _ChatBubble extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: 280.w),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(context.panelRadius(12.r)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

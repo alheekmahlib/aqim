@@ -148,10 +148,19 @@ class PreparePrayerDashboard {
   static PrayerCountdown? countdown(
     List<PrayerTimeEntry> entries,
     DateTime now,
-  ) {
-    final prayers = _prayers(entries);
+  ) => _between(_prayers(entries), now);
+
+  /// الفترة الجارية بين وقتين متتاليين من الأوقات الستة، والشروق منها.
+  static PrayerCountdown? period(List<PrayerTimeEntry> entries, DateTime now) =>
+      _between(
+        entries.where((p) => p.index <= 5).toList()
+          ..sort((a, b) => a.at.compareTo(b.at)),
+        now,
+      );
+
+  static PrayerCountdown? _between(List<PrayerTimeEntry> sorted, DateTime now) {
     PrayerTimeEntry? previous;
-    for (final prayer in prayers) {
+    for (final prayer in sorted) {
       if (!prayer.at.isAfter(now)) {
         previous = prayer;
       } else if (previous != null) {
@@ -171,6 +180,20 @@ class PreparePrayerDashboard {
     }
     return null;
   }
+
+  /// أوقات النهي الثلاثة ليوم واحد، بحدود `AdhanController.prohibitionTimesBool`
+  /// نفسها وبترتيب `prohibitionTimesList`.
+  static List<(DateTime, DateTime)> prohibitions({
+    required DateTime fajr,
+    required DateTime sunrise,
+    required DateTime dhuhr,
+    required DateTime asr,
+    required DateTime maghrib,
+  }) => [
+    (fajr, sunrise),
+    (dhuhr.subtract(const Duration(minutes: 10)), dhuhr),
+    (asr, maghrib.subtract(const Duration(minutes: 15))),
+  ];
 
   /// أول صلاة لم يحن وقتها في [entries]، أو null بعدها جميعًا. الشروق وقتٌ لا صلاة.
   static PrayerTimeEntry? nextPrayer(

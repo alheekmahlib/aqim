@@ -19,10 +19,7 @@ class QadaCalendarWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: context.theme.colorScheme.surface.withValues(alpha: .2),
-              width: 1.5,
-            ),
+            border: Border.all(color: context.panelLine(.2), width: 1.5),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -115,13 +112,17 @@ class QadaCalendarWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _LegendItem(
-              color: context.theme.colorScheme.inverseSurface,
+              color: context.isAndalus
+                  ? AndalusPalette.of(context).ink
+                  : context.theme.colorScheme.inverseSurface,
               label: 'missedDay'.tr,
               isDark: isDark,
             ),
             const Gap(16),
             _LegendItem(
-              color: context.theme.colorScheme.surface,
+              color: context.isAndalus
+                  ? AndalusPalette.coral
+                  : context.theme.colorScheme.surface,
               label: 'fastedDay'.tr,
               isDark: isDark,
             ),
@@ -133,10 +134,7 @@ class QadaCalendarWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: context.theme.colorScheme.surface.withValues(alpha: .2),
-              width: 1.5,
-            ),
+            border: Border.all(color: context.panelLine(.2), width: 1.5),
           ),
           child: Row(
             children: [
@@ -174,7 +172,9 @@ class QadaCalendarWidget extends StatelessWidget {
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         backgroundColor: context.theme.colorScheme.primaryContainer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.panelRadius(8)),
+        ),
         title: Row(
           children: [
             Container(
@@ -262,6 +262,19 @@ class _LegendItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) {
+      return Row(
+        children: [
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const Gap(6),
+          Text(label, style: andalusText(context, 14, muted: true)),
+        ],
+      );
+    }
     return Row(
       children: [
         Container(
@@ -309,6 +322,7 @@ class _ModernDayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isAndalus) return _andalus(context);
     Color backgroundColor;
     Color textColor;
     Color borderColor;
@@ -402,6 +416,40 @@ class _ModernDayCell extends StatelessWidget {
                   ),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// اليوم دائرة: الفائت حبري، والمصوم مرجاني، وما سواهما بلا خلفية.
+  Widget _andalus(BuildContext context) {
+    final p = AndalusPalette.of(context);
+    final (fill, ink) = isFasted
+        ? (AndalusPalette.coral, AndalusPalette.onCoral)
+        : isMissed
+        ? (p.ink, p.floor)
+        : (p.track.withValues(alpha: .5), p.ink);
+    return Semantics(
+      button: true,
+      selected: isMissed || isFasted,
+      child: Material(
+        color: fill,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Center(
+            child: Text(
+              '$day'.convertNumbersToCurrentLang(),
+              style: andalusText(
+                context,
+                16,
+                bold: isMissed || isFasted,
+                color: ink,
+              ),
+            ),
           ),
         ),
       ),

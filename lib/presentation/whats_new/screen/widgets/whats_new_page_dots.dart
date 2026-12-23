@@ -13,7 +13,7 @@ class WhatsNewPageDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.theme.colorScheme.surface;
+    final color = context.splashAccent;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -2,6 +2,7 @@ import 'dart:io' show Directory;
 
 import 'package:aqim/core/utils/constants/lists.dart';
 import 'package:aqim/core/utils/constants/shared_preferences_constants.dart';
+import 'package:aqim/core/utils/helpers/andalus_tokens.dart';
 import 'package:aqim/core/utils/helpers/app_themes.dart';
 import 'package:aqim/core/utils/helpers/glass_tokens.dart';
 import 'package:aqim/presentation/controllers/theme_controller.dart';
@@ -44,13 +45,17 @@ void main() {
     expect(ctrl.initialThemeData, liquidGlassTheme);
   }, timeout: const Timeout(Duration(seconds: 30)));
 
-  test('missing/unknown preference falls back to blue', () async {
+  test('missing/unknown preference falls back to andalus', () async {
     final ctrl = ThemeController();
     final loaded = await ctrl.loadThemePreference();
 
-    expect(loaded, AppTheme.blue);
+    expect(loaded, AppTheme.andalus);
     ctrl.checkTheme();
-    expect(ctrl.initialThemeData, blueTheme);
+    expect(ctrl.initialThemeData!.extension<AndalusTokens>(), isNotNull);
+
+    // من حُفظ له ثيم يبقى عليه.
+    await GetStorage().write(SET_THEME, AppTheme.blue.toString());
+    expect(await ctrl.loadThemePreference(), AppTheme.blue);
   }, timeout: const Timeout(Duration(seconds: 30)));
 
   test('liquidGlassTheme carries GlassTokens, classic themes do not', () {
