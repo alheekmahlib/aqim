@@ -8,7 +8,12 @@ class WhatsNewReleasePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final notes = parseWhatsNewNotes(release.detailsKey.tr);
+    final notes = [
+      ...parseWhatsNewNotes(release.detailsKey.tr),
+      if (release.androidDetailsKey.isNotEmpty &&
+          defaultTargetPlatform == TargetPlatform.android)
+        ...parseWhatsNewNotes(release.androidDetailsKey.tr),
+    ];
     final title = release.titleKey.isEmpty
         ? "What's New".tr
         : release.titleKey.tr;

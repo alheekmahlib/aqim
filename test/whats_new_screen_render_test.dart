@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:aqim/core/utils/helpers/app_themes.dart';
 import 'package:aqim/presentation/controllers/general/general_controller.dart';
 import 'package:aqim/presentation/whats_new/whats_new.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -151,6 +152,29 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await shoot(tester, 'latest_$locale');
+    });
+  }
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('بنود أندرويد تظهر عليه وحده (${platform.name})', (
+      tester,
+    ) async {
+      const release = WhatsNewRelease(
+        version: '1.7.0',
+        build: 53,
+        detailsKey: 'whatsNew_1_7_0',
+        androidDetailsKey: 'whatsNew_1_7_0_android',
+      );
+      debugDefaultTargetPlatformOverride = platform;
+      await pumpScreen(tester, locale: 'ar', releases: [release]);
+      final note = parseWhatsNewNotes(
+        translations['ar']![release.androidDetailsKey]!,
+      ).single;
+      expect(
+        find.textContaining(note, findRichText: true),
+        platform == TargetPlatform.android ? findsOneWidget : findsNothing,
+      );
+      debugDefaultTargetPlatformOverride = null;
     });
   }
 

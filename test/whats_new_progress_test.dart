@@ -152,6 +152,12 @@ void main() {
             isNotEmpty,
             reason: '${release.detailsKey} مفقود في $locale',
           );
+          if (release.androidDetailsKey.isEmpty) continue;
+          expect(
+            (json[release.androidDetailsKey] as String?)?.trim(),
+            isNotEmpty,
+            reason: '${release.androidDetailsKey} مفقود في $locale',
+          );
         }
       }
     });

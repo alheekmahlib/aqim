@@ -1,4 +1,5 @@
 import 'package:aqim/core/utils/helpers/app_router.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';

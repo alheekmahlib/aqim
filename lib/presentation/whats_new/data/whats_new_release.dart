@@ -3,12 +3,14 @@
 /// [build] هو رقم البناء (الجزء بعد `+` في `pubspec.yaml`) لأول بناء نُشرت
 /// معه هذه الملاحظات؛ وهو ما تُقارَن به آخر نسخة رآها المستخدم. [version] اسم
 /// الإصدار للتوثيق ولحارس الاختبار. [detailsKey] مفتاح ترجمة خاص بهذا الإصدار
-/// لا يُعاد استعماله لإصدار لاحق.
+/// لا يُعاد استعماله لإصدار لاحق. [androidDetailsKey] مفتاح بنود تخص أندرويد
+/// وحده، فلا تُعرض ولا تُذكر على غيره.
 class WhatsNewRelease {
   const WhatsNewRelease({
     required this.version,
     required this.build,
     required this.detailsKey,
+    this.androidDetailsKey = '',
     this.titleKey = '',
     this.imagePath = '',
   });
@@ -16,6 +18,7 @@ class WhatsNewRelease {
   final String version;
   final int build;
   final String detailsKey;
+  final String androidDetailsKey;
   final String titleKey;
   final String imagePath;
 }
@@ -32,7 +35,12 @@ class WhatsNewRelease {
 const List<WhatsNewRelease> whatsNewReleases = [
   WhatsNewRelease(version: '1.6.2', build: 49, detailsKey: 'whatsNew_1_6_2'),
   WhatsNewRelease(version: '1.6.3', build: 50, detailsKey: 'whatsNew_1_6_3'),
-  WhatsNewRelease(version: '1.7.0', build: 52, detailsKey: 'whatsNew_1_7_0'),
+  WhatsNewRelease(
+    version: '1.7.0',
+    build: 53,
+    detailsKey: 'whatsNew_1_7_0',
+    androidDetailsKey: 'whatsNew_1_7_0_android',
+  ),
 ];
 
 /// يقسّم نص الملاحظات إلى بنود: سطر لكل بند، وتُزال علامة ۞ البادئة إن وُجدت.
