@@ -6,7 +6,7 @@ import android.content.SharedPreferences
 /**
  * حالة إيماءات إيقاف الأذان (المرحلة الرابعة):
  * - تفضيلا القلب وزر الصوت يرسلهما Flutter عبر القناة ويقرأهما
- *   AdhanPlaybackService (القلب) وMainActivity (زر الصوت).
+ *   AdhanPlaybackService وMainActivity وAdhanVolumeKeyWatcher.
  * - علم inAppPlaying يخبر المنصة بأن التطبيق يشغّل الأذان داخل الواجهة
  *   (بعد نقر الإشعار) فيوجَّه زر الصوت إلى Flutter بدل الخدمة.
  */

@@ -1,6 +1,7 @@
 package com.alheekmah.aqimApp
 
 import android.content.Intent
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -24,6 +25,9 @@ class MainActivity : FlutterActivity() {
     private val ADHAN_STOP_CHANNEL = "com.alheekmah.aqimApp/adhan_stop"
     private val ADHAN_MOTION_CHANNEL = "com.alheekmah.aqimApp/adhan_motion"
     private var mediaPlayer: MediaPlayer? = null
+    private val volumeKeyWatcher by lazy {
+        AdhanVolumeKeyWatcher(applicationContext) { requestInAppAdhanStop() }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -71,8 +75,13 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "setInAppPlaying" -> {
-                    AdhanStopGestures.inAppPlaying =
-                        call.argument<Boolean>("playing") ?: false
+                    val playing = call.argument<Boolean>("playing") ?: false
+                    AdhanStopGestures.inAppPlaying = playing
+                    if (playing) {
+                        volumeKeyWatcher.arm(AudioManager.STREAM_MUSIC)
+                    } else {
+                        volumeKeyWatcher.disarm()
+                    }
                     result.success(true)
                 }
                 else -> result.notImplemented()
@@ -194,10 +203,7 @@ class MainActivity : FlutterActivity() {
     private fun stopAdhanFromVolumeKey(): Boolean {
         if (AdhanStopGestures.inAppPlaying) {
             // التطبيق يشغّل الأذان داخل الواجهة؛ وجّه الطلب إلى Flutter.
-            MethodChannel(
-                flutterEngine!!.dartExecutor.binaryMessenger,
-                ADHAN_STOP_CHANNEL
-            ).invokeMethod("stopFromVolumeKey", null)
+            requestInAppAdhanStop()
             return true
         }
         if (AdhanPlaybackService.isPlaying) {
@@ -208,6 +214,12 @@ class MainActivity : FlutterActivity() {
             return true
         }
         return false
+    }
+
+    private fun requestInAppAdhanStop() {
+        val messenger = flutterEngine?.dartExecutor?.binaryMessenger ?: return
+        MethodChannel(messenger, ADHAN_STOP_CHANNEL)
+            .invokeMethod("stopFromVolumeKey", null)
     }
 
     // ─── جدولة أذان المنبة الدقيقة (بالتوازي مع إشعارات FLN) ───

@@ -77,6 +77,7 @@ class AdhanPlaybackService : Service() {
     private var sensorListener: SensorEventListener? = null
     private var sawFaceUp = false
     private var faceDownSince = 0L
+    private val volumeKeyWatcher = AdhanVolumeKeyWatcher(this) { stopAdhan() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -248,6 +249,7 @@ class AdhanPlaybackService : Service() {
             isPlaying = true
             player.start()
             armFlipDetection()
+            volumeKeyWatcher.arm(attributes.volumeControlStream)
         } catch (e: Exception) {
             e.printStackTrace()
             stopAdhan()
@@ -336,6 +338,7 @@ class AdhanPlaybackService : Service() {
     private fun stopAdhan(removeOnStop: Boolean = false) {
         isPlaying = false
         disarmFlipDetection()
+        volumeKeyWatcher.disarm()
         try {
             mediaPlayer?.let {
                 // تفريغ المستمعين قبل stop/release يمنع تحذير

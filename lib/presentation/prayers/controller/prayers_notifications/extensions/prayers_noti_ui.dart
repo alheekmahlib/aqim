@@ -181,7 +181,11 @@ extension PrayersNotiUi on PrayersNotificationsCtrl {
         await state.adhanPlayer.stop();
         await InAppAdhanSession.instance.end();
       });
+      // الجلسة تسلّح أزرار الصوت والقلب؛ وتُغلق مع نهاية الصوت كي لا تبقى
+      // الأزرار معترَضة والنافذة مفتوحة.
+      await InAppAdhanSession.instance.begin();
       await playAudio(receivedAction.id, receivedAction.title);
+      await InAppAdhanSession.instance.end();
     }
   }
 
